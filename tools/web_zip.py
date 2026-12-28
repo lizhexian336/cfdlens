@@ -12,6 +12,6 @@ with zipfile.ZipFile(sys.argv[1],'x',zipfile.ZIP_DEFLATED)as out:
     out.writestr('.nojekyll',b'')
 with zipfile.ZipFile(sys.argv[1]) as z:
     assert z.testzip() is None
-    assert b'CFDLens-Desktop-0.2.0-win-x64.zip' in z.read('index.html')
-    assert b'CFDLens-Desktop-0.2.0-win-x64-Extract.exe' in z.read('index.html')
+    assert b'CFDLens-Desktop-0.2.1-win-x64.zip' in z.read('index.html')
+    assert b'CFDLens-Desktop-0.2.1-win-x64-Extract.exe' in z.read('index.html')
     print('Verified static package and both desktop links')

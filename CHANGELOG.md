@@ -1,8 +1,12 @@
 # Release notes
 
+## Web and Desktop 0.2.1
+
+Engineering review now presents individual findings and missing evidence. Previous reports remain readable. Historical source records are preserved.
+
 ## Web 0.2.0
 
-Desktop download links, on-demand field loading, 20-item archived scorecards, and a self-contained offline HTML file.
+Desktop download links, on-demand field loading, archived engineering checks, and a self-contained offline HTML file.
 
 ## Desktop 0.2.0
 

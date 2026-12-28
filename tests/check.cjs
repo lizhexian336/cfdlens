@@ -30,6 +30,10 @@ const h=(len,amp=.001)=>R.history(['Eq'],Array.from({length:len},(_,i)=>[i+1,.53
  invalid('iteration,CL,CD,res:U,res:u\n1,.1,.1,0,0',/header/);
  invalid('iteration,CL,CD,res:=A\n1,.1,.1,0',/header/);
  invalid('iteration,CL,CD,raw\n1,.1,.1,0',/header/);
+ for(const file of ['app.js','desktop/bridge.js','index.html','README.md','README.zh-CN.md']){
+   const src=fs.readFileSync(path.join(root,file),'utf8');
+   assert.doesNotMatch(src,/\/\s*200\b|200[- ]point|[0-9]+ points per passed|工程评分|200 分制/i);
+ }
  const stats={},t=Object.values(S).filter(s=>s.family==='T17');
  for(const [k,z]of Object.entries(S)){
    const s=stats[k]=R.summarize(z);

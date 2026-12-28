@@ -13,7 +13,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("CFDLens Desktop")]
 [assembly:AssemblyProduct("CFDLens Desktop")]
-[assembly:AssemblyVersion("0.2.0.0")]
+[assembly:AssemblyVersion("0.2.1.0")]
 class Lens : Form {
  readonly WebView2 web=new WebView2();
  readonly string root=AppDomain.CurrentDomain.BaseDirectory;
@@ -23,7 +23,7 @@ class Lens : Form {
  bool busy=false;
  public class Msg { public string op,id,axis,coord,normal,error,name; }
  public Lens(){
-   Text="CFDLens Desktop 0.2.0";Width=1460;Height=940;MinimumSize=new Size(800,630);
+   Text="CFDLens Desktop 0.2.1";Width=1460;Height=940;MinimumSize=new Size(800,630);
    StartPosition=FormStartPosition.CenterScreen; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
    storage=Path.Combine(root,"LocalData");
    history=Path.Combine(storage,"History");Directory.CreateDirectory(history);
@@ -94,7 +94,7 @@ class Lens : Form {
     if(m.op=="export"){
       string src=FileFor(m.id);
       using(var d=new SaveFileDialog{Filter="CFD report|*.json",FileName="CFDLens-"+m.id.Substring(0,10)+".json",DefaultExt="json"}){
-       if(d.ShowDialog(this)==DialogResult.OK){if(File.Exists(d.FileName))throw new Exception("Choose a new file name / 请选择新文件名");File.Copy(src,d.FileName,false);}
+       if(d.ShowDialog(this)==DialogResult.OK){if(File.Exists(d.FileName))throw new Exception("Choose a new file name / 请选择新文件名");string req=json.Serialize(new {op="export",id=m.id,target=d.FileName});await Task.Run(()=>Worker(req));}
       }return;
     }
     string[] paths=null;

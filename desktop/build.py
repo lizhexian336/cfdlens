@@ -27,26 +27,26 @@ page=(ui/'index.html').read_text('utf8')
 page=re.sub('<a class="ghlink".*?</a>','',page)
 page=re.sub(r'<div class="desktopLink">.*?</details>', '', page, count=1, flags=re.S)
 page=re.sub(r'<a id="simLink".*?</a>', '', page)
-page=page.replace('Web v0.2.0','Desktop 0.2.0').replace('<main class="wide">','''<main class="wide">
+page=page.replace('Web v0.2.1','Desktop 0.2.1').replace('<main class="wide">','''<main class="wide">
 <section id="desktop">
 <div class="deskline"><button id="dselect" class="solid">Open SIM / VTK</button><button id="dfolder">OpenFOAM</button>
 <select id="dlist" aria-label="History" hidden></select><button id="dopen" hidden>History</button><button id="dexport" hidden>JSON</button>
 <span id="dprogress" role="status"></span></div>
 <div id="ddesc"></div><div id="derror" role="alert"></div>
-<details id="ddetails" hidden><summary><b id="dscore"></b>　<span id="dinfo"></span></summary><div id="dsource"></div><div id="dgap"></div><div id="ddetail"></div></details>
+<details id="ddetails" hidden><summary><b id="dstatus"></b>　<span id="dinfo"></span></summary><div id="dsource"></div><div id="dgap"></div><div id="ddetail"></div></details>
 <div id="dslice" class="deskline" hidden>
 <select id="daxis" aria-label="Section axis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option><option value="n">Oblique</option></select>
 <input id="dnormal" value="1,1,0" aria-label="Normal" hidden><input type="number" step="any" id="dcoord" aria-label="Position">
 <span id="dspan"></span><button id="drandom"></button><button id="dcut" class="solid"></button></div></section>''')
 (ui/'index.html').write_text(page,encoding='utf8')
-s=(ui/'app.js').read_text('utf8').replace('0.1.0','0.2.0').replace('v0.2.0','v0.2.0')
+s=(ui/'app.js').read_text('utf8').replace('0.1.0','0.2.1').replace('v0.2.1','v0.2.1')
 s=s.replace("The preview does not open .sim files directly.","For SIM use Open SIM / VTK.").replace("浏览器版本不能直接打开 .sim。","SIM 请使用上方专用入口。").replace("浏览器版未复核实验","未独立核实实验").replace("浏览器版读取什么","桌面版读取什么")
-s=s.replace('Direct SIM access, new section extraction, solver execution, archived workflows and full engineering scoring stay in the separate desktop workbench.','Open SIM / VTK reads supported local archives. Desktop sections and scoring require suitable data. No solver is launched.').replace('直接读 SIM、新切面、求解、历史库和完整工程评分保留在独立的桌面工作台。','使用上方导入 SIM / VTK 按钮读取存档。适用的工程可取面和评分。不会启动求解器。')
+s=s.replace('Direct SIM access, new section extraction, solver execution, archived workflows and detailed engineering diagnostics stay in the separate desktop workbench.','Open SIM / VTK reads supported local archives. Desktop sections and engineering checks require suitable data. No solver is launched.').replace('直接读 SIM、新切面、求解、历史库和详细工程诊断保留在独立的桌面工作台。','使用上方导入 SIM / VTK 按钮读取存档。适用的工程可取面和复核。不会启动求解器。')
 s=s.replace('The browser version does not open .sim files directly.','For SIM use Open SIM / VTK.').replace('The viewer does not open .sim files directly.','For SIM use Open SIM / VTK.').replace('浏览器版不能直接打开 .sim。','SIM 请使用上方专用入口。')
 assert s.rstrip().endswith('})();')
 s=re.sub(r"   text\('zipText',.*?(?=   document.documentElement.lang=zh)", "", s, count=1, flags=re.S)
-s=s.replace('CFDLens Web 0.2.0', 'CFDLens Desktop 0.2.0')
-s=s.replace("function showScore(){", "function showScore(){ if(code==='custom'){$('screenCard').hidden=true;return}")
+s=s.replace('CFDLens Web 0.2.1', 'CFDLens Desktop 0.2.1')
+s=s.replace("function showQuality(){", "function showQuality(){ if(code==='custom'){$('screenCard').hidden=true;return}")
 s=s.rstrip()[:-5]+'\n'+(base/'bridge.js').read_text('utf8')+'\n})();'
 (ui/'app.js').write_text(s,encoding='utf8')
 with (ui/'style.css').open('a',encoding='utf8')as f:f.write("""
@@ -55,7 +55,7 @@ with (ui/'style.css').open('a',encoding='utf8')as f:f.write("""
 #ddesc,#dsource,#dspan{color:#476071;font-size:13px;margin:5px 0;overflow-wrap:anywhere}
 #derror,#dgap{white-space:pre-wrap;color:#9e4008;overflow-wrap:anywhere}
 #ddetail{max-height:260px;overflow:auto}.desktopRow{font-size:14px;border-top:1px solid #dde5ea;padding:8px;overflow-wrap:anywhere}
-#dscore{color:#0a675c}#dslice{padding-top:9px}#dlist{max-width:min(410px,100%)}#dprogress{overflow-wrap:anywhere}
+#dstatus{color:#0a675c}#dslice{padding-top:9px}#dlist{max-width:min(410px,100%)}#dprogress{overflow-wrap:anywhere}
 """)
 compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 subprocess.run([str(compiler),'/nologo','/codepage:65001','/target:winexe','/platform:x64','/optimize+','/nowarn:0649','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Web.Extensions.dll','/r:Microsoft.Web.WebView2.WinForms.dll','/r:Microsoft.Web.WebView2.Core.dll','/out:CFDLens.exe',str(base/'Desktop.cs')],cwd=dest,check=True)

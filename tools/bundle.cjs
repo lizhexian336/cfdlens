@@ -8,8 +8,8 @@ const rules=[];
 let html=read('index.html').replaceAll('src="mark.svg"','src="'+icon+'"').replace('href="mark.svg"','href="'+icon+'"');
 const css=read('style.css');
 assert(!/<\/style/i.test(css));
-html=html.replace('<link rel="stylesheet" href="style.css?v=020">',()=>'<style>'+css+'</style>');
-html=html.replace(/<script src="([a-z]+\.js)(?:\?v=020)?"><\/script>/g,(_m,k)=>{
+html=html.replace('<link rel="stylesheet" href="style.css?v=021">',()=>'<style>'+css+'</style>');
+html=html.replace(/<script src="([a-z]+\.js)(?:\?v=021)?"><\/script>/g,(_m,k)=>{
  assert(['review.js','io.js','field.js','samples.js','app.js'].includes(k));
  let js=read(k);
  if(k==='samples.js'){

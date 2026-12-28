@@ -70,9 +70,9 @@
    text('installNote',T('Extract the whole ZIP to a writable folder and open CFDLens.exe. Select Open SIM / VTK. Requires WebView2 and .NET Framework 4.8. Unsigned build. Check SHA-256 before use.','请将 ZIP 完整解压到可写目录，双击 CFDLens.exe，点击左上角「导入 SIM / VTK」。需要 WebView2 和 .NET Framework 4.8。程序尚未数字签名，请核对 SHA-256。'));
    text('getExe',T('Download self-extractor (.exe)','下载自解压版 EXE'));
    text('manual',T('Desktop guide','桌面使用说明'));
-   text('simLink',T('Need to open a SIM? Download Desktop v0.2.0','要打开 SIM？下载桌面版 v0.2.0'));
+   text('simLink',T('Need to open a SIM? Download Desktop v0.2.1','要打开 SIM？下载桌面版 v0.2.1'));
 
-   document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.2.0 · Review CFD results','CFDLens Web 0.2.0 · 流场复核台');
+   document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.2.1 · Review CFD results','CFDLens Web 0.2.1 · 流场复核台');
    for(const [id,v] of Object.entries(strings))text(id,T(...v));
    text('lang',T('中文','English'));$('lang').lang=T('zh-CN','en');
    $('lang').title=T('Switch to Chinese','切换为英文');
@@ -92,23 +92,23 @@
    <p>${T('Use consecutive iterations and dimensionless coefficients. Include one res: column per normalized equation. Omit these columns for a load-only check.','按连续步号给出无量纲升阻力系数。每个已归一化的方程加一列 res:。仅查载荷时可省略这些列。')}</p>
    <code>iteration,CL,CD,res:Continuity,res:X-momentum</code>
    <h3>${T('FoamLab 0.10.0 report · up to 96 MiB','FoamLab 0.10.0 报告 · 上限 96 MiB')}</h3>
-   <p>${T('Open a CFDLens Desktop 0.2.0 full JSON report or FoamLab export to inspect compatible saved fields and histories. For native SIM files use Desktop.','选择 CFDLens Desktop 0.2.0 或 FoamLab 导出的完整 JSON 报告，可查看兼容的封存场与曲线。原始 SIM 文件请用桌面版。')}</p>`);
-   text('scope',T('CFDLens 0.2.0   ·   Local analysis   ·   Engineering review required','CFDLens 0.2.0   ·   本地分析   ·   需工程师复核'));
+   <p>${T('Open a CFDLens Desktop 0.2.1 full JSON report or FoamLab export to inspect compatible saved fields and histories. For native SIM files use Desktop.','选择 CFDLens Desktop 0.2.1 或 FoamLab 导出的完整 JSON 报告，可查看兼容的封存场与曲线。原始 SIM 文件请用桌面版。')}</p>`);
+   text('scope',T('CFDLens 0.2.1   ·   Local analysis   ·   Engineering review required','CFDLens 0.2.1   ·   本地分析   ·   需工程师复核'));
  }
- function showScore(){
+ function showQuality(){
    const names={source:['Source and step','来源和保存步'],gas:['Fluid properties','流体物性'],scale:['Reference values','参考量'],axes:['Force axes','力轴'],mesh:['Mesh identity','网格一致性'],walls:['Force surfaces','受力面'],mach:['Mach number','马赫数'],speed:['Speed','速度'],plane:['Section','截面'],cl_sum:['Lift components','升力分项'],cd_sum:['Drag components','阻力分项'],parts:['Components','部件'],fields:['Field coverage','场值覆盖'],cl_window:['Lift stability','升力稳定性'],cd_window:['Drag stability','阻力稳定性'],equations:['Equation residuals','方程残差'],mass:['Mass balance','质量收支'],yplus:['Wall y⁺ coverage','壁面 y⁺ 覆盖'],pressure:['Pressure peak','压力峰'],window:['History window','历史窗口'],reference:['Matched experiment','同条件实测']};
    const checks=Object.entries(a.checks||{});
    const valid=checks.length===20&&checks.every(([k,v])=>Object.hasOwn(names,k)&&['PASS','FAIL','MISSING'].includes(v))&&checks.filter(([k])=>['speed','mach'].includes(k)).length===1;
    $('screenCard').hidden=!valid;
-   if(!valid){html('scoreItems','');return}
+   if(!valid){html('checkItems','');return}
    const n=k=>checks.filter(t=>t[1]===k).length;
-   text('points',T('Engineering checks','工程初筛')+'   '+n('PASS')*10+' / 200');
+   text('checkTitle',T('Engineering quality review','工程质量评估'));
    text('summaryCount',T(n('PASS')+' passed · '+n('FAIL')+' failed · '+n('MISSING')+' missing',n('PASS')+' 项通过 · '+n('FAIL')+' 项未通过 · '+n('MISSING')+' 项缺证'));
-   text('scoreOrigin',(code==='custom'?T('From the imported report. The original SIM was not rechecked.','依据导入的报告，未重读 SIM 原档。'):T('From the saved desktop analysis.','来自封存的桌面分析记录。'))+T(' 10 points per passed check. The score does not certify a design.',' 每项通过得 10 分，不能据此签发设计。'));
-   html('scoreItems',checks.sort((x,y)=>(x[1]==='PASS')-(y[1]==='PASS')).map(([k,v])=>'<div>'+T(...names[k])+state(v.toLowerCase(),v==='PASS'?T('Pass','通过'):v==='FAIL'?T('Failed','未通过'):T('Missing','缺证'))+'</div>').join(''));
+   text('checkOrigin',(code==='custom'?T('From the imported report. The original SIM was not rechecked.','依据导入报告，未重读 SIM 原档。'):T('From the archived case.','依据封存记录。'))+T(' Review failed checks and missing evidence before using the results.',' 请先复查未通过项并补齐缺失证据，再判断结果是否适用。'));
+   html('checkItems',checks.sort((x,y)=>(x[1]==='PASS')-(y[1]==='PASS')).map(([k,v])=>'<div>'+T(...names[k])+state(v.toLowerCase(),v==='PASS'?T('Pass','通过'):v==='FAIL'?T('Failed','未通过'):T('Missing','缺证'))+'</div>').join(''));
  }
  function heading(){
-   showScore();
+   showQuality();
    $('deltaBar').hidden=!compareDelta;
    if(compareDelta){
      html('deltaBar','<strong>'+T('Field only · 6° minus 4°. All readings outside the map describe 4°.','仅场图显示 6° 减 4° 的差值。其余检查和曲线均为 4° 基准。')+'</strong><button id="restore">'+T('Exit difference','退出差值')+'</button>');
@@ -394,7 +394,7 @@
    const lines=[
     [T('What this viewer reads','浏览器版读取什么'),
       T('The included T17 study uses a simplified transport half-model, 403,945 cells, a steady ideal gas calculation and Spalart–Allmaras turbulence. The V1 fastback uses a different 287,304-cell grid. The examples preserve selected computed fields and coefficient histories from STAR-CCM+ 2510. These are numerical exercises without matched tests. No grid independence claim is made.','T17 算例采用简化的运输机半模、403,945 个网格单元、定常理想气体和 Spalart–Allmaras 湍流模型。V1 溜背车采用独立的 287,304 单元网格。示例来自 STAR-CCM+ 2510 实算的选定字段和系数历史。未做对应试验标定，未证明网格无关。'),
-      T('Use Open data for CSV histories or compatible FoamLab 0.10.0 JSON exports. Direct SIM access, new section extraction, solver execution, archived workflows and full engineering scoring stay in the separate desktop workbench.','用“打开数据”选择 CSV 或兼容的 FoamLab 0.10.0 JSON 导出。直接读 SIM、新切面、求解、历史库和完整工程评分保留在独立的桌面工作台。')],
+      T('Use Open data for CSV histories or compatible FoamLab 0.10.0 JSON exports. Direct SIM access, new section extraction, solver execution, archived workflows and detailed engineering diagnostics stay in the separate desktop workbench.','用“打开数据”选择 CSV 或兼容的 FoamLab 0.10.0 JSON 导出。直接读 SIM、新切面、求解、历史库和详细工程诊断保留在独立的桌面工作台。')],
     [T('Force and equation windows','载荷与方程窗口'),
       T('The default screen uses at least 150 steps for force stability. Over the last 50, the CL range must be ≤ 0.002 and the CD range ≤ 0.0005. The absolute difference of the first and last 25-step means must be ≤ 0.0005 for CL and ≤ 0.00015 for CD.','载荷稳定性要求至少 150 步。末 50 步 CL、CD 极差分别不超过 0.002、0.0005。前后各 25 步均值之差的绝对值分别不超过 0.0005、0.00015。'),
       T('Each supplied normalized residual is checked independently. The maximum absolute value in the final 50 steps must not exceed 0.001. This is a project screening choice. The appropriate tolerance depends on the model and use. A solver stop signal may measure something else.','每个已提供的归一化方程单独检查，末 50 步最大绝对值不超过 0.001。这是项目选用的初筛门槛。实际容差取决于模型和用途，求解器的停止条件可能检查其他指标。')],
@@ -406,7 +406,7 @@
       T('The built-in sweep was checked on one grid with common geometry and model settings. Only pairs varying one control are compared. General CSV files have no matching proof. A stored difference requires exactly matching topology, original IDs, coordinates and section metadata for the 4° and 6° examples.','内置扫描使用同一网格，几何与物理设置已核对。只展示单个控制量改变的工况差异。普通 CSV 缺少配对证明。4° 与 6° 的封存场必须通过拓扑、原号、坐标及截面元数据逐项核对，才显示差值。'),
       T('This tool applies explicit arithmetic checks. No model or remote service decides whether a result is acceptable. Review the source archive and a matched experimental reference before relying on a design conclusion.','本工具按明确规则计算，不由大模型或远程服务决定结果是否可用。工程判断仍要核查原始归档和同条件实验依据。')]
    ];
-   html('method',`<div class="titleRow"><div><div class="overline">CFDLens  /  0.2.0</div><h1>${T('How to read the checks','怎样理解这些检查')}</h1></div></div>`+
+   html('method',`<div class="titleRow"><div><div class="overline">CFDLens  /  0.2.1</div><h1>${T('How to read the checks','怎样理解这些检查')}</h1></div></div>`+
     lines.map(([head,...ps])=>`<section class="panel methods"><h2>${head}</h2>${ps.map(p=>'<p>'+p+'</p>').join('')}</section>`).join(''));
  }
  function go(page,scroll=true){
@@ -444,7 +444,7 @@
    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
    <title>CFDLens · ${title}</title>
    <style>*{box-sizing:border-box}body{max-width:980px;margin:auto;color:#133246;font:15px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;padding:26px 5%}header{font-weight:650;color:#00685e;letter-spacing:1px}h1{font-size:28px}h2{font-size:20px}section{border-top:1px solid #ccdae2;padding:16px 0;break-inside:avoid}p{margin:8px 0;overflow-wrap:anywhere}.metrics,.row{display:flex;gap:18px;justify-content:space-between}.metrics{justify-content:start}.metric strong{display:block;font-size:22px}img,svg{display:block;width:100%;height:auto}img{background:#f0f6f7}.state{font-weight:bold;color:#915000}.state.pass,a{color:#007468}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid #dfebef}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}.tip{margin:8px 0;color:#975300}a{display:inline-block;margin-top:12px}@media print{body{padding:0}*{print-color-adjust:exact}a{display:none}}</style>
-   <header>CFDLens   /   ${title}   /   0.2.0</header><h1>${esc(sourceTitle)}</h1>
+   <header>CFDLens   /   ${title}   /   0.2.1</header><h1>${esc(sourceTitle)}</h1>
    <p>${esc([...$('overviewFacts').children].map(el=>el.textContent).join('   ·   '))}</p>
    ${compareDelta?`<p class="tip">${esc($('deltaBar').firstElementChild.textContent)}</p>`:''}
    ${$('screenCard').hidden?'':'<section>'+clone('screenCard')+'</section>'}<section>${clone('decision').split('<div class="next">')[0]}</section>
@@ -454,7 +454,7 @@
    save(page,'CFDLens-'+code+'-review.html','text/html');
  }
  function saveSummary(){
-   const d={schema:'CFDLens.Review/1',release:'0.2.0',selection:code,archived_checks:a.checks||null,monitor_scope:'supplied normalized series',
+   const d={schema:'CFDLens.Review/1',release:'0.2.1',selection:code,archived_checks:a.checks||null,monitor_scope:'supplied normalized series',
      experiment:'unverified',design_approval:false,alpha_deg:a.alpha??null,mach:a.mach??null,step:a.step??null,cells:a.cells??null,
      limits:R.limits,statistics:stats,pressure:a.pressure??null,boundary_imbalance:a.mass??null,
      claimed_source_sha256:a.identity??null,read_scope:code==='custom'?'user data':'bundled example',

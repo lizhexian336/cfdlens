@@ -4,8 +4,8 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Windows.Forms;
-[assembly:AssemblyTitle("CFDLens Desktop 0.2.0 / Extract")]
-[assembly:AssemblyVersion("0.2.0.0")]
+[assembly:AssemblyTitle("CFDLens Desktop 0.2.1 / Extract")]
+[assembly:AssemblyVersion("0.2.1.0")]
 class Extract {
  static string Hash(Stream s){using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(s)).Replace("-","").ToLowerInvariant();}
  [STAThread] static int Main(string[] args){
@@ -16,9 +16,9 @@ class Extract {
      if(Hash(stream)!="REPLACE_HASH")throw new InvalidDataException("Damaged archive");
      if(test)return 0;
      string dest;
-     using(var dialog=new FolderBrowserDialog{Description="Select a parent folder. A new CFDLens-0.2.0 folder will be created. / 选择上级目录，程序会新建 CFDLens-0.2.0 文件夹。"}){
+     using(var dialog=new FolderBrowserDialog{Description="Select a parent folder. A new CFDLens-0.2.1 folder will be created. / 选择上级目录，程序会新建 CFDLens-0.2.1 文件夹。"}){
       if(dialog.ShowDialog()!=DialogResult.OK)return 0;
-      dest=Path.Combine(dialog.SelectedPath,"CFDLens-0.2.0");
+      dest=Path.Combine(dialog.SelectedPath,"CFDLens-0.2.1");
      }
      if(Directory.Exists(dest)||File.Exists(dest))throw new IOException("Already exists. Select another parent location. / 目标目录已存在，请另选上级目录。");
      stream.Position=0;

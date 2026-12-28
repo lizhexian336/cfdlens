@@ -4,7 +4,7 @@ if(native){
  const desk=$('desktop'),S=k=>document.getElementById('d'+k);
  let active='',record=null,working=false,serial=0,problems=[];
  const names={source:'Source and saved step',gas:'Fluid properties',scale:'Reference values',axes:'Force axes',mesh:'Grid identity',walls:'Force surfaces',speed:'Free-stream speed',mach:'Mach number',plane:'Section data',cl_sum:'Lift components',cd_sum:'Drag components',parts:'Surface groups',fields:'Field coverage',cl_window:'Lift stability',cd_window:'Drag stability',equations:'Equation residuals',mass:'Mass balance',yplus:'Wall y+',pressure:'Pressure peak',window:'History coverage',reference:'Comparable experiment'};
- const dictionary={select:['Open SIM / VTK','导入 SIM / VTK'],folder:['OpenFOAM folder','OpenFOAM 目录'],open:['Reopen','重开记录'],export:['Full report JSON','完整报告 JSON'],cut:['Read section','重新取面'],random:['Random position','随机位置'],info:['Engineering checks','工程评分与诊断']};
+ const dictionary={select:['Open SIM / VTK','导入 SIM / VTK'],folder:['OpenFOAM folder','OpenFOAM 目录'],open:['Reopen','重开记录'],export:['Full report JSON','完整报告 JSON'],cut:['Read section','重新取面'],random:['Random position','随机位置'],info:['Engineering quality review','工程质量评估']};
  const send=(op,obj={})=>{
    if(working)return;
    working=true;problems=[];S('error').textContent='';S('progress').textContent=T('Working…','处理中…');lock(true);
@@ -29,14 +29,17 @@ if(native){
  function diagnosis(){
   const r=record.aero_review;
   S('source').textContent=record.path+(zh?'':' · Source diagnostics are preserved in Chinese.');
-  S('score').textContent=r?String(r.score)+' / 200  ·  '+r.numerical_screen:T('Evidence only · no score','当前档案不适用评分');
+  const list=r?.items||record.findings||[];
+  const failures=list.filter(t=>t.status==='FAIL').length;
+  const gaps=list.filter(t=>['INCOMPLETE','MISSING'].includes(t.status)).length;
+  S('status').textContent=T(failures+' failed · '+gaps+' missing',failures+' 项未通过 · '+gaps+' 项缺证');
   S('detail').replaceChildren();
-  const arr=r?.items||record.findings||[];
+  const arr=[...list].sort((x,y)=>Number(x.status==='PASS')-Number(y.status==='PASS'));
   for(const item of arr){
     const row=document.createElement('p');row.className='desktopRow';
     const title=document.createElement('b');
-    title.textContent=(item.status||'')+'   '+(zh?(item.name||item.title):(names[item.id]||item.id||item.rule||''))+(item.points!=null?'    '+item.points+'/10':'');
-    row.append(title,document.createTextNode('   '+(item.observed||item.detail||'')+'   '+(item.status==='PASS'?'':item.action||item.advice||'')));
+    title.textContent=(zh?({PASS:'通过',FAIL:'未通过',WARNING:'需复核',MISSING:'缺证',INCOMPLETE:'缺证',NOT_APPLICABLE:'不适用'}[item.status]||item.status):item.status)+'   '+(zh?(item.name||item.title):(names[item.id]||item.id||item.rule||''));
+    row.append(title,document.createTextNode('   '+[item.observed,item.detail,item.status==='PASS'?'':item.action||item.advice].filter(Boolean).join(' · ')));
     S('detail').append(row);
   }
   S('gap').textContent=record.first_review?.snapshot_note||'';
@@ -87,7 +90,7 @@ if(native){
    const d=e.data;
    if(d.op==='history'){
      S('list').replaceChildren();
-     for(const {date,row}of d.rows)S('list').add(new Option(date+'  ·  '+row.name+'  '+(row.score==null?'':row.score+'/200')+(row.op==='cut'?'  /  Cut':''),row.id));
+     for(const {date,row}of d.rows)S('list').add(new Option(date+'  ·  '+row.name+(row.op==='cut'?'  /  Cut':''),row.id));
      S('open').hidden=S('list').hidden=!d.rows.length;
    }
    if(d.op==='report')receive(d.doc).catch(warning);
