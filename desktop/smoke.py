@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess,sys,tempfile,json,hashlib,zipfile
 app=Path(sys.argv[1]).resolve()
 with tempfile.TemporaryDirectory()as temp:
- root=Path(temp)
+ root=Path(temp).resolve(strict=True)
  grid=root/'box.vtk'
  n=6
  points=[(x,y,z) for z in range(n+1)for y in range(n+1)for x in range(n+1)]
@@ -31,14 +31,15 @@ with tempfile.TemporaryDirectory()as temp:
 
 # Re-export an older record without damaging physical maxima or monitor samples.
 with tempfile.TemporaryDirectory() as temp:
- root=Path(temp)
+ root=Path(temp).resolve(strict=True)
  key='a'*32
  archive=root/(key+'.json')
  legacy={'run_id':key,'curves':[{'points':[[1,0.2]]}],'aero_review':{'score':10,'maximum':200,'items':[{'status':'PASS','points':10,'observed':'ok'}],'pressure_screen':{'maximum':1.4}}}
  archive.write_bytes(json.dumps(legacy).encode())
  target=root/'new.json'
  p=subprocess.run([str(app/'runtime/python.exe'),'-I','-B','-X','utf8','worker.py',str(root)],input=json.dumps(dict(op='export',id=key,target=str(target))).encode(),capture_output=True,cwd=app,timeout=40)
- assert p.returncode==0 and json.loads(archive.read_bytes())==legacy
+ assert p.returncode==0,(p.stdout[:350],p.stderr[:350])
+ assert json.loads(archive.read_bytes())==legacy
  redone=json.loads(target.read_bytes())
  assert redone['curves']==legacy['curves']
  assert redone['aero_review']=={'items':[{'status':'PASS','observed':'ok'}],'pressure_screen':{'maximum':1.4}}
