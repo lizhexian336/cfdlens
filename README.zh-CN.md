@@ -2,7 +2,7 @@
 
 **升阻力曲线已经平稳，结果就能用了吗？** 在浏览器里复查方程残差，点回原始网格面，再把证据交给下一位工程师。
 
-**[在线演示](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)** · **[网页版发布包](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.2.0)** · [English](README.md)
+**[GitHub Pages 中文演示](https://lizhexian336.github.io/cfdlens/?lang=zh)** · **[网页版发布包](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.2.0)** · [English](README.md)
 
 **[下载 Windows 桌面版 v0.2.0](https://github.com/lizhexian336/cfdlens/releases/download/v0.2.0/CFDLens-Desktop-0.2.0-win-x64.zip)** · [桌面使用说明](desktop/Desktop.md)
 
@@ -10,7 +10,7 @@
 
 ## 浏览器版 v0.2.0
 
-**[在线体验](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)** ・ **[下载离线版](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.2.0/CFDLens-Web-0.2.0.html)** ・ **[发布记录](https://github.com/lizhexian336/cfdlens/releases)** ・ **[English](README.md)**
+**[备用演示](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)** ・ **[下载离线版](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.2.0/CFDLens-Web-0.2.0.html)** ・ **[发布记录](https://github.com/lizhexian336/cfdlens/releases)** ・ **[English](README.md)**
 
 可展开查看内置案例或兼容桌面报告的 20 项工程评分。普通 CSV 只检查监视器。
 

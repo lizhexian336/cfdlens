@@ -2,7 +2,7 @@
 
 **Your lift curve is flat. Is the run ready?** Check the residuals, inspect a flagged mesh face, and share an offline review with another engineer.
 
-**[Live demo](https://cfdlens.lizhexian336.chatgpt.site/)** · **[Web v0.2.0 release](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.2.0)** · [简体中文](README.zh-CN.md)
+**[Live demo on GitHub Pages](https://lizhexian336.github.io/cfdlens/)** · **[Web v0.2.0 release](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.2.0)** · [简体中文](README.zh-CN.md)
 
 **[Download Desktop v0.2.0 for Windows x64](https://github.com/lizhexian336/cfdlens/releases/download/v0.2.0/CFDLens-Desktop-0.2.0-win-x64.zip)** · [Desktop guide](desktop/Desktop.md)
 
@@ -10,7 +10,7 @@ Extract the ZIP and open CFDLens.exe. Inspect supported STAR-CCM+ 2510 archives,
 
 ## Browser edition v0.2.0
 
-**[Live demo](https://cfdlens.lizhexian336.chatgpt.site/)** ・ **[Download offline HTML](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.2.0/CFDLens-Web-0.2.0.html)** ・ **[Releases](https://github.com/lizhexian336/cfdlens/releases)** ・ **[简体中文](README.zh-CN.md)**
+**[Demo mirror](https://cfdlens.lizhexian336.chatgpt.site/)** ・ **[Download offline HTML](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.2.0/CFDLens-Web-0.2.0.html)** ・ **[Releases](https://github.com/lizhexian336/cfdlens/releases)** ・ **[简体中文](README.zh-CN.md)**
 
 Expand the 20-item engineering review on built-in cases and compatible desktop exports. CSV files receive monitor checks only.
 
