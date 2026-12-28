@@ -1,6 +1,6 @@
 # Example data
 
-The preview contains derived numerical records from two simplified external-flow exercises computed with Simcenter STAR-CCM+ 2510. FoamLab CFD Workbench 0.10.0 exported the selected histories and fields. The examples were prepared for teaching and software checks. They do not describe certified aircraft or vehicle performance.
+The viewer contains derived numerical records from two simplified external-flow exercises computed with Simcenter STAR-CCM+ 2510. FoamLab CFD Workbench 0.10.0 exported the selected histories and fields. The examples were prepared for teaching and software checks. They do not describe certified aircraft or vehicle performance.
 
 ## Included records
 
@@ -13,7 +13,7 @@ The preview contains derived numerical records from two simplified external-flow
 
 The aircraft is an idealized symmetric half-model with an unpowered external-flow approximation. The Mach 0.20 sweep contains 0°, 2°, 4°, 5°, 5.5°, 5.9°, 6°, 6.5° and 8°. Mach 0.15 and 0.25 add two points at 4°. The car is a different simplified geometry, with independent front and rear wheel groups. These examples have no matched wind-tunnel validation. No grid convergence study is included.
 
-The selected plane, wall topology and scalar values come from the saved fields. The preview carries actual shape and flow data for the illustrated records. It does not include native solver archives, scene files, photographs, original workstation paths, CRM data, installation keys or vendor binaries.
+The selected plane, wall topology and scalar values come from the saved fields. The viewer carries actual shape and flow data for the illustrated records. It does not include native solver archives, scene files, photographs, original workstation paths, CRM data, installation keys or vendor binaries.
 
 ## How to reproduce a check
 
@@ -32,5 +32,3 @@ The provided CSV files and the browser export preserve the same floating-point v
 ## 中文要点
 
 示例保留简化运输机半模与溜背车的原始数值、部分网格几何和选定物理量。可以复算曲线、积分和同网格差值。包内没有原始商业求解器存档、用户历史工程、实机照片或授权密钥。它支持复核已给出的结果，无法在无原始前处理与求解输入的情况下重建计算。
-
-

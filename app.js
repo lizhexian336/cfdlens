@@ -26,7 +26,7 @@
    navOverview:['Review','工况复核'],navCompare:['Compare','工况对比'],navMethod:['Methods','检查依据'],openLabel:['Open data','打开数据'],
    caseLabel:['Example','案例'],wall:['3D wall','三维壁面'],cut:['2D cut','二维截面'],min:['Min','最小值'],max:['Max','最大值'],
    saveField:['Field CSV','导出场值'],chartTitle:['Force history','升阻力历史'],full:['All steps','全部'],tail:['Last 50','末 50 步'],
-   saveSeries:['Export monitors ↓','导出曲线 ↓'],saveHTML:['Save review HTML ↓','导出复核网页 ↓'],saveReport:['Review JSON ↓','复核数据 JSON ↓'],
+   saveSeries:['Export monitors','导出曲线'],saveHTML:['Save review HTML','导出复核网页'],saveReport:['Review JSON','复核数据 JSON'],
    swap:['Swap A / B','交换 A / B'],pairTitle:['Choose two runs','选择两个工况'],
    openTitle:['Open local data','打开本机数据'],browse:['Choose CSV or JSON','选择 CSV 或 JSON'],example:['Get sample CSV','下载 CSV 示例'],
    compareTitle:['T17    /    11 GPU runs    /    one grid','T17    /    11 个 GPU 工况    /    同一网格'],
@@ -83,8 +83,8 @@
    <p>${T('Use consecutive iterations and dimensionless coefficients. Include one res: column per normalized equation. Omit these columns for a load-only check.','按连续步号给出无量纲升阻力系数。每个已归一化的方程加一列 res:。仅查载荷时可省略这些列。')}</p>
    <code>iteration,CL,CD,res:Continuity,res:X-momentum</code>
    <h3>${T('FoamLab 0.10.0 report · up to 96 MiB','FoamLab 0.10.0 报告 · 上限 96 MiB')}</h3>
-   <p>${T('Open an exported JSON report to inspect compatible saved fields and histories. The preview does not open .sim files directly.','选取已导出的完整 JSON 报告，可查看兼容的封存场与曲线。预览版本不能直接打开 .sim。')}</p>`);
-   text('scope',T('CFDLens 0.1.0-preview.1   ·   Local analysis   ·   Engineering review required','CFDLens 0.1.0-preview.1   ·   本地分析   ·   需工程师复核'));
+   <p>${T('Open an exported JSON report to inspect compatible saved fields and histories. The preview does not open .sim files directly.','选取已导出的完整 JSON 报告，可查看兼容的封存场与曲线。浏览器版本不能直接打开 .sim。')}</p>`);
+   text('scope',T('CFDLens 0.1.0   ·   Local analysis   ·   Engineering review required','CFDLens 0.1.0   ·   本地分析   ·   需工程师复核'));
  }
  function heading(){
    $('deltaBar').hidden=!compareDelta;
@@ -132,7 +132,7 @@
    ${rule('eq',E,T('Normalized residuals','归一化残差'),eqNote)}
    ${rule('peak',P,T('Pressure peak','壁面压力峰'),note)}
    ${rule('mass',M,T('Boundary mass balance','边界质量收支'),M==='missing'?T('No flux record','缺少通量记录'):T('Imbalance ','不平衡比 ')+value(a.mass,4))}
-   ${rule('ref','missing',T('Experimental reference','实测对照'),code==='custom'?T('Not checked by this preview','预览版未复核实验'):T('No matched test supplied','无匹配的实验数据'))}</div>
+   ${rule('ref','missing',T('Experimental reference','实测对照'),code==='custom'?T('Not checked by this viewer','浏览器版未复核实验'):T('No matched test supplied','无匹配的实验数据'))}</div>
    <div class="next"><b>${T('Next step   ','下一步　')}</b> ${next}</div>`);
    list('[data-act]').forEach(b=>b.onclick=()=>inspect(b.dataset.act));
  }
@@ -157,7 +157,7 @@
    if(Number.isFinite(a.mass))notes.push(T('The boundary imbalance is the absolute net flow divided by total inflow. Storage and sources need a separate check.','边界不平衡比使用净流量绝对值除以总流入量。体源和储存项须另查。'));
    if(code==='custom')notes.push(a.identity?T('Archived field bytes are checked against their embedded digests. The source SIM, settings and measurements were not independently rechecked.','已按文件内摘要核对封存场。未独立核对 SIM 原件、物理设置或实测资料。'):T('The CSV defines which normalized equations are available. Check for missing equations, units, signs and coefficient references.','残差检查只覆盖 CSV 中声明的方程。请另查是否漏项、单位、符号与系数参考量。'));
    else notes.push(T('These are computed examples with no matched wind-tunnel reference. Use the trends to plan the next check. Do not sign off a design from these results.','本例为数值计算，缺少同条件风洞对照。可用于安排下一次复核，不宜据此签发设计性能。'));
-   html('insight',`<div class="row"><h2>${T('What to verify next','接下来查什么')}</h2><button id="how" class="plain">${T('All screening rules →','查看全部判据 →')}</button></div>`+
+   html('insight',`<div class="row"><h2>${T('What to verify next','接下来查什么')}</h2><button id="how" class="plain">${T('All screening rules','查看全部判据')}</button></div>`+
      notes.map(x=>'<p>'+esc(x)+'</p>').join('')+(a.identity?`<details><summary>${T('Reported source SHA-256','报告所列源文件摘要')}</summary><p class="code">${esc(a.identity)}</p></details>`:''));
    $('how').onclick=()=>go('method');
  }
@@ -244,7 +244,7 @@
    $('fields').hidden=!(hasField(a,'wall')||hasField(a,'cut'));$('noField').hidden=!$('fields').hidden;
    if($('fields').hidden){
      const isCase=!customFile;
-     html('noField',`<div class="overline">${T('Monitor evidence','监视器证据')}</div><h2>${T('This record contains histories only.','本记录只包含监视器曲线。')}</h2><p>${isCase?T('This preview includes full field examples for 4° and 6° at Mach 0.20 and the fastback. The other runs retain their measured histories.','预览版随附 Ma 0.20 的 4°、6° 和车辆的场值。其他工况保留真实曲线。'):T('Coordinates and connectivity are required for a contour plot. Check the force and residual windows below.','画云图需要坐标和拓扑。请查看下方载荷与残差窗口。')}</p><button id="loadExample">${T('View the 4° field example','查看 4° 场值示例')}</button>`);
+     html('noField',`<div class="overline">${T('Monitor evidence','监视器证据')}</div><h2>${T('This record contains histories only.','本记录只包含监视器曲线。')}</h2><p>${isCase?T('This viewer includes full field examples for 4° and 6° at Mach 0.20 and the fastback. The other runs retain their measured histories.','浏览器版随附 Ma 0.20 的 4°、6° 和车辆的场值。其他工况保留真实曲线。'):T('Coordinates and connectivity are required for a contour plot. Check the force and residual windows below.','画云图需要坐标和拓扑。请查看下方载荷与残差窗口。')}</p><button id="loadExample">${T('View the 4° field example','查看 4° 场值示例')}</button>`);
      $('loadExample').onclick=()=>choose('a40m20');drawing=false;return;
    }
    for(const b of list('[data-geom]')){b.hidden=!hasField(a,b.dataset.geom);setPressed(b,b.dataset.geom===view)}
@@ -361,7 +361,7 @@
    const rows=baseline.map(d=>[`<button class="plain" data-show="${d.code}">${sampleName(d)}</button>`,fixed(d.s.cl.mean,6),fixed(d.s.cd.mean,6),fixed(d.s.ld.mean,6),d.s.failed+' / '+d.s.residuals.length,state('fail',T('Review','复查'))]);
    const expose=ok&&A==='a40m20'&&B==='a60m20';
    html('pairs',`<div class="row"><h2>${T('11 computed conditions','11 个实算工况')}</h2><button class="smallbutton" id="batchCSV">${T('Summary CSV','汇总 CSV')}</button></div>`+
-     `<div class="tip">${T('Stored field comparison · 6° minus 4° at Mach 0.20. Only the field layer changes. The review panel and histories continue to describe the 4° baseline.','封存场对照 · Ma 0.20，6° 减 4°。只有场图显示差值，复核面板和曲线仍对应 4° 基准。')}<div class="actions" style="margin-top:10px">${expose?`<button data-difference="wall">${T('Δ lift per area','升力面密度差')}</button><button data-difference="cut">${T('Δ Mach','马赫数差')}</button>`:`<button id="pairFixed">${T('Select 4° → 6°','选择 4° → 6°')}</button>`}</div></div>`+
+     `<div class="tip">${T('Stored field comparison · 6° minus 4° at Mach 0.20. Only the field layer changes. The review panel and histories continue to describe the 4° baseline.','封存场对照 · Ma 0.20，6° 减 4°。只有场图显示差值，复核面板和曲线仍对应 4° 基准。')}<div class="actions" style="margin-top:10px">${expose?`<button data-difference="wall">${T('Δ lift per area','升力面密度差')}</button><button data-difference="cut">${T('Δ Mach','马赫数差')}</button>`:`<button id="pairFixed">${T('Select 4° 6°','选择 4° 6°')}</button>`}</div></div>`+
      table([T('Review','查看'),'CL','CD','L/D',T('Over limit','超限方程'),T('Status','状态')],rows));
    $('batchCSV').onclick=()=>save(['alpha_deg,mach,mean_CL,mean_CD,LD,stepwise_LD_min,stepwise_LD_max,residuals_above_limit',...baseline.map(d=>[d.alpha,d.mach,d.s.cl.mean,d.s.cd.mean,d.s.ld.mean,d.s.ld.min,d.s.ld.max,d.s.failed].join(','))].join('\r\n')+'\r\n','CFDLens-T17.csv','text/csv');
    list('[data-show]').forEach(m=>m.onclick=()=>{choose(m.dataset.show);go('overview')});
@@ -370,7 +370,7 @@
  }
  function method(){
    const lines=[
-    [T('What this preview reads','预览版读取什么'),
+    [T('What this viewer reads','浏览器版读取什么'),
       T('The included T17 study uses a simplified transport half-model, 403,945 cells, a steady ideal gas calculation and Spalart–Allmaras turbulence. The V1 fastback uses a different 287,304-cell grid. The examples preserve selected computed fields and coefficient histories from STAR-CCM+ 2510. These are numerical exercises without matched tests. No grid independence claim is made.','T17 算例采用简化的运输机半模、403,945 个网格单元、定常理想气体和 Spalart–Allmaras 湍流模型。V1 溜背车采用独立的 287,304 单元网格。示例来自 STAR-CCM+ 2510 实算的选定字段和系数历史。未做对应试验标定，未证明网格无关。'),
       T('Use Open data for CSV histories or compatible FoamLab 0.10.0 JSON exports. Direct SIM access, new section extraction, solver execution, archived workflows and full engineering scoring stay in the separate desktop workbench.','用“打开数据”选择 CSV 或兼容的 FoamLab 0.10.0 JSON 导出。直接读 SIM、新切面、求解、历史库和完整工程评分保留在独立的桌面工作台。')],
     [T('Force and equation windows','载荷与方程窗口'),
@@ -384,7 +384,7 @@
       T('The built-in sweep was checked on one grid with common geometry and model settings. Only pairs varying one control are compared. General CSV files have no matching proof. A stored difference requires exactly matching topology, original IDs, coordinates and section metadata for the 4° and 6° examples.','内置扫描使用同一网格，几何与物理设置已核对。只展示单个控制量改变的工况差异。普通 CSV 缺少配对证明。4° 与 6° 的封存场必须通过拓扑、原号、坐标及截面元数据逐项核对，才显示差值。'),
       T('This tool applies explicit arithmetic checks. No model or remote service decides whether a result is acceptable. Review the source archive and a matched experimental reference before relying on a design conclusion.','本工具按明确规则计算，不由大模型或远程服务决定结果是否可用。工程判断仍要核查原始归档和同条件实验依据。')]
    ];
-   html('method',`<div class="titleRow"><div><div class="overline">CFDLens  /  0.1.0-preview.1</div><h1>${T('How to read the checks','怎样理解这些检查')}</h1></div></div>`+
+   html('method',`<div class="titleRow"><div><div class="overline">CFDLens  /  0.1.0</div><h1>${T('How to read the checks','怎样理解这些检查')}</h1></div></div>`+
     lines.map(([head,...ps])=>`<section class="panel methods"><h2>${head}</h2>${ps.map(p=>'<p>'+p+'</p>').join('')}</section>`).join(''));
  }
  function go(page,scroll=true){
@@ -422,7 +422,7 @@
    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
    <title>CFDLens · ${title}</title>
    <style>*{box-sizing:border-box}body{max-width:980px;margin:auto;color:#133246;font:15px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;padding:26px 5%}header{font-weight:650;color:#00685e;letter-spacing:1px}h1{font-size:28px}h2{font-size:20px}section{border-top:1px solid #ccdae2;padding:16px 0;break-inside:avoid}p{margin:8px 0;overflow-wrap:anywhere}.metrics,.row{display:flex;gap:18px;justify-content:space-between}.metrics{justify-content:start}.metric strong{display:block;font-size:22px}img,svg{display:block;width:100%;height:auto}img{background:#f0f6f7}.state{font-weight:bold;color:#915000}.state.pass,a{color:#007468}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid #dfebef}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}.tip{margin:8px 0;color:#975300}a{display:inline-block;margin-top:12px}@media print{body{padding:0}*{print-color-adjust:exact}a{display:none}}</style>
-   <header>CFDLens   /   ${title}   /   0.1.0-preview.1</header><h1>${esc(sourceTitle)}</h1>
+   <header>CFDLens   /   ${title}   /   0.1.0</header><h1>${esc(sourceTitle)}</h1>
    <p>${esc([...$('overviewFacts').children].map(el=>el.textContent).join('   ·   '))}</p>
    ${compareDelta?`<p class="tip">${esc($('deltaBar').firstElementChild.textContent)}</p>`:''}
    <section>${clone('decision').split('<div class="next">')[0]}</section>
@@ -432,7 +432,7 @@
    save(page,'CFDLens-'+code+'-review.html','text/html');
  }
  function saveSummary(){
-   const d={schema:'CFDLens.Review/1',release:'0.1.0-preview.1',selection:code,monitor_scope:'supplied normalized series',
+   const d={schema:'CFDLens.Review/1',release:'0.1.0',selection:code,monitor_scope:'supplied normalized series',
      experiment:'unverified',design_approval:false,alpha_deg:a.alpha??null,mach:a.mach??null,step:a.step??null,cells:a.cells??null,
      limits:R.limits,statistics:stats,pressure:a.pressure??null,boundary_imbalance:a.mass??null,
      claimed_source_sha256:a.identity??null,read_scope:code==='custom'?'user data':'bundled example',

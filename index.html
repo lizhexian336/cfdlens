@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>CFDLens · Review CFD results</title>
+<meta name="description" content="Inspect CFD residuals, force histories and original mesh values in your browser. Includes 12 computed examples and bilingual reports."><title>CFDLens · Review CFD results</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top"><div class="wide nav">
  <a href="#overview" class="brand" aria-label="CFDLens"><img width="38" height="38" alt="" src="mark.svg">CFD<span>Lens</span></a>
- <span class="release">PREVIEW 01</span>
+ <span class="release">v0.1.0</span>
  <nav aria-label="Workspace">
   <button data-page="overview" id="navOverview"></button><button data-page="compare" id="navCompare"></button><button data-page="method" id="navMethod"></button>
  </nav>
  <div class="tools">
-  <button id="lang" lang="zh-CN">中文</button>
+  <a class="ghlink" href="https://github.com/lizhexian336/cfdlens" rel="noopener noreferrer" target="_blank">GitHub</a><button id="lang" lang="zh-CN">中文</button>
   <button id="import" class="solid"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 9V13H13V9 M8 10V2 M4 6 8 2l4 4" stroke="currentColor" stroke-width="1.65"/></svg><span id="openLabel"></span></button>
   <input type="file" id="file" accept=".csv,.json" hidden>
  </div>

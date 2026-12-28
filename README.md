@@ -1,16 +1,18 @@
 # CFDLens
 
-[简体中文](README.zh-CN.md) · [Screening rules](METHODS.md) · [Examples and provenance](DATA.md) · [Release notes](CHANGELOG.md)
+**Your lift curve is flat. Is the run ready?** Check the residuals, inspect a flagged mesh face, and share an offline review with another engineer.
 
-**Check a CFD run before you rely on it.** CFDLens opens in a browser, compares the last 50 iterations of lift and drag with equation residuals, and lets you trace a pressure peak back to a mesh face.
+**[Live demo](https://cfdlens.lizhexian336.chatgpt.site/)** ・ **[Download offline HTML](https://github.com/lizhexian336/cfdlens/releases/download/v0.1.0/CFDLens-0.1.0.html)** ・ **[Releases](https://github.com/lizhexian336/cfdlens/releases)** ・ **[简体中文](README.zh-CN.md)**
 
-**Technical preview 0.1.0-preview.1** · English / 简体中文 · Local files · No server, account or solver required
+**v0.1.0** · 12 computed runs · English and Chinese · Local file processing
+
+[Methods](METHODS.md) · [Data provenance](DATA.md) · [Changelog](CHANGELOG.md)
 
 ![CFDLens reviewing an aircraft half-model. Lift and drag have settled but all six residuals exceed the selected limit.](assets/review.png)
 
 ## Try it in a minute
 
-1. Download and extract the repository. Open [index.html](index.html) in a recent Edge or Chrome browser. If you have the single-file release, double-click `CFDLens-0.1.0-preview.1.html` instead. No package installation is required.
+1. Start with the [live example](https://cfdlens.lizhexian336.chatgpt.site/) or download and extract the repository. Open [index.html](index.html) in a recent Edge or Chrome browser. If you have the single-file release, double-click `CFDLens-0.1.0.html` instead. No package installation is required.
 2. The first example is a computed transport half-model at Mach 0.20 and 4°. The lift and drag curves have flattened. **All six normalized equations still exceed the screening limit** in steps 311–360.
 3. Click **Pressure peak**. Read Cp on face `421792` and note the neighboring volume cell `97938`. The two identifiers use different numbering systems.
 4. Select **2D cut** and click the flow near the wing to read the original cell value. **Field CSV** saves the entire selected field or wall group, including values outside the color scale.
@@ -22,7 +24,7 @@ The **中文** button switches the interface without changing the case. Screensh
 
 Select **Open data** or drop one file onto the page. Start with the [aircraft CSV](examples/a40m20.csv) or the [fastback CSV](examples/car.csv).
 
-| Input | What the preview checks |
+| Input | What the viewer checks |
 | --- | --- |
 | Monitor CSV, up to 12 MiB | Step order, window length, CL and CD ranges, half-window drift and each supplied normalized residual |
 | Compatible FoamLab 0.10.0 report JSON, up to 96 MiB | Stored 2D cell cuts and 3D wall fields with internal digest and identity checks where available. Compatible force and residual histories are recalculated. |
@@ -34,7 +36,7 @@ Use this CSV header pattern. All monitoring data must be numeric. Replace the eq
 iteration,CL,CD,res:Continuity,res:X-momentum,res:Y-momentum
 ```
 
-Each `res:` column must already use the intended normalization. Missing equations cannot be inferred from a CSV. A generic solver log, arbitrary JSON and native `.sim` files are outside this preview's input contract.
+Each `res:` column must already use the intended normalization. Missing equations cannot be inferred from a CSV. A generic solver log, arbitrary JSON and native `.sim` files are outside this release's input contract.
 
 ## What you can check
 
@@ -73,6 +75,4 @@ The included calculations are simplified numerical studies. They have no matched
 
 The page processes files locally. The exported HTML can include numerical histories, fields rendered as images and case data. Review files before sharing them. See [data handling](SECURITY.md).
 
-The examples include numerical outputs from Simcenter STAR-CCM+. This project is independent of Siemens. No solver, vendor library or vendor license is included. No open-source license is granted with this preview.
-
-
+The examples include numerical outputs from Simcenter STAR-CCM+. This project is independent of Siemens. No solver, vendor library or vendor license is included. No open-source license is granted with this release.
