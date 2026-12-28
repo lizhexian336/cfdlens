@@ -1,33 +1,49 @@
 # CFDLens 流场复核台
 
-**升阻力曲线已经平稳，结果就能用了吗？** 在浏览器里复查方程残差，点回原始网格面，再把证据交给下一位工程师。
+**CFDLens 是一款面向 CFD 学习者和工程师的本地仿真结果复核工具。** 它把升阻力曲线、方程残差和流场云图放在一起，帮你判断计算是否趋稳、异常出现在什么位置，以及哪些工况可以直接比较。
 
-**[GitHub Pages 中文演示](https://lizhexian336.github.io/cfdlens/?lang=zh)** · **[网页版发布包](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.2.0)** · [English](README.md)
+在内置的运输机半模案例中，迎角为 4° 时，升阻力曲线已经趋平，但末 50 步里，六个方程的归一化残差峰值仍超过本例的初筛阈值。点击 **壁面压力峰**，可以定位到原始网格面和相邻体单元，再把读数和图表导出为离线报告，交给同事复查。
 
-**[下载 Windows 桌面版 v0.2.0](https://github.com/lizhexian336/cfdlens/releases/download/v0.2.0/CFDLens-Desktop-0.2.0-win-x64.zip)** · [桌面使用说明](desktop/Desktop.md)
+**[在线体验](https://lizhexian336.github.io/cfdlens/?lang=zh)** · [English](README.md) · [版本记录](CHANGELOG.md)
 
-桌面版支持直接选择兼容的 STAR-CCM+ 2510 SIM、VTK/VTU 或 OpenFOAM 工程。完整解压，打开 CFDLens.exe。选取存档后自动初测，可查看历史、评分和任意方向的截面。暂不含求解器。
+## 选择适合你的版本
 
-## 浏览器版 v0.2.0
+| 你手上的数据 | 推荐入口 | 可以做什么 |
+| --- | --- | --- |
+| 还没有自己的算例 | [网页版演示](https://lizhexian336.github.io/cfdlens/?lang=zh) | 探索 11 个运输机工况与 1 个车辆算例，查看其中 3 个工况的二维截面和三维壁面 |
+| 监视器 CSV 或桌面版完整 JSON 报告 | [网页版 v0.2.0](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.2.0) | 复算载荷与残差窗口。兼容报告还可查看封存场和 20 项工程检查明细 |
+| STAR-CCM+ 2510 `.sim` | [下载 Windows x64 桌面版 v0.2.0](https://github.com/lizhexian336/cfdlens/releases/download/v0.2.0/CFDLens-Desktop-0.2.0-win-x64.zip) | 只读导入并自动初测。符合条件的外流场可查看 200 分制工程评分、检查明细和原始场值 |
+| OpenFOAM 工程目录 | [桌面版导入指南](#openfoam) | 读取静态网格与已保存的体场，查看截面，结合已有日志和气动力记录复查计算 |
+| VTK / VTU 体网格 | [桌面版使用说明](desktop/Desktop.md) | 从兼容的单元数据中提取截面，点击查看原值 |
 
-**[备用演示](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)** ・ **[下载离线版](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.2.0/CFDLens-Web-0.2.0.html)** ・ **[发布记录](https://github.com/lizhexian336/cfdlens/releases)** ・ **[English](README.md)**
+两个版本都在本机处理输入文件，无需上传原始工程。工程评分用于安排复查，不能单独证明仿真精度。
 
-可展开查看内置案例或兼容桌面报告的 20 项工程评分。普通 CSV 只检查监视器。
-
-**v0.2.0** · 12 个实算工况 · 中英文界面 · 本机处理输入文件
-
-[检查依据](METHODS.md) · [示例来源](DATA.md) · [版本记录](CHANGELOG.md)
+[桌面使用说明](desktop/Desktop.md) · [下载离线网页](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.2.0/CFDLens-Web-0.2.0.html) · [检查依据](METHODS.md) · [示例来源](DATA.md) · [全部版本](https://github.com/lizhexian336/cfdlens/releases)
 
 ![运输机 4 度工况，载荷窗口平稳，六个方程的归一化残差仍高于初筛线。](assets/review-zh.png)
 
 ## 初次使用
 
-1. 打开[在线例子](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)，或在解压仓库后用新版 Edge 或 Chrome 打开 [index.html](index.html)，点击右上角 **中文**。如果下载的是单文件版，双击 `CFDLens-Web-0.2.0.html` 即可。
+1. 打开[在线例子](https://lizhexian336.github.io/cfdlens/?lang=zh)，或在解压仓库后用新版 Edge 或 Chrome 打开 [index.html](index.html)，点击右上角 **中文**。如果下载的是单文件版，双击 `CFDLens-Web-0.2.0.html` 即可。
 2. 首页展示 T17 简化运输机半模，来流 Ma 0.20、迎角 4°，共 403,945 个单元。注意末 50 步升阻力系数已平稳，六个方程仍未通过本项目设定的 0.001 残差筛查。
 3. 点 **壁面压力峰**。查看原面 421792 和邻接体单元 97938。两者编号口径不同。局部峰值是复核线索，成因需要继续查证。
 4. 点 **二维截面**。在机翼附近点击原格，查看马赫数。在三维视图拖动旋转，Shift 加拖动平移，滚轮缩放。点 **导出场值** 保留选中分组的原始数值。
 5. 在 **工况对比** 检查 5.90° 和 6.00°。两档平均 CL 除以平均 CD 的相对差约 0.00734%，逐步升阻比范围重叠。这个结果无法证明哪一个迎角最优。
 6. 点击 **4° 对 6°**，选择升力面密度差或马赫数差。差值取 6° 减 4°。只有场图显示差值，左侧与曲线始终对应 4° 基准。
+
+## OpenFOAM
+
+在桌面版点击 **OpenFOAM 目录**，选择包含 `system/controlDict` 的工程根目录。要查看截面，请保留 `constant/polyMesh` 和至少一个包含已保存场的数值时间目录，例如 `0.1/U` 和 `0.1/p`。
+
+| 想检查什么 | 需要保留哪些文件 |
+| --- | --- |
+| 查看速度、压力等场值，重新取面 | 完整的静态网格与 ASCII 格式的场文件 |
+| 查看网格质量和方程残差 | 已有的 `log.checkMesh` 和可识别的求解日志 |
+| 复查升阻力系数的变化 | `postProcessing` 中格式兼容的 `forceCoeffs` 输出 |
+
+**如果只有 `processor0`、`processor1` 等并行分区目录**，请先在 OpenFOAM 中重构完整网格和所需时刻的场。二进制网格或场需要先转换为 ASCII。当前体场读取器不支持动态网格。桌面版读取已有结果，不会启动求解器或运行 `checkMesh`。
+
+**v0.2.0 实测**　通道启动流案例有 128 个单元。程序识别出含初始时刻在内的 6 个时间目录，并从保存的截面读出运动压力（p/ρ）、三个速度分量和速度模。OpenFOAM 工程目前提供分项诊断，不计算 STAR-CCM+ 外流场的 200 分制总分。
 
 ## 导入自己的数据
 
