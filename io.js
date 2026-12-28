@@ -96,7 +96,7 @@
       if(!x.loading)x.loading=new Promise((ok,no)=>{
         const script=document.createElement('script');
         script.onload=()=>ok();script.onerror=()=>{x.loading=null;no(Error('offline'))};
-        script.src=x.file+'?v=020';document.head.append(script);
+        script.src=x.file+'?v=021';document.head.append(script);
       });
       await x.loading;
     }
@@ -173,7 +173,7 @@
       }
     }
     check(h||doc.cache.cut||doc.cache.wall,'report');
-    if(Array.isArray(ar?.items)&&ar.items.length===20&&ar.items.every(t=>typeof t.id==='string'&&['PASS','FAIL','MISSING'].includes(t.status)&&t.points===(t.status==='PASS'?10:0))&&ar.score===ar.items.reduce((x,t)=>x+t.points,0))
+    if(Array.isArray(ar?.items)&&ar.items.length===20&&ar.items.every(t=>t&&typeof t.id==='string'&&['PASS','FAIL','MISSING'].includes(t.status))&&new Set(ar.items.map(t=>t.id)).size===20)
       doc.checks=Object.fromEntries(ar.items.map(t=>[t.id,t.status]));
     return doc;
   }
