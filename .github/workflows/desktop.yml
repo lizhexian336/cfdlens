@@ -1,0 +1,47 @@
+name: Windows desktop release
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/VERSION']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cfdlens-desktop-release
+  cancel-in-progress: false
+jobs:
+  desktop:
+    if: github.repository == 'lizhexian336/cfdlens' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test browser and build desktop
+        run: |
+          node tests/check.cjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -X utf8 desktop/build.py . out
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --check out/ui/app.js
+      - name: Validate desktop worker and standalone archives
+        run: |
+          python -B -X utf8 desktop/smoke.py out
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -X utf8 desktop/package.py out packages
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Content packages/SHA256SUMS.txt
+      - name: Publish Windows download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Get-Content desktop/VERSION -Raw).Trim()
+          if ($v -ne '0.2.0') { throw 'Unexpected version' }
+          gh release create "v$v" packages/CFDLens-Desktop-0.2.0-win-x64.zip packages/CFDLens-Desktop-0.2.0-win-x64-Extract.exe packages/SHA256SUMS.txt --title "CFDLens Desktop v$v for Windows x64" --target "$env:GITHUB_SHA" --notes-file desktop/Release.md --latest

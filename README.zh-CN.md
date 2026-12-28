@@ -2,6 +2,12 @@
 
 **升阻力曲线已经平稳，结果就能用了吗？** 在浏览器里复查方程残差，点回原始网格面，再把证据交给下一位工程师。
 
+**[下载 Windows 桌面版 v0.2.0](https://github.com/lizhexian336/cfdlens/releases/download/v0.2.0/CFDLens-Desktop-0.2.0-win-x64.zip)** · [桌面使用说明](desktop/Desktop.md)
+
+桌面版支持直接选择兼容的 STAR-CCM+ 2510 SIM、VTK/VTU 或 OpenFOAM 工程。完整解压，打开 CFDLens.exe。选取存档后自动初测，可查看历史、评分和任意方向的截面。暂不含求解器。
+
+## 浏览器版 v0.1.0
+
 **[在线体验](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)** ・ **[下载离线版](https://github.com/lizhexian336/cfdlens/releases/download/v0.1.0/CFDLens-0.1.0.html)** ・ **[发布记录](https://github.com/lizhexian336/cfdlens/releases)** ・ **[English](README.md)**
 
 **v0.1.0** · 12 个实算工况 · 中英文界面 · 本机处理输入文件
@@ -57,7 +63,7 @@ node tools/bundle.cjs CFDLens.html
 
 ## 使用边界
 
-本版由 FoamLab CFD Workbench 项目拆分而来。直接读 `.sim`、任意新切面、GPU 求解、历史工程库和完整的工程评分保留在独立的桌面工作台。当前浏览器版用于查看结果和复算监视器。
+本版由 FoamLab CFD Workbench 项目拆分而来。桌面版 v0.2.0 新增直接读 SIM、重新取面、历史与工程评分。两个发行版均不含 GPU 求解。当前浏览器版用于查看结果和复算监视器。
 
 示例为简化模型的数值计算。没有同条件风洞校核，也未验证网格独立性。这里使用的阈值服务于初筛。最终工程判断需结合实际物理模型、网格、参考量和实验条件。
 

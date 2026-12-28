@@ -2,6 +2,12 @@
 
 **Your lift curve is flat. Is the run ready?** Check the residuals, inspect a flagged mesh face, and share an offline review with another engineer.
 
+**[Download Desktop v0.2.0 for Windows x64](https://github.com/lizhexian336/cfdlens/releases/download/v0.2.0/CFDLens-Desktop-0.2.0-win-x64.zip)** · [Desktop guide](desktop/Desktop.md)
+
+Extract the ZIP and open CFDLens.exe. Inspect supported STAR-CCM+ 2510 archives, VTK/VTU volumes or OpenFOAM cases. Review saved history, request a new cut and inspect the engineering checks. The desktop edition runs locally and never starts a solver.
+
+## Browser edition v0.1.0
+
 **[Live demo](https://cfdlens.lizhexian336.chatgpt.site/)** ・ **[Download offline HTML](https://github.com/lizhexian336/cfdlens/releases/download/v0.1.0/CFDLens-0.1.0.html)** ・ **[Releases](https://github.com/lizhexian336/cfdlens/releases)** ・ **[简体中文](README.zh-CN.md)**
 
 **v0.1.0** · 12 computed runs · English and Chinese · Local file processing
@@ -69,7 +75,7 @@ The example command intentionally exits with code `2` because the saved equation
 
 ## Scope and trust
 
-CFDLens is a standalone browser review tool derived from the FoamLab CFD Workbench project. The separate desktop workbench owns native archive extraction, new cut generation, GPU solver jobs, engineering project history and the full scoring workflow. They are outside this package.
+CFDLens is a standalone browser review tool derived from the FoamLab CFD Workbench project. The Desktop 0.2.0 download adds native archive extraction, new cuts, history and engineering checks. GPU jobs remain outside both releases.
 
 The included calculations are simplified numerical studies. They have no matched wind-tunnel reference. Default limits describe one screening policy. Reading a file successfully or meeting these limits does not establish physical accuracy, mesh independence or design approval.
 

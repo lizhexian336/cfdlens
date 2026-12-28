@@ -1,5 +1,9 @@
 # Release notes
 
+## Desktop 0.2.0
+
+Windows x64 desktop reader, local history, batch intake, engineering screening, section extraction and portable distribution. See [desktop notes](desktop/Release.md).
+
 ## CFDLens 0.1.0
 
 [Open the live demo](https://cfdlens.lizhexian336.chatgpt.site/) · [中文在线体验](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)

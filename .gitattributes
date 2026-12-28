@@ -4,3 +4,5 @@
 *.js text eol=lf
 *.cjs text eol=lf
 
+
+*.zip binary
