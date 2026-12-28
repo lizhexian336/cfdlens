@@ -1,0 +1,78 @@
+# CFDLens
+
+[简体中文](README.zh-CN.md) · [Screening rules](METHODS.md) · [Examples and provenance](DATA.md) · [Release notes](CHANGELOG.md)
+
+**Check a CFD run before you rely on it.** CFDLens opens in a browser, compares the last 50 iterations of lift and drag with equation residuals, and lets you trace a pressure peak back to a mesh face.
+
+**Technical preview 0.1.0-preview.1** · English / 简体中文 · Local files · No server, account or solver required
+
+![CFDLens reviewing an aircraft half-model. Lift and drag have settled but all six residuals exceed the selected limit.](assets/review.png)
+
+## Try it in a minute
+
+1. Download and extract the repository. Open [index.html](index.html) in a recent Edge or Chrome browser. If you have the single-file release, double-click `CFDLens-0.1.0-preview.1.html` instead. No package installation is required.
+2. The first example is a computed transport half-model at Mach 0.20 and 4°. The lift and drag curves have flattened. **All six normalized equations still exceed the screening limit** in steps 311–360.
+3. Click **Pressure peak**. Read Cp on face `421792` and note the neighboring volume cell `97938`. The two identifiers use different numbering systems.
+4. Select **2D cut** and click the flow near the wing to read the original cell value. **Field CSV** saves the entire selected field or wall group, including values outside the color scale.
+5. Open **Compare**. The difference in L/D between 5.90° and 6.00° is about 0.00734% relative to the 5.90° run. Their observed ranges overlap. Try **Mixed inputs** to see why changing both angle and speed prevents a single-variable comparison.
+
+The **中文** button switches the interface without changing the case. Screenshots in this repository are from the running application.
+
+## Bring your own data
+
+Select **Open data** or drop one file onto the page. Start with the [aircraft CSV](examples/a40m20.csv) or the [fastback CSV](examples/car.csv).
+
+| Input | What the preview checks |
+| --- | --- |
+| Monitor CSV, up to 12 MiB | Step order, window length, CL and CD ranges, half-window drift and each supplied normalized residual |
+| Compatible FoamLab 0.10.0 report JSON, up to 96 MiB | Stored 2D cell cuts and 3D wall fields with internal digest and identity checks where available. Compatible force and residual histories are recalculated. |
+| Built-in study | 11 aircraft conditions on one grid, one independent car example, three field records and two exact-grid difference maps |
+
+Use this CSV header pattern. All monitoring data must be numeric. Replace the equation names with your own. Omit residual columns for a load-only review.
+
+```csv
+iteration,CL,CD,res:Continuity,res:X-momentum,res:Y-momentum
+```
+
+Each `res:` column must already use the intended normalization. Missing equations cannot be inferred from a CSV. A generic solver log, arbitrary JSON and native `.sim` files are outside this preview's input contract.
+
+## What you can check
+
+| Question | Where to look |
+| --- | --- |
+| Have the forces settled? | Compare full and last-50 histories. Read the CL and CD range and drift separately. |
+| Where is the peak? | Rotate or pan a wall, choose **Max**, and export face ID, field value, polygon area and signed contribution where applicable. |
+| Can I attribute the change to one setting? | Review 55 pairs. There are 36 angle pairs and three speed pairs. The other 16 change both controls. |
+| Can another engineer follow the result? | Save the HTML review, original monitor CSV, field CSV or numerical review JSON. Keep the evidence with your case. |
+
+![Comparing two closely spaced angles at the same Mach number.](assets/comparison.png)
+
+### A second geometry
+
+Select **V1 · Fastback**. The recorded loads still vary. Select the front wheel and **Drag per area** to isolate 320 faces. The integral covers only the selected group.
+
+![Pressure coefficient on a simplified fastback.](assets/vehicle.png)
+
+## Run the checks without a browser
+
+The optional scripts use Node.js 24 and built-in modules. Run these commands from the extracted directory.
+
+```sh
+node tests/check.cjs
+node cli.cjs examples/a40m20.csv
+node tools/bundle.cjs CFDLens.html
+```
+
+The example command intentionally exits with code `2` because the saved equations miss the threshold. CLI output is JSON. Codes are `0` for supplied windows within limits, `1` for an input error, `2` for an exceeded limit and `3` for incomplete evidence. A missed limit takes precedence over missing data. The bundler writes a new file and refuses to overwrite an existing one.
+
+## Scope and trust
+
+CFDLens is a standalone browser review tool derived from the FoamLab CFD Workbench project. The separate desktop workbench owns native archive extraction, new cut generation, GPU solver jobs, engineering project history and the full scoring workflow. They are outside this package.
+
+The included calculations are simplified numerical studies. They have no matched wind-tunnel reference. Default limits describe one screening policy. Reading a file successfully or meeting these limits does not establish physical accuracy, mesh independence or design approval.
+
+The page processes files locally. The exported HTML can include numerical histories, fields rendered as images and case data. Review files before sharing them. See [data handling](SECURITY.md).
+
+The examples include numerical outputs from Simcenter STAR-CCM+. This project is independent of Siemens. No solver, vendor library or vendor license is included. No open-source license is granted with this preview.
+
+

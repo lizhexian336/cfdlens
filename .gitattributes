@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.csv text eol=crlf
+*.png binary
+*.js text eol=lf
+*.cjs text eol=lf
+
