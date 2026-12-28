@@ -2,15 +2,19 @@
 
 **Your lift curve is flat. Is the run ready?** Check the residuals, inspect a flagged mesh face, and share an offline review with another engineer.
 
+**[Live demo](https://cfdlens.lizhexian336.chatgpt.site/)** · **[Web v0.2.0 release](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.2.0)** · [简体中文](README.zh-CN.md)
+
 **[Download Desktop v0.2.0 for Windows x64](https://github.com/lizhexian336/cfdlens/releases/download/v0.2.0/CFDLens-Desktop-0.2.0-win-x64.zip)** · [Desktop guide](desktop/Desktop.md)
 
 Extract the ZIP and open CFDLens.exe. Inspect supported STAR-CCM+ 2510 archives, VTK/VTU volumes or OpenFOAM cases. Review saved history, request a new cut and inspect the engineering checks. The desktop edition runs locally and never starts a solver.
 
-## Browser edition v0.1.0
+## Browser edition v0.2.0
 
-**[Live demo](https://cfdlens.lizhexian336.chatgpt.site/)** ・ **[Download offline HTML](https://github.com/lizhexian336/cfdlens/releases/download/v0.1.0/CFDLens-0.1.0.html)** ・ **[Releases](https://github.com/lizhexian336/cfdlens/releases)** ・ **[简体中文](README.zh-CN.md)**
+**[Live demo](https://cfdlens.lizhexian336.chatgpt.site/)** ・ **[Download offline HTML](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.2.0/CFDLens-Web-0.2.0.html)** ・ **[Releases](https://github.com/lizhexian336/cfdlens/releases)** ・ **[简体中文](README.zh-CN.md)**
 
-**v0.1.0** · 12 computed runs · English and Chinese · Local file processing
+Expand the 20-item engineering review on built-in cases and compatible desktop exports. CSV files receive monitor checks only.
+
+**v0.2.0** · 12 computed runs · English and Chinese · Local file processing
 
 [Methods](METHODS.md) · [Data provenance](DATA.md) · [Changelog](CHANGELOG.md)
 
@@ -18,7 +22,7 @@ Extract the ZIP and open CFDLens.exe. Inspect supported STAR-CCM+ 2510 archives,
 
 ## Try it in a minute
 
-1. Start with the [live example](https://cfdlens.lizhexian336.chatgpt.site/) or download and extract the repository. Open [index.html](index.html) in a recent Edge or Chrome browser. If you have the single-file release, double-click `CFDLens-0.1.0.html` instead. No package installation is required.
+1. Start with the [live example](https://cfdlens.lizhexian336.chatgpt.site/) or download and extract the repository. Open [index.html](index.html) in a recent Edge or Chrome browser. If you have the single-file release, double-click `CFDLens-Web-0.2.0.html` instead. No package installation is required.
 2. The first example is a computed transport half-model at Mach 0.20 and 4°. The lift and drag curves have flattened. **All six normalized equations still exceed the screening limit** in steps 311–360.
 3. Click **Pressure peak**. Read Cp on face `421792` and note the neighboring volume cell `97938`. The two identifiers use different numbering systems.
 4. Select **2D cut** and click the flow near the wing to read the original cell value. **Field CSV** saves the entire selected field or wall group, including values outside the color scale.
@@ -33,7 +37,7 @@ Select **Open data** or drop one file onto the page. Start with the [aircraft CS
 | Input | What the viewer checks |
 | --- | --- |
 | Monitor CSV, up to 12 MiB | Step order, window length, CL and CD ranges, half-window drift and each supplied normalized residual |
-| Compatible FoamLab 0.10.0 report JSON, up to 96 MiB | Stored 2D cell cuts and 3D wall fields with internal digest and identity checks where available. Compatible force and residual histories are recalculated. |
+| CFDLens Desktop 0.2.0 full JSON or compatible FoamLab 0.10.0 report JSON, up to 96 MiB | Stored 2D cell cuts and 3D wall fields with internal digest and identity checks where available. Compatible force and residual histories are recalculated. |
 | Built-in study | 11 aircraft conditions on one grid, one independent car example, three field records and two exact-grid difference maps |
 
 Use this CSV header pattern. All monitoring data must be numeric. Replace the equation names with your own. Omit residual columns for a load-only review.

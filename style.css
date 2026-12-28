@@ -117,3 +117,17 @@ dialog>button{margin:16px 8px 0 0}
 
 
 body{font-size:16px}button,select,.seg button,.facts,.rule strong,.actions button,table{font-size:14px}.rule small,.next,.fieldfoot,#probe,.metric small,.note,.resid>p,.plot>p,.methods p,#insight p,#pairNote p{font-size:13px}.ghlink{color:#e4f4ff;font-weight:600;font-size:14px;text-decoration:none}.ghlink:hover{text-decoration:underline}select{appearance:none;padding-right:30px!important;background-image:linear-gradient(45deg,transparent 50%,#365563 50%),linear-gradient(135deg,#365563 50%,transparent 50%);background-position:calc(100% - 16px) 51%,calc(100% - 11px) 51%;background-size:5px 5px;background-repeat:no-repeat}select:hover{background-color:#f4fafb}@media(max-width:680px){.ghlink,.nav .release{display:none}.nav nav button{font-size:13px}.seg button,.actions button{font-size:12px}}
+
+.desktopLink,.desktopActions,.downloadCopy,.deskExtras,#screenCard summary{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.desktopLink{background:#fff;border:1px solid #cedee2;border-radius:12px;padding:14px 18px;margin-top:18px;justify-content:space-between}
+.downloadCopy{gap:4px 15px}.downloadCopy b{font-size:17px}.downloadCopy b span{color:#007267;font-size:14px}
+#appBenefits,#installNote,#scoreOrigin,#summaryCount{color:#46647a;font-size:14px}
+.desktopActions a,.deskExtras a,#simLink{font-size:14px;font-weight:600;text-decoration:none;color:#006b63}
+.desktopActions .downloadButton{background:#006f64;color:white;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;border-radius:7px}
+.desktopActions .downloadButton:hover{background:#00574f}.desktopActions a:hover,.deskExtras a:hover,#simLink:hover{text-decoration:underline}
+#getHelp{font-size:14px;padding:0 16px}#getHelp summary{margin:7px 0 0;color:#456171}#installNote{margin:8px 0}
+#screenCard{margin-bottom:14px;padding:11px 17px}#screenCard summary{margin:0;cursor:pointer;gap:6px 14px}#screenCard summary:before{content:'+';font:bold 18px monospace;color:#006f68}#screenCard[open] summary:before{content:'−'}#scoreOrigin{margin:10px 0}
+#scoreItems{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:4px 16px}
+#scoreItems>div{display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid #dbe5eb;padding:6px 0;font-size:14px}#scoreItems .state{font-size:12px}
+@media(max-width:620px){.desktopLink{padding:11px 12px;margin-top:12px}.desktopActions{gap:9px;width:100%}.desktopActions .downloadButton{flex:1;padding:10px 7px;font-size:13px}#appBenefits{width:100%;font-size:13px}#getHelp{padding:0 6px}#desktopActions a{font-size:13px}#screenCard{padding:10px}#summaryCount{font-size:13px}}
+@media(min-width:360px) and (max-width:1120px){.nav .release{display:inline-block;font-size:12px;margin-left:6px;letter-spacing:0;padding-left:6px}}@media(max-width:850px){.nav .release{display:inline-block;font-size:12px;margin-left:6px;letter-spacing:0;padding-left:6px}}@media(max-width:476px){.nav .release{display:none}.brand:after{content:"0.2";margin-left:5px;font:12px Consolas;color:#b7d9e2}}

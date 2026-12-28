@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import hashlib,zipfile,sys,os,shutil,subprocess,urllib.request,re
 base=Path(__file__).resolve().parent
@@ -20,11 +21,13 @@ with zipfile.ZipFile(base/'engine.zip')as z:
  z.extractall(dest/'engine')
 shutil.copyfile(base/'worker.py',dest/'worker.py')
 ui=dest/'ui';ui.mkdir()
-for name in ('app.js','index.html','field.js','io.js','mark.svg','review.js','samples.js','style.css'):
+for name in json.loads((repo/'release/web-files.json').read_text('utf8')):
  shutil.copyfile(repo/name,ui/name)
 page=(ui/'index.html').read_text('utf8')
 page=re.sub('<a class="ghlink".*?</a>','',page)
-page=page.replace('v0.1.0','Desktop 0.2.0').replace('<main class="wide">','''<main class="wide">
+page=re.sub(r'<div class="desktopLink">.*?</details>', '', page, count=1, flags=re.S)
+page=re.sub(r'<a id="simLink".*?</a>', '', page)
+page=page.replace('Web v0.2.0','Desktop 0.2.0').replace('<main class="wide">','''<main class="wide">
 <section id="desktop">
 <div class="deskline"><button id="dselect" class="solid">Open SIM / VTK</button><button id="dfolder">OpenFOAM</button>
 <select id="dlist" aria-label="History" hidden></select><button id="dopen" hidden>History</button><button id="dexport" hidden>JSON</button>
@@ -41,6 +44,9 @@ s=s.replace("The preview does not open .sim files directly.","For SIM use Open S
 s=s.replace('Direct SIM access, new section extraction, solver execution, archived workflows and full engineering scoring stay in the separate desktop workbench.','Open SIM / VTK reads supported local archives. Desktop sections and scoring require suitable data. No solver is launched.').replace('直接读 SIM、新切面、求解、历史库和完整工程评分保留在独立的桌面工作台。','使用上方导入 SIM / VTK 按钮读取存档。适用的工程可取面和评分。不会启动求解器。')
 s=s.replace('The browser version does not open .sim files directly.','For SIM use Open SIM / VTK.').replace('The viewer does not open .sim files directly.','For SIM use Open SIM / VTK.').replace('浏览器版不能直接打开 .sim。','SIM 请使用上方专用入口。')
 assert s.rstrip().endswith('})();')
+s=re.sub(r"   text\('zipText',.*?(?=   document.documentElement.lang=zh)", "", s, count=1, flags=re.S)
+s=s.replace('CFDLens Web 0.2.0', 'CFDLens Desktop 0.2.0')
+s=s.replace("function showScore(){", "function showScore(){ if(code==='custom'){$('screenCard').hidden=true;return}")
 s=s.rstrip()[:-5]+'\n'+(base/'bridge.js').read_text('utf8')+'\n})();'
 (ui/'app.js').write_text(s,encoding='utf8')
 with (ui/'style.css').open('a',encoding='utf8')as f:f.write("""

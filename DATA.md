@@ -25,7 +25,7 @@ The selected plane, wall topology and scalar values come from the saved fields. 
 
 ## File layout and reproducibility
 
-`samples.js` assigns a single data object so the local page can work without a server. Each study entry contains the coefficient and normalized residual arrays. Field payloads are UTF-8 JSON compressed with zlib, base64-encoded and accompanied by an uncompressed byte count and SHA-256 digest. Use `CFDInput.sample(record, 'wall')` or `CFDInput.sample(record, 'cut')` from the loaded page to decode a supplied record. Coordinates use meters. Lift and drag densities use N/m².
+`samples.js` assigns a single data object so the local page can work without a server. Each study entry contains the coefficient and normalized residual arrays. The web app loads each field from a separate local script on demand. The single-file release embeds all six scripts. Field payloads are UTF-8 JSON compressed with zlib, base64-encoded and accompanied by an uncompressed byte count and SHA-256 digest. Use `CFDInput.sample(record, 'wall')` or `CFDInput.sample(record, 'cut')` from the loaded page to decode a supplied record. Coordinates use meters. Lift and drag densities use N/m².
 
 The provided CSV files and the browser export preserve the same floating-point values. Text formatting of trailing zeros and exponents can differ. Rebuilding the single-file viewer reproduces the browser package. The supplied data are sufficient to check the displayed numbers and field sums. Reproducing the underlying flow calculation requires additional geometry, meshing and solver inputs outside this release.
 

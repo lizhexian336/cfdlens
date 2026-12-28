@@ -90,7 +90,17 @@
     return validate({...a,f,loads:null,delta:true},wall);
   }
   async function sample(record,section){
-    const x=record.maps[section],b=await inflate(x.bytes,x.size);
+    const x=record.maps[section];
+    if(!x.bytes&&x.file){
+      check(/^(?:car|a40m20|a60m20)-(?:wall|cut)\.js$/.test(x.file),'mesh');
+      if(!x.loading)x.loading=new Promise((ok,no)=>{
+        const script=document.createElement('script');
+        script.onload=()=>ok();script.onerror=()=>{x.loading=null;no(Error('offline'))};
+        script.src=x.file+'?v=020';document.head.append(script);
+      });
+      await x.loading;
+    }
+    const b=await inflate(x.bytes,x.size);
     check(hex(x.hash)&&await hash(b)===x.hash,'digest');
     return validate(parse(b),section==='wall');
   }
@@ -163,6 +173,8 @@
       }
     }
     check(h||doc.cache.cut||doc.cache.wall,'report');
+    if(Array.isArray(ar?.items)&&ar.items.length===20&&ar.items.every(t=>typeof t.id==='string'&&['PASS','FAIL','MISSING'].includes(t.status)&&t.points===(t.status==='PASS'?10:0))&&ar.score===ar.items.reduce((x,t)=>x+t.points,0))
+      doc.checks=Object.fromEntries(ar.items.map(t=>[t.id,t.status]));
     return doc;
   }
   async function open(file){

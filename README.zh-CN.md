@@ -2,15 +2,19 @@
 
 **升阻力曲线已经平稳，结果就能用了吗？** 在浏览器里复查方程残差，点回原始网格面，再把证据交给下一位工程师。
 
+**[在线演示](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)** · **[网页版发布包](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.2.0)** · [English](README.md)
+
 **[下载 Windows 桌面版 v0.2.0](https://github.com/lizhexian336/cfdlens/releases/download/v0.2.0/CFDLens-Desktop-0.2.0-win-x64.zip)** · [桌面使用说明](desktop/Desktop.md)
 
 桌面版支持直接选择兼容的 STAR-CCM+ 2510 SIM、VTK/VTU 或 OpenFOAM 工程。完整解压，打开 CFDLens.exe。选取存档后自动初测，可查看历史、评分和任意方向的截面。暂不含求解器。
 
-## 浏览器版 v0.1.0
+## 浏览器版 v0.2.0
 
-**[在线体验](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)** ・ **[下载离线版](https://github.com/lizhexian336/cfdlens/releases/download/v0.1.0/CFDLens-0.1.0.html)** ・ **[发布记录](https://github.com/lizhexian336/cfdlens/releases)** ・ **[English](README.md)**
+**[在线体验](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)** ・ **[下载离线版](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.2.0/CFDLens-Web-0.2.0.html)** ・ **[发布记录](https://github.com/lizhexian336/cfdlens/releases)** ・ **[English](README.md)**
 
-**v0.1.0** · 12 个实算工况 · 中英文界面 · 本机处理输入文件
+可展开查看内置案例或兼容桌面报告的 20 项工程评分。普通 CSV 只检查监视器。
+
+**v0.2.0** · 12 个实算工况 · 中英文界面 · 本机处理输入文件
 
 [检查依据](METHODS.md) · [示例来源](DATA.md) · [版本记录](CHANGELOG.md)
 
@@ -18,7 +22,7 @@
 
 ## 初次使用
 
-1. 打开[在线例子](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)，或在解压仓库后用新版 Edge 或 Chrome 打开 [index.html](index.html)，点击右上角 **中文**。如果下载的是单文件版，双击 `CFDLens-0.1.0.html` 即可。
+1. 打开[在线例子](https://cfdlens.lizhexian336.chatgpt.site/?lang=zh)，或在解压仓库后用新版 Edge 或 Chrome 打开 [index.html](index.html)，点击右上角 **中文**。如果下载的是单文件版，双击 `CFDLens-Web-0.2.0.html` 即可。
 2. 首页展示 T17 简化运输机半模，来流 Ma 0.20、迎角 4°，共 403,945 个单元。注意末 50 步升阻力系数已平稳，六个方程仍未通过本项目设定的 0.001 残差筛查。
 3. 点 **壁面压力峰**。查看原面 421792 和邻接体单元 97938。两者编号口径不同。局部峰值是复核线索，成因需要继续查证。
 4. 点 **二维截面**。在机翼附近点击原格，查看马赫数。在三维视图拖动旋转，Shift 加拖动平移，滚轮缩放。点 **导出场值** 保留选中分组的原始数值。
@@ -32,7 +36,7 @@
 | 输入 | 能复核什么 |
 | --- | --- |
 | [运输机 CSV](examples/a40m20.csv) 或 [车辆 CSV](examples/car.csv) 格式的监视器数据 | 步号连续性、载荷极差、半窗漂移、每个已提供方程的归一化残差峰值。上限 12 MiB。 |
-| 兼容的 FoamLab 0.10.0 检测报告 JSON | 核对文件内的字段摘要、来源与保存步，回放已封存的二维切片和三维壁面，复算兼容的载荷与残差曲线。上限 96 MiB。 |
+| CFDLens Desktop 0.2.0 完整报告或兼容的 FoamLab 0.10.0 检测报告 JSON | 核对文件内的字段摘要、来源与保存步，回放已封存的二维切片和三维壁面，复算兼容的载荷与残差曲线。上限 96 MiB。 |
 | 随包工况 | 11 个运输机工况、1 个车辆工况。3 个工况附带选定字段。55 对运输机工况中，39 对可看趋势，16 对同时改变两项输入。 |
 
 CSV 前三列为迭代步、无量纲升力系数和无量纲阻力系数。后续列用 `res:` 前缀声明已归一化的残差。仅看载荷时可以省略残差列，此时会显示缺证。

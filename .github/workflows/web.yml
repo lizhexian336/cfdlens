@@ -1,0 +1,43 @@
+name: Publish CFDLens Web
+on:
+  push:
+    branches: [main]
+    paths: ['release/WEB_VERSION']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cfdlens-web-release
+  cancel-in-progress: false
+jobs:
+  web:
+    if: github.repository == 'lizhexian336/cfdlens' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Verify data and build both browser downloads
+        run: |
+          set -euo pipefail
+          node tests/check.cjs
+          version="$(cat release/WEB_VERSION)"
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          grep -Fq "Web v$version" index.html
+          name="CFDLens-Web-$version"
+          node tools/bundle.cjs "$name.html"
+          python3 tools/web_zip.py "$name.zip"
+          sha256sum "$name.html" "$name.zip" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Release Web separately from Desktop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(cat release/WEB_VERSION)"
+          name="CFDLens-Web-$version"
+          gh release create "web-v$version" "$name.html" "$name.zip" SHA256SUMS.txt --target "$GITHUB_SHA" --title "CFDLens Web v$version" --notes-file release/web-notes.md --latest=false

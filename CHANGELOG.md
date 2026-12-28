@@ -1,5 +1,9 @@
 # Release notes
 
+## Web 0.2.0
+
+Desktop download links, on-demand field loading, 20-item archived scorecards, and a self-contained offline HTML file.
+
 ## Desktop 0.2.0
 
 Windows x64 desktop reader, local history, batch intake, engineering screening, section extraction and portable distribution. See [desktop notes](desktop/Release.md).

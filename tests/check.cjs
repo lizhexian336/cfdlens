@@ -2,6 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path'),cp=require('node:child_process');
 const root=path.resolve(__dirname,'..'),R=global.CFDReview=require('../review.js');
 require('../io.js');require('../samples.js');
+for(const k of require('../release/web-files.json'))if(/-(wall|cut)\.js$/.test(k))require('../'+k);
 const I=global.CFDInput,S=global.CFDLensSamples;
 let n=0;
 function same(x,y){assert.deepEqual(x,y);n++}
@@ -67,4 +68,3 @@ const h=(len,amp=.001)=>R.history(['Eq'],Array.from({length:len},(_,i)=>[i+1,.53
  same(cli.status,2);same(JSON.parse(cli.stdout).residuals.length,6);
  console.log('PASS '+n+' checks. '+t.length+' transport cases, 1 car, 6 fields, 55 pairs.');
 })().catch(error=>{console.error(error);process.exitCode=1});
-
