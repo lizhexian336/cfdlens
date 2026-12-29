@@ -2,6 +2,7 @@
 'use strict';
 (function(root){
   const {history,parseCSV,check,summarize}=root.CFDReview;
+  const obs=typeof module!=='undefined'&&module.exports?require('./observations.js'):root.CFDObservations;
   const number=v=>Number.isFinite(v)&&Math.abs(v)<1e60;
   const index=v=>Number.isSafeInteger(v)&&v>=0;
   const hex=(v,n=64)=>typeof v==='string'&&v.length===n&&/^[a-f0-9]+$/.test(v);
@@ -96,7 +97,7 @@
       if(!x.loading)x.loading=new Promise((ok,no)=>{
         const script=document.createElement('script');
         script.onload=()=>ok();script.onerror=()=>{x.loading=null;no(Error('offline'))};
-        script.src=x.file+'?v=021';document.head.append(script);
+        script.src=x.file+'?v=030';document.head.append(script);
       });
       await x.loading;
     }
@@ -106,7 +107,11 @@
   }
   function adapt(plane,wall){
     const g=plane,fields={};
-    for(const k of fieldKeys)if(g.fields[k])fields[k]=g.fields[k].values;
+    for(const k of fieldKeys)if(g.fields[k]){
+      const unitText=g.fields[k].unit;
+      check(unitText===(unit[k]||'1')||k==='p_kinematic'&&unitText==='m²/s²','mesh');
+      fields[k]=g.fields[k].values;
+    }
     const data={p:wall?g.faces:g.cells,v:g.vertices,ids:wall?g.face_ids:g.cell_ids,f:fields,kind:wall?g.face_id_kind:g.cell_id_kind};
     check(g.interpolated===false&&data.p?.length===(wall?g.face_count:g.cell_count)&&g.vertex_count===g.vertices?.length&&g.coordinate_unit==='m','mesh');
     if(wall){
@@ -117,11 +122,12 @@
     return validate(data,wall);
   }
   function signals(d,r){
-    if(!r||!r.cl?.series||!r.cd?.series)return null;
+    if(!r)return null;
+    check(typeof r.cl?.series==='string'&&r.cl.series&&typeof r.cd?.series==='string'&&r.cd.series,'history');
     check(Array.isArray(r.residuals)&&r.residuals.length<=24&&Array.isArray(d.curves)&&d.curves.length<=4096,'history');
     const curves=[r.cl.series,r.cd.series,...r.residuals.map(v=>v.key)].map(key=>{
       const c=d.curves.filter(v=>v.key===key);
-      check(c.length===1&&Array.isArray(c[0].points),'history');return c[0].points;
+      check(c.length===1&&c[0].unit===''&&Array.isArray(c[0].points),'history');return c[0].points;
     });
     check(curves[0].length<=100000&&curves.every(c=>c.length===curves[0].length)&&new Set(curves).size===curves.length,'history');
     const rows=curves[0].map((p,i)=>{
@@ -134,26 +140,161 @@
       r.residuals.every((z,i)=>near(z.window?.peak,s.residuals[i].peak)),'history');
     return h;
   }
+  // Optional STAR settings use their own digest and the raw archive identity.
+  // Filter before giving any field to the engineering worksheet.
+  async function meshSettings(d,id){
+    const m=d.mesh_controls,wire=d.mesh_controls_wire;
+    check(m?.schema==='CFDLens.MeshArchive/1'&&hex(m.source)&&m.source===d.desktop_source&&(!id||id===m.source)&&
+      Array.isArray(d.evidence)&&d.evidence.some(v=>v?.sha256===m.source&&/\.sim$/i.test(v.path)),'source');
+    check(typeof wire==='string'&&wire.length<65536&&hex(d.mesh_controls_sha256)&&
+      await hash(new TextEncoder().encode(wire))===d.mesh_controls_sha256,'digest');
+    const equal=(x,y,n=0)=>n<12&&(x===y||x&&y&&typeof x==='object'&&typeof y==='object'&&
+      Array.isArray(x)===Array.isArray(y)&&Object.keys(x).length===Object.keys(y).length&&
+      Object.keys(x).every(k=>Object.hasOwn(y,k)&&equal(x[k],y[k],n+1)));
+    check(equal(JSON.parse(wire),m),'digest');
+    const units={base:'m',h1:'m',H:'m',N:'1',mode:'',control:'',r:'1',ratio:'1',stretch:'1',surfaceGrowth:'1',volumeGrowth:'1',
+      L:'m',V:'m/s',Ma:'1',rho:'kg/m³',mu:'Pa·s',T:'K',Tt:'K',P:'Pa',Pg:'Pa',Pref:'Pa',cells:'1',R:'J/(kg·K)',gamma:'1',Re:'1',muRef:'Pa·s',TRef:'K',S:'K'};
+    const values={};
+    check(['ok','missing','partial','ambiguous','unsupported'].includes(m.state)&&index(m.operations)&&
+      (m.operation===null||index(m.operation))&&[m.dirty,m.custom].every(v=>v===null||typeof v==='boolean')&&
+      Array.isArray(m.notes)&&m.notes.length<100,'mesh');
+    for(const [k,v]of Object.entries(m.values)){
+      if(!Object.hasOwn(units,k))continue;
+      check(v.unit===units[k]&&index(v.record)&&v.record>0&&typeof v.field==='string'&&/^[A-Za-z0-9._]{1,140}$/.test(v.field),'mesh');
+      const x=v.value;
+      if(k==='mode')check(['geometric','tanh'].includes(x),'mesh');
+      else if(k==='control')check(['wall','stretch','ratio'].includes(x),'mesh');
+      else check(number(x)&&(x>0||k==='Pg'||k==='Pref'&&x===0)&&(!['N','cells'].includes(k)||index(x)),'mesh');
+      const row={value:x,unit:v.unit,record:v.record,field:v.field,origin:v.derived?'derived':'native'};
+      if(v.derived&&v.inputs)row.inputs=Object.fromEntries(Object.entries(v.inputs).filter(([k,x])=>/^[a-zA-Z0-9_]{1,26}$/.test(k)&&number(x)));
+      values[k]=row;
+    }
+    if(values.h1)check(values.control?.value==='wall'&&values.h1.field==='PrismWallThickness.Value','mesh');
+    if(values.r)check(values.control?.value==='stretch'&&values.mode?.value==='geometric'&&values.r.field==='PrismLayerStretching.Stretching','mesh');
+    if(values.stretch)check(values.control?.value==='stretch'&&values.mode?.value==='tanh','mesh');
+    if(values.ratio)check(values.control?.value==='ratio','mesh');
+    if(values.Pg&&values.Pref&&values.P)check(Math.abs(values.Pg.value+values.Pref.value-values.P.value)<1e-6*Math.max(1,values.P.value),'mesh');
+    return {state:m.state,digest:d.mesh_controls_sha256,source:m.source,operation:m.operation,operations:m.operations,
+      dirty:m.dirty,custom:m.custom,values,notes:m.notes.filter(x=>typeof x==='string'&&/^[a-z_]{1,55}$/.test(x))};
+  }
+  function linkFlow(doc,ar,g){
+    if(!ar&&!doc.mesh)return;
+    const m=doc.mesh??={state:'legacy',source:doc.identity,values:{},notes:[]},v=m.values;
+    function link(k,x,unit,field,origin='archive'){
+      if(!number(x)||x<=0)return;
+      if(v[k]){
+        if(Math.abs(x-v[k].value)>1e-4*Math.max(x,v[k].value))m.notes.push('conflicting_'+k);
+      }else v[k]={value:x,unit,field,origin};
+    }
+    if(ar){
+      link('cells',ar.cells,'1','aero_review.cells');
+      link('V',ar.speed,'m/s','aero_review.speed');
+      link('Ma',ar.mach,'1','aero_review.mach');
+      link('rho',ar.rho,'kg/m³','aero_review.rho');
+      link('P',ar.pressure,'Pa','aero_review.pressure');
+      link('T',ar.T,'K','aero_review.T');
+      link('R',ar.gas?.R_J_kg_K,'J/(kg·K)','aero_review.gas.R');
+      link('gamma',ar.gas?.gamma,'1','aero_review.gas.gamma');
+      if(ar.mu?.method==='constant')link('mu',ar.mu.mu_Pas,'Pa·s','aero_review.mu');
+      if(ar.mu?.method==='sutherland'){
+        link('muRef',ar.mu.mu_ref_Pas,'Pa·s','aero_review.mu.mu_ref_Pas');
+        link('TRef',ar.mu.T0_K,'K','aero_review.mu.T0_K');
+        link('S',ar.mu.S_K,'K','aero_review.mu.S_K');
+      }
+    }
+    m.fixed=doc.ref?.mode==='fixed_density'||!!(v.rho&&v.V&&!v.Ma&&!v.T&&!v.R);
+    if(g?.ids?.length)m.faces=g.ids.length;
+    if(g?.f.yplus&&doc.wallY){
+      const ys=Float64Array.from(g.f.yplus).sort(),bins=[0,0,0,0,0];
+      for(const y of ys)bins[y<=1?0:y<=5?1:y<=30?2:y<=100?3:4]++;
+      const quant=p=>ys[Math.max(0,Math.ceil(p*ys.length)-1)];
+      if(ys[0]>=0)m.wall={count:ys.length,areaMean:doc.wallY.areaMean,min:ys[0],max:ys.at(-1),median:quant(.5),p95:quant(.95),
+        bins,step:doc.step,fieldDigest:doc.fieldDigest,face:doc.wallY.face,index:doc.wallY.index};
+      else m.notes.push('invalid_yplus');
+    }
+    // Surface groups have already been checked for contiguous, nonoverlapping
+    // coverage. Keep the original face IDs for inspection in the field viewer.
+    if(g?.groups?.length){
+      m.groups=g.groups.map(([raw,start,count],index)=>{
+        const name=String(raw).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,100);
+        const group={name,count,start,index};
+        if(!m.wall||count<1)return group;
+        const field=g.f.yplus,ordered=new Float64Array(count);
+        let peak=start,area=0,weighted=0;
+        for(let i=start;i<start+count;i++){
+          const y=field[i];ordered[i-start]=y;
+          if(y>field[peak])peak=i;
+          const a=g.area?.[i];
+          if(a>0){area+=a;weighted+=y*a}
+        }
+        ordered.sort();
+        group.wall={min:ordered[0],max:ordered.at(-1),median:ordered[Math.ceil(count*.5)-1],p95:ordered[Math.ceil(count*.95)-1],
+          areaMean:area?weighted/area:null,index:peak,face:g.ids[peak]};
+        return group;
+      });
+    }
+  }
   async function report(d){
-    check(d?.version==='0.10.0'&&hex(d.run_id,32)&&hex(d.project_id,32)&&hex(d.build,16),'report');
+    check(d?.schema==='FoamLab.Result/1'&&d.version==='0.10.0'&&hex(d.run_id,32)&&hex(d.project_id,32)&&hex(d.build,16),'report');
+    if(d.first_review)check(d.first_review.run_id===d.run_id&&d.first_review.project_id===d.project_id,'source');
     const surf=d.surface?.available===true,rc=d.volume_frame?.receipt,ar=d.aero_review;
+    const provider={'STAR-CCM+':'star','OpenFOAM':'foam','VTK 体网格':'vtk'}[d.kind];
+    check(typeof provider==='string'&&(!ar||provider==='star'&&ar.schema==='FoamLab.ExternalFlow/2'),'report');
     const id=rc?.source??d.surface?.sha256??ar?.source,step=rc?.step??d.surface?.step??ar?.step;
-    check(hex(id)&&(!ar||(ar.source===id&&ar.step===step))&&(!d.scene_source_sha256||id===d.scene_source_sha256),'source');
+    const noFrame=!surf&&!rc&&!ar&&d.volume_frame==null&&d.volume_frame_blob==null&&d.surface_blob==null&&Array.isArray(d.evidence);
+    const catalogOnly=noFrame&&d.first_review?.run_id===d.run_id&&d.volume?.schema==='FoamLab.VolumeCatalog/1'&&
+      d.volume.provider===provider&&Array.isArray(d.volume.sets)&&d.volume.sets.length<=512;
+    const checkPath=path=>d.evidence.some(v=>v?.path===path&&hex(v.sha256));
+    const partialFoam=catalogOnly&&provider==='foam'&&checkPath('system/controlDict')&&
+      ['system/fvSolution','system/fvSchemes','constant/polyMesh/boundary'].some(checkPath)&&
+      (!!d.first_review.snapshot_note||!!d.field_rejection||!!d.plane_reason);
+    const partialVtk=catalogOnly&&provider==='vtk'&&hex(d.desktop_source)&&d.evidence.some(v=>v?.sha256===d.desktop_source)&&
+      d.volume.sets.some(v=>v.sha256===d.desktop_source&&index(v.volume_cell_count)&&v.volume_cell_count>0);
+    const evidenceOnly=noFrame&&(d.kind==='STAR-CCM+'||partialFoam||partialVtk);
+    check(evidenceOnly||hex(id)&&(!ar||(ar.source===id&&ar.step===step))&&(!d.scene_source_sha256||id===d.scene_source_sha256),'source');
     const doc={family:'JSON',name:String(d.name||'FoamLab').slice(0,105),step,identity:id,
       alpha:number(ar?.alpha_deg)?ar.alpha_deg:null,mach:number(ar?.mach)?ar.mach:null,speed:number(ar?.speed)?ar.speed:null,
       cells:index(ar?.cells)?ar.cells:null,matched:null,mass:number(ar?.mass_fraction)&&ar.mass_fraction>=0?ar.mass_fraction:null,cache:{}};
+    let verifiedPlane=null,verifiedWall=null;
+    if(partialFoam||partialVtk){
+      doc.noFrame={canRetry:d.volume.sets.length>0,kind:provider};
+      // File evidence remains useful even if the optional plane could not
+      // be registered. Never treat a missing capture as a verified cut.
+      const counts=(d.metrics||[]).filter(r=>r?.key==='indexed_cells');
+      if(partialFoam&&counts.length===1&&index(counts[0].value))doc.cells=counts[0].value;
+      if(partialVtk)doc.identity=d.desktop_source;
+    }
+    if(provider==='star'&&d.mesh_controls!=null){
+      try{
+        doc.mesh=await meshSettings(d,id);
+        if(evidenceOnly){
+          check(Object.keys(doc.mesh.values).length>0&&d.evidence.length&&d.evidence.every(v=>!/^star-(?:run|export)\.json$/.test(v.path)),'source');
+          doc.meshOnly=true;doc.identity=doc.mesh.source;
+          doc.cells=doc.mesh.values.cells?.value??null;
+          doc.mach=doc.mesh.values.Ma?.value??null;
+        }
+      }catch(e){
+        if(evidenceOnly)throw e;
+        doc.mesh={state:'unverified',source:id,values:{},notes:['mesh_unverified']};
+      }
+    }
     const h=signals(d,ar);if(h)Object.assign(doc,h);
     if(rc){
       const fr=d.volume_frame;
       const m=d.volume?.sets?.find(x=>x.id===rc.selection);
-      check(rc.source===m?.sha256&&rc.source===id&&fr.run_id===d.run_id&&fr.project_id===d.project_id&&
+      check(m&&m.region===rc.region&&(m.step??null)===(rc.step??null)&&provider===d.volume.provider&&provider===rc.provider&&rc.source===m.sha256&&rc.source===id&&fr.run_id===d.run_id&&fr.project_id===d.project_id&&
         index(rc.plane_bytes)&&index(rc.skin_bytes)&&hex(fr.packed_sha256),'source');
       const raw=await inflate(d.volume_frame_blob,rc.plane_bytes+rc.skin_bytes,fr.packed_sha256);
       const section=raw.subarray(0,rc.plane_bytes);
       check(await hash(section)===rc.plane_sha256&&(!rc.skin_bytes||await hash(raw.subarray(rc.plane_bytes))===rc.skin_sha256),'digest');
       const p=parse(section);
-      check(p.sha256===id&&p.step===rc.step&&p.axis===rc.axis&&p.coord_m===rc.coord&&p.region===m.region&&p.selection===rc.selection,'source');
-      doc.cache.cut=adapt(p,false);if(!doc.cells&&index(p.volume_cell_count))doc.cells=p.volume_cell_count;
+      check((p.time_name??null)===(rc.time_name??null)&&(m.time_name??null)===(rc.time_name??null),'source');
+      if(rc.axis==='n'){
+        const v=rc.normal;
+        check(vec(v,3)&&Math.hypot(...v)>0&&vec(p.plane_normal,3)&&v.every((x,i)=>Math.abs(x/Math.hypot(...v)-p.plane_normal[i])<1e-7),'source');
+      }else check(rc.normal==null,'source');
+      check(p.volume_cell_count===m.volume_cell_count&&p.source_cell_count===fr.original_cells&&p.sha256===id&&p.step===rc.step&&p.axis===rc.axis&&p.coord_m===rc.coord&&p.region===m.region&&p.selection===rc.selection,'source');
+      verifiedPlane=p;doc.cache.cut=adapt(p,false);if(!doc.cells&&index(p.volume_cell_count))doc.cells=p.volume_cell_count;
     }
     if(surf){
       const m=d.surface;
@@ -162,7 +303,8 @@
       check(await hash(raw)===m.content_sha256,'digest');
       const s=parse(raw);
       check(s.sha256===id&&s.step===step&&s.face_count===m.face_count,'source');
-      doc.cache.wall=adapt(s,true);
+      check(s.face_id_kind===m.face_id_kind,'source');
+      verifiedWall=s;doc.cache.wall=adapt(s,true);
       const t=ar?.pressure_screen;
       if(t&&s.fields.cp&&number(t.gate)&&t.gate>0){
         const cp=s.fields.cp.values,peak=cp.reduce((a,b)=>Math.max(a,b),-Infinity),i=cp.indexOf(peak);
@@ -172,22 +314,73 @@
         doc.pressure={maximum:peak,gate:t.gate,above_gate:t.above_gate,faces:cp.length,face:s.face_ids[i],owner:index(point?.owner?.cell)?point.owner.cell:null};
       }
     }
-    check(h||doc.cache.cut||doc.cache.wall,'report');
+    check(evidenceOnly||h||doc.cache.cut||doc.cache.wall,'report');
     if(Array.isArray(ar?.items)&&ar.items.length===20&&ar.items.every(t=>t&&typeof t.id==='string'&&['PASS','FAIL','MISSING'].includes(t.status))&&new Set(ar.items.map(t=>t.id)).size===20)
       doc.checks=Object.fromEntries(ar.items.map(t=>[t.id,t.status]));
-    return doc;
+    let profileOk=false;
+    if(d.wall_profiles&&typeof d.wall_profile_wire==='string'&&d.wall_profile_wire.length<=2097152&&
+       hex(d.wall_profile_status?.sha256)&&await hash(new TextEncoder().encode(d.wall_profile_wire))===d.wall_profile_status.sha256){
+      const same=(x,y,n=0)=>n<32&&(x===y||!!x&&!!y&&typeof x==='object'&&typeof y==='object'&&
+        Array.isArray(x)===Array.isArray(y)&&Object.keys(x).length===Object.keys(y).length&&
+        Object.keys(x).every(k=>Object.hasOwn(y,k)&&same(x[k],y[k],n+1)));
+      try{profileOk=same(JSON.parse(d.wall_profile_wire),d.wall_profiles)}catch{}
+    }
+    const verified=obs.audit(d,ar,doc,verifiedPlane,verifiedWall,integrate);
+    linkFlow(verified,ar,verified.cache.wall);
+    if(!profileOk&&d.wall_profiles&&verified.pressure){
+      delete verified.pressure.local;verified.probeIncomplete=true;
+    }
+    return verified;
+  }
+  const LOG_LIMIT=12*1048576;
+  function isLog(name){
+    return !/\.(csv|json)$/i.test(name)&&/^(log(?:\..+)?|.+\.(?:log|txt)(?:\.gz)?)$/i.test(name);
+  }
+  async function readLog(bytes){
+    check(bytes?.length&&bytes.length<=LOG_LIMIT,'size');
+    if(bytes[0]===0x1f&&bytes[1]===0x8b){
+      check(typeof DecompressionStream==='function','browser');
+      const decoder=new TextDecoder('utf-8',{fatal:true});
+      const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+      const chunks=[];let total=0;
+      try{
+        while(true){
+          const {done,value}=await reader.read();if(done)break;
+          total+=value.byteLength;check(total<=LOG_LIMIT,'size');
+          chunks.push(decoder.decode(value,{stream:true}));
+        }
+        chunks.push(decoder.decode());
+      }catch(e){if(e.message==='size')throw e;throw Error('foamFormat')}
+      finally{reader.cancel().catch(()=>{})}
+      return chunks.join('');
+    }
+    return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  }
+  async function logInput(bytes){
+    const parser=typeof module!=='undefined'&&module.exports?require('./foam-log.js'):root.CFDFoamLog;
+    const text=await readLog(bytes);
+    return parser.parse(text);
   }
   async function open(file){
     check(file&&file.size>0&&file.size<=96*1048576,'size');
+    if(isLog(file.name)){
+      check(file.size<=12*1048576,'size');
+      const logData=new Uint8Array(await file.arrayBuffer());
+      return {name:file.name.slice(0,105),family:'OpenFOAM',fileDigest:await hash(logData),foamLog:await logInput(logData)};
+    }
     const isCSV=/\.csv$/i.test(file.name);
     check(isCSV||/\.json$/i.test(file.name),'format');
     if(isCSV){
       check(file.size<=12*1048576,'size');
-      const h=parseCSV(await file.text());
-      return {...h,family:'CSV',name:file.name.slice(0,105),matched:null,step:h.values.at(-1)[0]};
+      const buf=new Uint8Array(await file.arrayBuffer()),h=parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(buf));
+      return {...h,fileDigest:await hash(buf),family:'CSV',name:file.name.slice(0,105),matched:null,step:h.values.at(-1)[0]};
     }
-    return report(parse(new Uint8Array(await file.arrayBuffer())));
+    const buf=new Uint8Array(await file.arrayBuffer()),fileDigest=await hash(buf);
+    const obj=parse(buf);
+    if(obj?.schema==='CFDLens.MeshDesign/1'&&root.CFDMeshReport)
+      return {family:'worksheet',worksheet:root.CFDMeshReport.restore(obj)};
+    const data=await report(obj);data.fileDigest=fileDigest;return data;
   }
-  root.CFDInput=Object.freeze({sample,open,report,pairGeometry,unit,validate,integrate});
+  root.CFDInput=Object.freeze({sample,open,report,pairGeometry,unit,validate,integrate,logInput,isLog});
 })(globalThis);
 
