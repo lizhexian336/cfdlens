@@ -31,16 +31,31 @@ with tempfile.TemporaryDirectory()as temp:
 
 # Re-export an older record without damaging physical maxima or monitor samples.
 with tempfile.TemporaryDirectory() as temp:
- root=Path(temp).resolve(strict=True)
+ root=Path(temp).resolve(strict=True)/'History'
+ root.mkdir()
  key='a'*32
  archive=root/(key+'.json')
  legacy={'run_id':key,'curves':[{'points':[[1,0.2]]}],'aero_review':{'score':10,'maximum':200,'items':[{'status':'PASS','points':10,'observed':'ok'}],'pressure_screen':{'maximum':1.4}}}
  archive.write_bytes(json.dumps(legacy).encode())
- target=root/'new.json'
+ target=root.parent/'new.json'
  p=subprocess.run([str(app/'runtime/python.exe'),'-I','-B','-X','utf8','worker.py',str(root)],input=json.dumps(dict(op='export',id=key,target=str(target))).encode(),capture_output=True,cwd=app,timeout=40)
  assert p.returncode==0,(p.stdout[:350],p.stderr[:350])
  assert json.loads(archive.read_bytes())==legacy
  redone=json.loads(target.read_bytes())
  assert redone['curves']==legacy['curves']
  assert redone['aero_review']=={'items':[{'status':'PASS','observed':'ok'}],'pressure_screen':{'maximum':1.4}}
+ audit=dict(schema='CFDLens.Diagnosis/1',level='L2',version='0.3.0',designApproval=False,changesApplied=False,solverStarted=False,issues=[])
+ signature=hashlib.sha256(archive.read_bytes()).hexdigest()
+ def send(obj):
+  return subprocess.run([str(app/'runtime/python.exe'),'-I','-B','-X','utf8','worker.py',str(root)],input=json.dumps(obj).encode(),capture_output=True,cwd=app,timeout=40)
+ info=dict(op='diagnose',id=key,audit=audit,sha256=signature)
+ assert send(dict(info,sha256='1'*64)).returncode!=0
+ assert send(dict(info,audit=dict(audit,designApproval=True))).returncode!=0
+ assert send(info).returncode==0
+ assert send(dict(op='export',id=key,target=str(root.parent/'verified.json'),sha256=signature)).returncode==0
+ verified=json.loads((root.parent/'verified.json').read_bytes())
+ assert verified['diagnosis']['analysis']==audit and verified['diagnosis']['input_sha256']==signature
+ assert send(dict(op='export',id=key,target=str(root/'in-history.json'))).returncode!=0
+ assert send(dict(op='export',id=key,target=str(target))).returncode!=0
+ assert json.loads(archive.read_bytes())==legacy
  print('PASS: historical records preserved, individual observations and physical maxima retained')

@@ -17,7 +17,7 @@ files=[p for p in src.rglob('*') if p.is_file()]
 check(all(p.suffix.lower()not in ['.sim','.key','.pem','.sqlite','.db','.csv','.log','.meta'] and p.resolve()==p for p in files),'Unexpected member')
 items={p.relative_to(src).as_posix():sha(p) for p in files}
 manifest=src/'SHA256SUMS.txt';manifest.write_bytes(''.join(v+'  '+k+'\n'for k,v in sorted(items.items())).encode())
-prefix='CFDLens-Desktop-0.2.1-win-x64'
+prefix='CFDLens-Desktop-0.3.0-win-x64'
 target=out/(prefix+'.zip');exe=out/(prefix+'-Extract.exe')
 with zipfile.ZipFile(target,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=6)as z:
  for p in sorted(files+[manifest]):z.write(p,p.relative_to(src).as_posix())

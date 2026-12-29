@@ -9,27 +9,32 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
+using System.Security.Cryptography;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("CFDLens Desktop")]
 [assembly:AssemblyProduct("CFDLens Desktop")]
-[assembly:AssemblyVersion("0.2.1.0")]
+[assembly:AssemblyVersion("0.3.0.0")]
 class Lens : Form {
  readonly WebView2 web=new WebView2();
  readonly string root=AppDomain.CurrentDomain.BaseDirectory;
  readonly string storage,history;
- readonly JavaScriptSerializer json=new JavaScriptSerializer();
+ readonly JavaScriptSerializer json=new JavaScriptSerializer{MaxJsonLength=2048*1024,RecursionLimit=44};
  const string origin="https://cfdlens.local/index.html";
  bool busy=false;
- public class Msg { public string op,id,axis,coord,normal,error,name; }
+ TaskCompletionSource<Msg> answer=null;
+ string challenge=null, activeId=null, activeHash=null;
+ public class Msg {
+   public string op,id,axis,coord,normal,error,name,sha256,nonce,language;
+   public object audit;
+ }
  public Lens(){
-   Text="CFDLens Desktop 0.2.1";Width=1460;Height=940;MinimumSize=new Size(800,630);
-   StartPosition=FormStartPosition.CenterScreen; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-   storage=Path.Combine(root,"LocalData");
-   history=Path.Combine(storage,"History");Directory.CreateDirectory(history);
-   Directory.CreateDirectory(Path.Combine(storage,"Temp"));
+   Text="CFDLens Desktop 0.3.0";Width=1460;Height=940;MinimumSize=new Size(800,630);
+   StartPosition=FormStartPosition.CenterScreen;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+   storage=Path.Combine(root,"LocalData");history=Path.Combine(storage,"History");
+   Directory.CreateDirectory(history);Directory.CreateDirectory(Path.Combine(storage,"Temp"));
    Controls.Add(web);web.Dock=DockStyle.Fill;Shown+=Start;
-   FormClosing+=(sender,e)=>{if(busy){e.Cancel=true;MessageBox.Show("Analysis in progress. Let the current job finish. / 分析中，请等待当前任务结束。");}};
+   FormClosing+=(sender,e)=>{if(busy){e.Cancel=true;MessageBox.Show("Please wait for this analysis to finish. / 分析中，请等待当前任务结束。");}};
  }
  async void Start(object sender,EventArgs args){
    try{
@@ -40,7 +45,7 @@ class Lens : Form {
     c.Settings.AreHostObjectsAllowed=false;c.Settings.AreDefaultScriptDialogsEnabled=false;
     c.Settings.IsPasswordAutosaveEnabled=false;c.Settings.IsGeneralAutofillEnabled=false;
     c.Settings.AreDevToolsEnabled=false;
-    c.NavigationStarting+=(s,e)=>{if(e.Uri!=origin)e.Cancel=true;};
+    c.NavigationStarting+=(s,e)=>{if(e.Uri!=origin||busy)e.Cancel=true;};
     c.NewWindowRequested+=(s,e)=>{e.Handled=true;};
     c.PermissionRequested+=(s,e)=>{e.State=CoreWebView2PermissionState.Deny;};
     c.WebMessageReceived+=Receive;
@@ -52,21 +57,56 @@ class Lens : Form {
    if(id==null||!Regex.IsMatch(id,@"\A[a-f0-9]{32}\z"))throw new Exception("Invalid record");
    return Path.Combine(history,id+".json");
  }
- void RefreshList(){
+ static string Hash(byte[] bytes){
+   using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();
+ }
+ static void CheckFile(string path,int cap){
+   var f=new FileInfo(path);
+   if(!f.Exists||f.Length>cap||(f.Attributes&FileAttributes.ReparsePoint)!=0)
+       throw new Exception("Invalid or oversized record / 记录缺失、含链接或超出读取范围");
+ }
+ void RefreshList(string current){
    var rows=new System.Collections.Generic.List<object>();
    foreach(var item in new DirectoryInfo(history).EnumerateFiles("*.meta").OrderByDescending(x=>x.CreationTimeUtc).Take(200)){
-    try{if(item.Length>8192)continue;
-     var record=json.DeserializeObject(File.ReadAllText(item.FullName));
-     rows.Add(new {row=record,date=item.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")});
+    try{
+     CheckFile(item.FullName,8192);
+     var record=json.Deserialize<Msg>(File.ReadAllText(item.FullName));
+     var path=FileFor(record.id);
+     if(Path.ChangeExtension(path,".meta")!=item.FullName)continue;
+     rows.Add(new {row=new {id=record.id,name=record.name,op=record.op},date=item.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")});
     }catch{}
    }
-   Send(new {op="history",rows=rows});
+   Send(new{op="history",rows=rows,current=current});
  }
+ // Send one immutable input to the shared diagnosis engine, and wait for its
+ // exact receipt before accepting the next item. Never treat a UI post as success.
  async Task ShowRecord(string id){
    var path=FileFor(id);
-   if(new FileInfo(path).Length>128L*1024*1024)throw new Exception("Report exceeds 128 MiB. Use Export JSON.");
-   string body=await Task.Run(()=>File.ReadAllText(path,Encoding.UTF8));
-   web.CoreWebView2.PostWebMessageAsJson("{\"op\":\"report\",\"doc\":"+body+"}");
+   CheckFile(path,128*1024*1024);
+   var meta=Path.ChangeExtension(path,".meta");
+   CheckFile(meta,8192);
+   var info=json.Deserialize<Msg>(File.ReadAllText(meta));
+   if(info.id!=id)throw new Exception("Invalid history ID");
+   var raw=await Task.Run(()=>File.ReadAllBytes(path));
+   var hash=Hash(raw);
+   if(info.sha256!=null&&info.sha256!=hash)throw new Exception("History changed / 历史文件与记录摘要不一致");
+   var body=new UTF8Encoding(false,true).GetString(raw);
+   raw=null;
+   var pending=new TaskCompletionSource<Msg>(TaskCreationOptions.RunContinuationsAsynchronously);
+   answer=pending;challenge=Guid.NewGuid().ToString("N");
+   try{
+     web.CoreWebView2.PostWebMessageAsJson("{\"op\":\"report\",\"id\":\""+id+"\",\"nonce\":\""+challenge+"\",\"sha256\":\""+hash+"\",\"doc\":"+body+"}");
+     body=null;
+     if(await Task.WhenAny(pending.Task,Task.Delay(90000))!=pending.Task)throw new Exception("No diagnostic receipt / 未收到诊断回执，请重新核验记录");
+     var m=await pending.Task;
+     if(m.id!=id||m.sha256!=hash||m.audit==null||!String.IsNullOrEmpty(m.error))
+       throw new Exception(m.error??"Diagnostic identity mismatch / 诊断回执不匹配");
+     var request=json.Serialize(new {op="diagnose",id=id,sha256=hash,audit=m.audit,language=m.language});
+     var receipt=await Task.Run(()=>Worker(request));
+     if(receipt.id!=id)throw new Exception("Incorrect diagnostic receipt / 诊断编号不符");
+     activeId=id;activeHash=hash;
+     Send(new{op="confirmed",id=id});
+   }finally{answer=null;challenge=null;}
  }
  Msg Worker(string job){
    var info=new ProcessStartInfo(Path.Combine(root,"runtime","python.exe"),"-I -B -X utf8 worker.py \""+history+"\"");
@@ -83,41 +123,86 @@ class Lens : Form {
     return reply;
    }
  }
+ async Task SavePdf(){
+   using(var d=new SaveFileDialog{Filter="PDF|*.pdf",FileName="CFDLens-review.pdf",DefaultExt="pdf",OverwritePrompt=true}){
+     if(d.ShowDialog(this)!=DialogResult.OK)return;
+     if(File.Exists(d.FileName)||!d.FileName.EndsWith(".pdf",StringComparison.OrdinalIgnoreCase))
+       throw new Exception("Choose a new PDF filename / 请选择新 PDF 文件名");
+     var temp=Path.Combine(storage,"Temp",Guid.NewGuid().ToString("N")+".pdf");
+     var c=web.CoreWebView2;
+     Exception failure=null;
+     try{
+       await c.ExecuteScriptAsync("window.CFDPrintReady=0;window.CFDLensPrint(true).then(ok=>window.CFDPrintReady=ok?1:-1).catch(()=>window.CFDPrintReady=-1)");
+       string ready="0";
+       for(int j=0;j<160&&ready=="0";j++){
+          await Task.Delay(80);
+          ready=await c.ExecuteScriptAsync("window.CFDPrintReady");
+       }
+       if(ready!="1")throw new Exception("Wait for a complete review / 请等待当前结果加载完成");
+       var settings=c.Environment.CreatePrintSettings();settings.ShouldPrintBackgrounds=true;settings.ShouldPrintHeaderAndFooter=false;
+       if(!await c.PrintToPdfAsync(temp,settings))throw new Exception("PDF export failed / PDF 导出未成功");
+       CheckFile(temp,128*1024*1024);
+       File.Copy(temp,d.FileName,false);
+       Send(new{op="pdfDone"});
+     }catch(Exception ex){failure=ex;}
+     try{await c.ExecuteScriptAsync("window.CFDLensPrint(false)");}
+     finally{if(File.Exists(temp))File.Delete(temp);}
+     if(failure!=null)throw failure;
+   }
+ }
  async void Receive(object sender,CoreWebView2WebMessageReceivedEventArgs args){
-   if(args.Source!=origin||busy)return;
+   if(args.Source!=origin)return;
+   Msg m=null;
+   try{
+     string s=args.TryGetWebMessageAsString();if(s.Length>2048*1024)throw new Exception("Invalid request");
+     m=json.Deserialize<Msg>(s);
+     if(m==null||String.IsNullOrEmpty(m.op))return;
+   }catch{return;}
+   if(m.op=="receipt"){
+     if(answer!=null&&m.nonce==challenge)answer.TrySetResult(m);
+     return;
+   }
+   if(busy)return;
    busy=true;
    try{
-    string s=args.TryGetWebMessageAsString();if(s.Length>2000)throw new Exception("Invalid request");
-    Msg m=json.Deserialize<Msg>(s);
-    if(m.op=="history"){RefreshList();return;}
+    if(m.op=="history"){RefreshList(null);return;}
     if(m.op=="open"){await ShowRecord(m.id);return;}
+    if(m.op=="pdf"){await SavePdf();return;}
+    if(m.op=="export"||m.op=="cut"){
+      FileFor(m.id);
+      if(m.id!=activeId||m.sha256!=activeHash)throw new Exception("Reopen the correct record / 请重开目标记录");
+    }
     if(m.op=="export"){
-      string src=FileFor(m.id);
       using(var d=new SaveFileDialog{Filter="CFD report|*.json",FileName="CFDLens-"+m.id.Substring(0,10)+".json",DefaultExt="json"}){
-       if(d.ShowDialog(this)==DialogResult.OK){if(File.Exists(d.FileName))throw new Exception("Choose a new file name / 请选择新文件名");string req=json.Serialize(new {op="export",id=m.id,target=d.FileName});await Task.Run(()=>Worker(req));}
+       if(d.ShowDialog(this)==DialogResult.OK){
+         if(File.Exists(d.FileName))throw new Exception("Choose a new file name / 请选择新文件名");
+         string req=json.Serialize(new {op="export",id=m.id,sha256=activeHash,target=d.FileName});
+         await Task.Run(()=>Worker(req));Send(new{op="exportDone"});
+       }
       }return;
     }
     string[] paths=null;
     if(m.op=="select"){
-     using(var d=new OpenFileDialog{Filter="CFD (*.sim, *.vtu, *.vtk, *.foam)|*.sim;*.vtu;*.vtk;*.foam",Multiselect=true,CheckFileExists=true,RestoreDirectory=true}){
+     using(var d=new OpenFileDialog{Filter="CFD cases|*.sim;*.vtu;*.vtk;*.foam;star-run.json;star-export.json|STAR-CCM+|*.sim;star-run.json;star-export.json|VTK|*.vtu;*.vtk|OpenFOAM|*.foam",Multiselect=true,CheckFileExists=true,RestoreDirectory=true}){
       if(d.ShowDialog(this)!=DialogResult.OK)return;paths=d.FileNames;
      }
     }else if(m.op=="folder"){
      using(var d=new FolderBrowserDialog{Description="OpenFOAM case / 选择 OpenFOAM 根目录",ShowNewFolderButton=false}){
       if(d.ShowDialog(this)!=DialogResult.OK)return;paths=new[]{d.SelectedPath};
      }
-    }else if(m.op=="cut"){FileFor(m.id);paths=new[]{""};}
-    else return;
+    }else if(m.op=="cut"){paths=new[]{""};}
+    else throw new Exception("Unknown request");
     if(paths.Length>12)throw new Exception("Select up to 12 files / 一次最多 12 份");
     int i=0;string last=null;
     foreach(string p in paths){
       i++;Send(new {op="progress",i=i,total=paths.Length,name=Path.GetFileName(p)});
       try{
-       var job=m.op=="cut"?json.Serialize(new {op="cut",id=m.id,axis=m.axis,coord=m.coord,normal=m.normal}):json.Serialize(new {op="analyze",path=p});
-       var r=await Task.Run(()=>Worker(job));last=r.id;RefreshList();
+       var job=m.op=="cut"?json.Serialize(new {op="cut",id=m.id,sha256=activeHash,axis=m.axis,coord=m.coord,normal=m.normal}):json.Serialize(new {op="analyze",path=p});
+       var r=await Task.Run(()=>Worker(job));
+       await ShowRecord(r.id);last=r.id;
       }catch(Exception ex){Send(new{op="error",reason=Path.GetFileName(p)+" "+ex.Message});}
     }
-    if(last!=null)await ShowRecord(last);
+    RefreshList(last);
    }catch(Exception ex){Send(new{op="error",reason=ex.Message});}
    finally{busy=false;Send(new{op="idle"});}
  }

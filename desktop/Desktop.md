@@ -1,4 +1,4 @@
-# CFDLens Desktop 0.2.1 · Windows x64
+# CFDLens Desktop 0.3.0 · Windows x64
 
 [中文说明](#中文说明) · [Browser demo](https://cfdlens.lizhexian336.chatgpt.site) · [Releases](https://github.com/lizhexian336/cfdlens/releases)
 
