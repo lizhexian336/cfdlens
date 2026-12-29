@@ -338,7 +338,10 @@
       return {...h,fileDigest:await hash(buf),family:'CSV',name:file.name.slice(0,105),matched:null,step:h.values.at(-1)[0]};
     }
     const buf=new Uint8Array(await file.arrayBuffer()),fileDigest=await hash(buf);
-    const data=await report(parse(buf));data.fileDigest=fileDigest;return data;
+    const obj=parse(buf);
+    if(obj?.schema==='CFDLens.MeshDesign/1'&&root.CFDMeshReport)
+      return {family:'worksheet',worksheet:root.CFDMeshReport.restore(obj)};
+    const data=await report(obj);data.fileDigest=fileDigest;return data;
   }
   root.CFDInput=Object.freeze({sample,open,report,pairGeometry,unit,validate,integrate,logInput,isLog});
 })(globalThis);

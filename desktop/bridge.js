@@ -7,7 +7,7 @@ if(native){
  const dictionary={
    select:['Analyze CFD case','一键工程分析'],folder:['OpenFOAM folder','OpenFOAM 目录'],open:['Reopen','重开记录'],
    export:['Full report JSON','完整报告 JSON'],cut:['Read section','重新取面'],random:['Random position','随机位置'],
-   info:['Source checks','查看源检查'],pdf:['Export PDF','导出 PDF']
+   info:['Source checks','查看源检查'],pdf:['Export PDF','导出 PDF'],exports:['Exports folder','导出目录']
  };
  const send=(op,obj={})=>{
    if(working)return;
@@ -86,7 +86,7 @@ if(native){
      const current=fileEpoch;
      await selectedRecord;
      if(current!==fileEpoch||a!==item)throw Error('source');
-     go('overview',false);
+     go(item.mesh&&(item.meshOnly||mode==='mesh')?'mesh':'overview',false);
      pending={doc:d,item,sha:header.sha256};
      native.postMessage(JSON.stringify({...header,audit,language:zh?'zh':'en'}));
    }catch(e){
@@ -106,6 +106,7 @@ if(native){
    send('cut',{id:active,sha256:activeHash,axis:S('axis').value,normal:S('normal').value,coord:v});
  };
  S('select').onclick=()=>send('select');S('folder').onclick=()=>send('folder');
+ S('exports').onclick=()=>send('exports');
  S('open').onclick=()=>{if(S('list').value)send('open',{id:S('list').value})};
  S('export').onclick=()=>send('export',{id:active,sha256:activeHash});
  S('pdf').onclick=()=>{
@@ -142,6 +143,13 @@ if(native){
      for(const {date,row}of d.rows)S('list').add(new Option(date+'  ·  '+row.name+(row.op==='cut'?'  /  Cut':''),row.id));
      if(d.current)S('list').value=d.current;
      S('open').hidden=S('list').hidden=!d.rows.length;
+   }else if(d.op==='savedFile'){
+     const msg=T('Saved · ','已保存 · ')+d.file;
+     S('progress').textContent=msg;
+     if(mode==='mesh'&&$('mdNotice')){$('mdNotice').textContent=msg;$('mdNotice').hidden=false}
+   }else if(d.op==='saveError'){
+     const msg=T('Save failed · ','保存失败 · ')+d.reason;S('error').textContent=msg;
+     if(mode==='mesh'&&$('mdNotice')){$('mdNotice').textContent=msg;$('mdNotice').hidden=false}
    }else if(d.op==='report')receive(d);
    else if(d.op==='confirmed')confirm(d.id);
    else if(d.op==='progress')S('progress').textContent=d.i+' / '+d.total+'  '+d.name;

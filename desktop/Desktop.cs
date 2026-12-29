@@ -49,10 +49,42 @@ class Lens : Form {
     c.NewWindowRequested+=(s,e)=>{e.Handled=true;};
     c.PermissionRequested+=(s,e)=>{e.State=CoreWebView2PermissionState.Deny;};
     c.WebMessageReceived+=Receive;
+    c.DownloadStarting+=SaveLocalDownload;
     c.Navigate(origin);
    }catch(Exception ex){MessageBox.Show("Check Microsoft Edge WebView2 Runtime / 请检查 WebView2 运行时\n"+ex.Message);Close();}
  }
  void Send(object data){web.CoreWebView2.PostWebMessageAsJson(json.Serialize(data));}
+ string ExportFolder(){
+   string folder=Path.Combine(storage,"Exports");
+   Directory.CreateDirectory(folder);
+   if((File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)
+     throw new Exception("Use a local output folder / 请使用本地导出文件夹");
+   return folder;
+ }
+ void SaveLocalDownload(object sender,CoreWebView2DownloadStartingEventArgs e){
+   // User-clicked worksheet and review exports are local blobs. Let the
+   // WebView stream large CSV/JSON files instead of a second JS/host copy.
+   e.Handled=true;
+   try{
+     var op=e.DownloadOperation;
+     if(!op.Uri.StartsWith("blob:https://cfdlens.local/",StringComparison.Ordinal))
+       throw new Exception("Only local exports are supported / 仅支持本地导出");
+     string ext=Path.GetExtension(e.ResultFilePath).ToLowerInvariant();
+     if(!new[]{".csv",".json",".html",".png",".svg"}.Contains(ext))
+       throw new Exception("Unknown export format / 不支持的导出类型");
+     string name=Regex.Replace(Path.GetFileNameWithoutExtension(e.ResultFilePath),@"[^\p{L}\d._-]","_").Trim(' ','.');
+     if(name.Length>72)name=name.Substring(0,72);
+     string file=Path.Combine(ExportFolder(),DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+"-"+name+"-"+Guid.NewGuid().ToString("N").Substring(0,6)+ext);
+     e.ResultFilePath=file;
+     op.StateChanged+=(s,a)=>{
+       if(IsDisposed||Disposing)return;
+       if(op.State==CoreWebView2DownloadState.Completed)
+         Send(new{op="savedFile",file=file});
+       if(op.State==CoreWebView2DownloadState.Interrupted)
+         Send(new{op="saveError",reason=op.InterruptReason.ToString()});
+     };
+   }catch(Exception ex){e.Cancel=true;Send(new{op="saveError",reason=ex.Message});}
+ }
  string FileFor(string id){
    if(id==null||!Regex.IsMatch(id,@"\A[a-f0-9]{32}\z"))throw new Exception("Invalid record");
    return Path.Combine(history,id+".json");
@@ -167,6 +199,10 @@ class Lens : Form {
    busy=true;
    try{
     if(m.op=="history"){RefreshList(null);return;}
+    if(m.op=="exports"){
+      Process.Start(new ProcessStartInfo{FileName=ExportFolder(),UseShellExecute=true});
+      return;
+    }
     if(m.op=="open"){await ShowRecord(m.id);return;}
     if(m.op=="pdf"){await SavePdf();return;}
     if(m.op=="export"||m.op=="cut"){

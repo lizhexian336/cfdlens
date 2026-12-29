@@ -1,0 +1,144 @@
+/* Keep workstation controls compact and accessible without rescaling the field viewer. */
+body[data-route=mesh] .desktopLink,body[data-route=mesh] #getHelp,body[data-route=mesh] #dslice,body[data-route=mesh] #ddetails,body[data-route=mesh] #dpdf{display:none}
+.nav nav{gap:clamp(5px,1.1vw,17px);margin-left:clamp(5px,1.8vw,33px)}
+.nav nav button{white-space:nowrap}
+#mesh{font-size:14px;line-height:1.5;min-width:0}
+#mesh :is(h1,h2,h3,p){overflow-wrap:anywhere}
+#mesh h1{font-size:clamp(22px,2.05vw,29px);margin:3px 0 4px;line-height:1.25;letter-spacing:-.45px}
+#mesh h2{font-size:18px;font-weight:650;margin:0}
+#mesh h3{font-size:15px;font-weight:620;margin:14px 0 8px}
+#mesh button{font-size:13px}
+#mesh button:disabled,#mesh input:disabled{cursor:not-allowed;opacity:.55}
+#mesh input:focus-visible,#mesh summary:focus-visible{outline:3px solid #38a9af;outline-offset:2px}
+.md-heading{gap:16px;flex-wrap:wrap;margin:22px 0 16px}
+.md-actions,.md-context,.md-clone,.md-plan-head,.md-plans,.md-source-banner,.md-lab,.md-pages{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.md-context{font-size:13px;color:var(--muted);gap:12px}
+#mdContext{overflow-wrap:anywhere;color:var(--teal);font-weight:600}
+.md-heading .md-actions{justify-content:flex-end}
+.md-source-banner,#mdNotice{background:#e0f5f2;border:1px solid #b1ded6;color:#164f4c;border-radius:9px;padding:10px 15px;margin:12px 0;justify-content:space-between;overflow-wrap:anywhere}
+#mdNotice.bad{background:#fff4e6;color:#903a10;border-color:#edc782}
+.md-source-banner>div{min-width:0}
+.md-source-banner button{margin:2px}
+#mdTop{background:var(--navy);border-radius:12px;display:grid;grid-template-columns:repeat(4,1fr);padding:15px 4px;margin-bottom:16px;border:1px solid #173646;color:#f4fbfa}
+#mdTop>div{padding:2px 22px;border-left:1px solid #395761;min-width:0;overflow-wrap:anywhere}
+#mdTop>div:first-child{border:0}
+#mdTop span{display:block;color:#c2d8de;font-size:13px}
+#mdTop b{font:600 clamp(18px,1.6vw,24px)/1.37 'Segoe UI','Microsoft YaHei UI',sans-serif;letter-spacing:-.3px;display:block}
+#mdTop :nth-child(2) b{color:#86f0d6}
+.md-work{display:grid;grid-template-columns:minmax(390px,.85fr) minmax(0,1.46fr);align-items:start;gap:16px}
+#mesh .panel{min-width:0;margin:0;padding:18px;background:white;border:1px solid var(--line);border-radius:12px}
+#mesh .md-editor{padding:0;overflow:hidden}
+.md-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);background:#f7fafb}
+.md-tabs button{border:0;background:none;font-weight:600;color:#4a6474;padding:12px 3px;min-height:44px;border-radius:0;line-height:1.2}
+.md-tabs button:hover{background:#e8f2f2}
+.md-tabs button[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--teal);background:#fff;color:#00615c}
+.md-tabs button:focus-visible{outline-offset:-3px}
+.md-body{padding:16px 18px 12px}
+.md-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 15px}
+.md-grid+.md-grid{margin-top:13px}
+.md-control,.md-select{display:block;min-width:0}
+.md-wide{grid-column:1/-1}
+.md-select select{display:block;width:100%;margin-top:5px;line-height:1.5;font-size:14px;font-weight:550}
+.md-select>span,.md-lab{font-weight:600;font-size:13px;min-height:20px;line-height:1.4;color:#334d5d}
+.md-lab{justify-content:space-between;gap:3px;margin-bottom:5px}
+.md-lab i{font-family:var(--mono);font-style:normal;font-weight:400;color:#527384}
+.md-input{display:flex;min-width:0;align-items:center;border-radius:7px;border:1px solid #cbd8e0;background:white}
+.md-input:focus-within{border-color:#178e8b;box-shadow:0 0 0 2px #def4f0}
+#mesh .md-input input{display:block;min-width:0;flex:1;font:15px/1.4 var(--mono);border:0;border-radius:7px;background:transparent;outline:0;width:100%;padding:7px 9px;color:var(--navy);min-height:36px}
+#mesh .md-input input[aria-invalid=true]{color:#a3311f;background:#fff2ec}
+.md-input:has([aria-invalid=true]){border-color:#c06646}
+.md-input:has([readonly]),.md-input:has([data-in]:placeholder-shown){background:#f5f9fa}
+.md-input input::placeholder{color:#486b78;opacity:1}
+.md-unit{flex:0 0 auto;color:#446574;font-size:12px;padding:0 8px 0 2px;white-space:nowrap}
+#mesh select.md-unit{min-height:32px;min-width:48px;width:auto;max-width:46%;font:13px 'Segoe UI',sans-serif;border:0;border-left:1px solid #dae3e8;background:#f5f9fa;border-radius:0 6px 6px 0;margin:0;padding:3px 4px}
+.md-range{display:block;width:100%;height:16px;margin:7px 0 1px;cursor:pointer;accent-color:#007d75}
+.md-range.md-unset{opacity:.25}
+.md-origin{color:#627785;font-weight:400;font-size:11px}
+.md-origin[data-origin=native],.md-origin[data-origin=derived],.md-origin[data-origin=referenced]{color:#156693}
+.md-origin[data-origin=calculated]{color:#00735e}
+.md-origin[data-origin=preset],.md-origin[data-origin=user]{color:#5c7482}
+.md-checkbox{display:flex;gap:7px;align-items:center;cursor:pointer;margin:12px 0;font-size:14px;color:#204255}
+.md-checkbox input{accent-color:#007d75;width:16px;height:16px}
+.md-body details{border-top:1px solid var(--line);padding-top:10px;margin:12px 0}
+#mesh summary{color:#214b5c;font-weight:600;cursor:pointer}
+.md-body summary{font-size:13px}
+#mesh summary:hover{color:var(--teal)}
+.md-body details[open] summary{margin-bottom:12px}
+#mesh .md-hint,#mesh .md-hash,#mesh .md-refs,#mdNativeBody p,#mdRefBody{color:var(--muted);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.md-hint{margin:10px 0}
+.md-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px 15px;background:#f1f6f8;border-radius:8px;padding:11px 13px;margin-top:12px}
+.md-mini:empty{display:none}
+.md-mini span,#mdMetrics span{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.md-mini b,#mdMetrics b{display:block;margin-top:3px;font-size:14px;overflow-wrap:anywhere;color:#153b4e;font-weight:650}
+.md-clone{margin-top:12px;justify-content:space-between}
+.md-plan-head{justify-content:space-between;gap:10px}
+.md-plans{gap:5px}
+.md-plans button{padding:7px 13px;min-width:60px;color:#466171}
+.md-plans button[aria-pressed=true],.md-plans button[aria-pressed=true]:hover{background:#006e68;color:#fff;border-color:#006e68}
+#mdCopy{color:#00625d;border:1px solid #9accc4;background:#f3fbf9}
+#mdCopy:hover{background:#dff7f0}
+#mdMetrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:13px 0;margin:12px 0 14px;border:1px solid var(--line);border-width:1px 0;gap:6px}
+#mdMetrics b{font-size:clamp(13px,1vw,15px);font-variant-numeric:tabular-nums}
+#mdIssues:empty,#mdWarnings:empty{display:none}
+#mdIssues{padding:0 16px 12px}
+#mdWarnings{margin-top:12px}
+.md-note{margin:6px 0 0;padding:9px 12px;border-radius:6px;border-left:3px solid #cca36b;background:#fff5df;color:#80440e;font-size:13px}
+.md-note.md-error{border-color:#b25133;color:#992918;background:#fff1e9}
+.md-note.md-missing,.md-note.md-info{border-color:#7ba6be;color:#37596a;background:#f1f7fa}
+#mesh .md-comparison,.md-lower{margin-top:16px}
+#mesh .md-comparison>.row{flex-wrap:wrap;gap:10px}
+.md-table{max-width:100%;overflow:auto;margin:13px 0}
+#mesh table{width:100%;font-size:14px;white-space:nowrap;border-collapse:collapse}
+#mesh th,#mesh td{padding:9px 13px;border-bottom:1px solid #e0e9eb;text-align:right}
+#mesh th{font-weight:600;color:#4f6c7c;background:var(--soft)}
+#mesh td:first-child,#mesh th:first-child{text-align:left}
+#mesh .md-current{background:#e5f6f2;color:#005851;font-weight:600}
+#mdRisks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px}
+#mdRisks>div{display:flex;gap:10px;align-items:baseline;line-height:1.6;font-size:13px}
+#mdRisks .md-hint{grid-column:1/-1}
+#mdRisks b{font-family:var(--mono);color:var(--teal)}
+.md-lower{display:grid;grid-template-columns:1fr;gap:10px}
+#mesh .md-lower .panel{padding:15px 19px}
+.md-lower summary{font-size:15px;list-style-position:inside}
+.md-lower details[open] summary{margin-bottom:16px}
+.md-pages{justify-content:flex-end}
+.md-steps{padding-left:24px;font-size:14px;max-width:1080px}
+.md-steps li{padding:10px 0 8px 6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.md-steps li::marker{font-family:var(--mono);font-weight:600;color:#3c586b}
+.md-steps li div{display:flex;flex-wrap:wrap;gap:12px}
+.md-steps b{color:#006d65}
+.md-steps code{display:block;margin:3px 0;font:14px/1.5 var(--mono);white-space:normal}
+.md-steps p{margin:4px 0;color:var(--muted);font-size:13px}
+.md-measured{background:#f3f8fb;padding:10px 16px;margin-top:12px;border-radius:8px}
+.md-bars>div{display:grid;grid-template-columns:86px minmax(70px,1fr) minmax(85px,160px);gap:9px;align-items:center;font-size:13px;margin:6px 0}
+.md-track{background:#d9e6ed;height:8px;border-radius:3px;overflow:hidden}
+.md-track i{display:block;background:#116c94;height:100%}
+.md-hash{font-family:var(--mono)}
+#mdClipboard{width:min(650px,92%);padding:20px}
+#mdClipboard textarea{display:block;margin:12px 0;width:100%;font:14px/1.55 var(--mono)}
+@media(max-width:1210px){.nav nav{gap:7px;margin-left:0}.nav nav button{padding:0 3px;font-size:13px}.md-work{grid-template-columns:minmax(375px,.84fr) minmax(0,1.2fr)}#mdMetrics{grid-template-columns:repeat(3,1fr);gap:11px}#mdTop>div{padding:2px 15px}.md-plans button{min-width:48px;padding:6px 10px}}
+@media(max-width:1030px){.nav{flex-wrap:wrap;gap:6px 12px;padding-top:9px}.nav nav{order:3;width:100%;align-self:center;justify-content:flex-start;gap:20px;min-height:40px}.nav nav button{height:40px}.md-body,#mesh .md-view{padding:13px}#mdTop{padding:12px 0}.md-heading{margin-top:16px}.md-heading .md-actions{justify-content:flex-start}.md-work{grid-template-columns:360px minmax(0,1fr);gap:12px}}
+@media(max-width:875px){.md-work{grid-template-columns:1fr}#mdTop{grid-template-columns:repeat(2,1fr);gap:10px 0}#mdTop>div:nth-child(3){border:0}.md-grid{gap:12px}#mdRisks{grid-template-columns:1fr}.md-control{min-width:0}.md-plan-head{gap:9px}}
+@media(max-width:615px){.nav nav{width:100%;gap:2px;justify-content:space-between}.nav nav button{white-space:normal;font-size:12px;height:45px;padding:0 2px}.md-heading{gap:9px}.md-heading .md-actions{gap:6px}.md-context{gap:3px 10px}.md-control .md-lab{flex-wrap:wrap;font-size:12px}.md-grid{gap:9px;align-items:end}#mesh button{padding:7px 9px;font-size:12px}#mesh .md-tabs button{padding:9px 3px}.md-select select{font-size:13px;padding:6px}.md-input .md-unit{font-size:11px;padding-right:4px}#mesh .md-input input{font-size:14px;padding:6px}#mesh .panel.md-editor{padding:0}#mesh .panel{padding:12px}#mdTop{gap:10px 0}#mdTop>div{padding:0 12px}#mdTop b{font-size:17px}#mdTop span{font-size:12px}.md-steps code{font-size:13px}.md-bars>div{grid-template-columns:70px 1fr 106px;gap:5px}#mesh td,#mesh th{font-size:13px;padding:8px 9px}#mesh .mpl-kinds button{padding:4px 2px}#mdCopy{width:100%}.md-plans{display:grid;grid-template-columns:repeat(4,1fr);width:100%}}
+@media print{#mesh .md-actions,#mesh .md-tabs,#mesh .md-plans,#mdCopy{display:none}#mesh .panel{break-inside:avoid}}
+#mdCritical{margin:0 0 12px;border-color:#b45030;background:#fff0e9;font-size:15px}
+#mdIssues button{margin-top:10px}
+#mesh .md-heading{padding:0;margin:17px 0 14px}
+.md-grid{align-items:stretch}
+.md-control,.md-select{display:flex;flex-direction:column}
+.md-lab{flex:1;align-items:flex-end}
+.md-select>span{flex:1}
+.md-grid .md-control:has(.md-range)+.md-control:not(:has(.md-range)){padding-bottom:24px}
+.md-swipetip{display:none}
+#mesh .md-compare td:first-child,#mesh .md-compare th:first-child{position:sticky;left:0;z-index:1;background:#f7fafb;box-shadow:1px 0 0 var(--line)}
+@media(max-width:660px){.md-swipetip{display:block;font-size:12px;color:var(--muted);margin:8px 0}#mesh .md-compare :is(td,th):first-child{max-width:112px;white-space:normal}}
+@media(min-width:875px){body[data-route=mesh] #desktop{padding:9px 14px}body[data-route=mesh] #ddesc{display:none}}
+body[data-route=mesh] #dprogress{max-width:100%;font-size:12px}
+#mdPlanFlag{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;margin:-3px 0 12px}
+#mdPlanFlag:empty{display:none}
+#mdPlanFlag span{color:#904807;background:#fff2dc;border-radius:5px;font-size:13px;padding:3px 8px}
+#mdPlanFlag button{min-height:26px;padding:0 4px}
+#mesh .md-body>.md-grid:first-child{margin-top:0}
+#mesh .md-input select.md-unit{appearance:auto;padding:1px 3px}
+#mesh .md-mini b,#mdMetrics b{word-break:normal}
+@media(min-width:1150px){#mdMetrics{grid-template-columns:1fr .52fr 1.13fr 1.05fr 1.4fr .9fr}}

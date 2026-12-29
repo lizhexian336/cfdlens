@@ -8,13 +8,15 @@
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <link rel="stylesheet" href="style.css?v=030">
 <link rel="stylesheet" href="guide.css?v=030">
+<link rel="stylesheet" href="mesh-ui.css?v=030">
+<link rel="stylesheet" href="mesh-plots.css?v=030">
 </head>
 <body>
 <header class="top"><div class="wide nav">
  <a href="#overview" class="brand" aria-label="CFDLens"><img width="38" height="38" alt="" src="mark.svg">CFD<span>Lens</span></a>
  <span class="release">Web v0.3.0</span>
  <nav aria-label="Workspace">
-  <button data-page="overview" id="navOverview"></button><button data-page="diagnosis" id="navDiagnosis"></button><button data-page="compare" id="navCompare"></button><button data-page="method" id="navMethod"></button>
+  <button data-page="overview" id="navOverview"></button><button data-page="mesh" id="navMesh"></button><button data-page="diagnosis" id="navDiagnosis"></button><button data-page="compare" id="navCompare"></button><button data-page="method" id="navMethod"></button>
  </nav>
  <div class="tools">
   <a class="ghlink" href="https://github.com/lizhexian336/cfdlens" rel="noopener noreferrer" target="_blank">GitHub</a><button id="lang" lang="zh-CN">中文</button>
@@ -71,6 +73,7 @@
   </div>
   <section id="insight" class="panel"></section>
  </section>
+ <section id="mesh" hidden></section>
  <section id="diagnosis" hidden></section>
  <section id="compare" hidden>
   <div class="titleRow"><div><div class="overline" id="compareTitle"></div><h1 id="cmpHeading"></h1><p id="cmpFacts" class="facts"></p></div></div>
@@ -97,6 +100,8 @@
 <script src="review.js?v=030"></script><script src="observations.js?v=030"></script>
 <script src="foam-log.js?v=030"></script><script src="diagnostics.js?v=030"></script>
 <script src="io.js?v=030"></script><script src="field.js?v=030"></script><script src="guide.js?v=030"></script>
+<script src="mesh.js?v=030"></script><script src="mesh-design.js?v=030"></script><script src="mesh-plots.js?v=030"></script>
+<script src="mesh-report.js?v=030"></script><script src="mesh-ui.js?v=030"></script>
 <script src="samples.js?v=030"></script><script src="app.js?v=030"></script>
 </body></html>
 

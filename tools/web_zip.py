@@ -2,7 +2,7 @@
 import json,sys,re,zipfile
 from pathlib import Path
 files=json.loads(Path('release/web-files.json').read_text('utf8'))
-assert len(set(files))==len(files)==19
+assert len(set(files))==len(files)==26
 with zipfile.ZipFile(sys.argv[1],'x',zipfile.ZIP_DEFLATED)as out:
     for name in sorted(files):
         assert re.fullmatch(r'[a-z0-9-]+\.(?:js|css|html|svg)',name)

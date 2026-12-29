@@ -32,7 +32,7 @@
    compareTitle:['T17    /    11 GPU runs    /    one grid','T17    /    11 个 GPU 工况    /    同一网格'],
    cmpHeading:['Which runs can you compare?','哪些工况可以直接比较？'],cmpFacts:['36 angle pairs, 3 speed pairs and 16 pairs with two changes.','36 对只改迎角，3 对只改来流速度，另外 16 对同时改变两项。']
  };
- let zh=selected.get('lang')==='zh',mode='overview',code='a40m20',custom=null,a=null,stats=null,view='wall',field='lift_density',
+ let zh=selected.get('lang')==='zh'||!selected.has('lang')&&(!!$('desktop')||/^zh/i.test(navigator.language)),mode='overview',code='a40m20',custom=null,a=null,stats=null,view='wall',field='lift_density',
      group=-1,token=0,fileEpoch=0,tail=false,compareDelta=false,A='a59m20',B='a60m20',compareMetric='ld',drawing=false;
  const T=(en,cn)=>zh?cn:en,F=k=>T(...(labels[k]||[k,k])),pick=(e,c)=>T(e,c);
  const esc=x=>String(x??'').replace(/[<>&"']/g,v=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[v]));
@@ -58,6 +58,7 @@
    const link=document.createElement('a');link.href=u;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
  }
  const guide=window.CFDGuide({T,esc,fieldName:F,selectEvidence,go,save});
+ const meshUI=window.CFDMeshUI({esc,save,selectEvidence});
  function reevaluate(){
    const label=code==='custom'?a.name:sampleName(a);
    const r=guide.audit(a,zh?'zh':'en',label,compareDelta);
@@ -149,6 +150,8 @@
 
    document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.3.0 · Review CFD results','CFDLens Web 0.3.0 · 流场复核台');
    for(const [id,v] of Object.entries(strings))text(id,T(...v));
+   text('navMesh',T('Mesh design','网格设计'));
+   hint('navMesh',T('Mesh design and boundary layers','网格设计与边界层计算'));
    text('focusValue',T('Focus','放大选点'));
    text('lang',T('中文','English'));$('lang').lang=T('zh-CN','en');
    $('lang').title=T('Switch to Chinese','切换为英文');
@@ -521,9 +524,10 @@
  function go(page,scroll=true){
    mode=page;
    document.body.dataset.route=page;
-   for(const id of ['overview','diagnosis','compare','method'])$(id).hidden=id!==page;
+   for(const id of ['overview','diagnosis','compare','method','mesh'])$(id).hidden=id!==page;
    for(const el of list('[data-page]')){if(el.dataset.page===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}
    if(page==='diagnosis')guide.render();
+   if(page==='mesh')meshUI.render(a,zh);
    if(page==='compare')cmp();if(page==='method')method();
    if(page==='overview')fieldView.update();
    $('saveHTML').hidden=$('saveReport').hidden=!['overview','diagnosis'].includes(page);
@@ -611,8 +615,9 @@
    $('import').disabled=true;
    try{
      const data=await I.open(f);if(stage!==fileEpoch)return;
+     if(data.family==='worksheet'){go('mesh');meshUI.loadWorksheet(data.worksheet);return}
      CFDDiagnostics.diagnose(data,zh?'zh':'en');
-     custom=data;translations();choose('custom');go('overview');
+     custom=data;translations();choose('custom');go(data.mesh&&(data.meshOnly||mode==='mesh')?'mesh':'overview');
    }catch(e){if(stage===fileEpoch){guide.rejection(e,f.name,zh?'zh':'en');scrollTo(0,0)}}
    finally{$('import').disabled=false}
  }
@@ -624,6 +629,6 @@
  translations();
  const initial=selected.get('case');
  choose(Object.hasOwn(samples,initial)?initial:'a40m20',false,selected.get('view')==='cut'?'cut':'wall');
- go(['compare','method','diagnosis'].includes(selected.get('page'))?selected.get('page'):'overview',false);
+ go(['compare','method','diagnosis','mesh'].includes(selected.get('page'))?selected.get('page'):'overview',false);
 })();
 

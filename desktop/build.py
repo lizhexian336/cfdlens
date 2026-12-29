@@ -32,7 +32,7 @@ page=page.replace('Web v0.3.0','Desktop 0.3.0').replace('<main class="wide">',''
 <section id="desktop">
 <div class="deskline"><button id="dselect" class="solid">Analyze CFD case</button><button id="dfolder">OpenFOAM</button>
 <select id="dlist" aria-label="History" hidden></select><button id="dopen" hidden>History</button><button id="dexport" hidden>JSON</button><button id="dpdf">PDF</button>
-<span id="dprogress" role="status"></span></div>
+<button id="dexports">Exports</button><span id="dprogress" role="status"></span></div>
 <div id="ddesc"></div><div id="derror" role="alert"></div>
 <details id="ddetails" hidden><summary><b id="dstatus"></b>　<span id="dinfo"></span></summary><div id="dsource"></div><div id="dgap"></div><div id="ddetail"></div></details>
 <div id="dslice" class="deskline" hidden>
