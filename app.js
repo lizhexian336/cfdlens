@@ -74,20 +74,21 @@
  async function selectEvidence(q){
    const epoch=a;
    if(q.target==='peak'){
-     go('overview');inspect('peak');return;
+     go('overview');await inspect('peak');return;
    }
    if(q.target==='field'&&hasField(a,q.map)){
      compareDelta=false;view=q.map;field=q.field;group=-1;
      go('overview');heading();reevaluate();verdict();await draw(true);
      if(a!==epoch||drawing||!fieldView.a||field!==q.field||view!==q.map)return;
      if(Number.isInteger(q.index)&&q.index>=0&&q.index<fieldView.a.ids.length){
-       fieldView.select(q.index);$('fields').scrollIntoView({block:'center'});
+       fieldView.select(q.index);focusValue();$('fields').scrollIntoView({block:'center'});
        if(q.cut)document.dispatchEvent(new CustomEvent('cfdlens:section-hint',{detail:{...q.cut,run:a.run}}));
      }
      return;
    }
    if(['loads','eq'].includes(q.target)){
      go('overview');inspect(q.target);
+     if(q.windowSize){tail=false;trends()}
      if(q.target==='eq'&&q.series){
        const row=[...$('resid').querySelectorAll('tbody tr')].find(tr=>tr.cells[0]?.textContent===q.series);
        if(row){row.classList.add('highlightEq');row.scrollIntoView({block:'center'})}
@@ -148,6 +149,7 @@
 
    document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.3.0 · Review CFD results','CFDLens Web 0.3.0 · 流场复核台');
    for(const [id,v] of Object.entries(strings))text(id,T(...v));
+   text('focusValue',T('Focus','放大选点'));
    text('lang',T('中文','English'));$('lang').lang=T('zh-CN','en');
    $('lang').title=T('Switch to Chinese','切换为英文');
    hint('group',T('Wall group','壁面分组'));hint('quant',T('Field','物理量'));hint('grid',T('Show mesh edges','显示网格线'));
@@ -167,8 +169,8 @@
    <code>iteration,CL,CD,res:Continuity,res:X-momentum</code>
    <p>${T('Column order is flexible. Optional signed splits are CLp, CLf, CDp, CDf and the pitching moment CM.','列顺序可变。可选带符号分项 CLp、CLf、CDp、CDf，以及俯仰力矩系数 CM。')}</p>
    <h3>${T('OpenFOAM text log · up to 12 MiB','OpenFOAM 文本日志 · 上限 12 MiB')}</h3>
-   <p>${T('Choose a UTF-8 solver or checkMesh log. Drag log.* here if your file picker hides it.','选择 UTF-8 求解日志或 checkMesh 日志。若文件框未显示 log.*，可直接拖入网页。')}</p>
-   <h3>${T('FoamLab 0.10.0 report · up to 96 MiB','FoamLab 0.10.0 报告 · 上限 96 MiB')}</h3>
+   <p>${T('Choose a UTF-8 solver or checkMesh log. Gzip is supported up to 12 MiB after decompression. Drag log.* here if needed.','选择 UTF-8 求解日志或 checkMesh 日志，支持解压后不超过 12 MiB 的 gzip 日志。可直接拖入 log.*。')}</p>
+   <h3>${T('Desktop report · up to 96 MiB','桌面分析报告 · 上限 96 MiB')}</h3>
    <p>${T('Open a CFDLens Desktop full JSON report or FoamLab export to inspect compatible saved fields and histories. For native SIM files use Desktop.','选择 CFDLens Desktop 或 FoamLab 导出的完整 JSON 报告，可查看兼容的封存场与曲线。原始 SIM 文件请用桌面版。')}</p>`);
    text('scope',T('CFDLens 0.3.0   ·   Local analysis   ·   Engineering review required','CFDLens 0.3.0   ·   本地分析   ·   需工程师复核'));
  }
@@ -195,7 +197,7 @@
    text('source',src+(compareDelta?T('   /   Field difference','   /   场差值'):''));
    text('heading',code==='custom'?a.name:lift(a)+(a.family==='T17'?'  ·  '+fixed(a.alpha,2)+'°':''));
    const bits=[];
-   if(Number.isFinite(a.mach))bits.push('Ma '+fixed(a.mach,2));
+   if(Number.isFinite(a.mach))bits.push('Ma '+(code==='custom'?fmt(a.mach,7):fixed(a.mach,2)));
    else if(Number.isFinite(a.speed))bits.push(fmt(a.speed)+' m/s');
    if(code==='custom'&&Number.isFinite(a.alpha))bits.push('α '+fmt(a.alpha)+'°');
    if(a.cells)bits.push(comma(a.cells)+T(' cells',' 个单元'));
@@ -240,9 +242,17 @@
    addPath();
    list('[data-act]').forEach(b=>b.onclick=()=>inspect(b.dataset.act));
  }
- function inspect(k){
+ function focusValue(){
+   if(!fieldView.a||fieldView.selected==null)return;
+   fieldView.all=true;fieldView.prepare();fieldView.focusSelected();legend();
+   if(view==='wall'&&$('model').dataset.visible==='no')$('probe').append(document.createTextNode(T(' Selected face may be occluded. Rotate to inspect.',' 该面可能受遮挡。请旋转查看。')));
+ }
+ async function inspect(k){
    if(k==='peak'&&a.pressure&&hasField(a,'wall')){
-     compareDelta=false;heading();verdict();view='wall';field='cp';group=-1;draw(true,true);
+     const origin=a;
+     compareDelta=false;heading();verdict();view='wall';field='cp';group=-1;await draw(true,true);
+     if(a!==origin||view!=='wall'||field!=='cp'||drawing)return;
+     focusValue();
      $('fields').scrollIntoView({block:'center'});return;
    }
    if((k==='loads'||k==='eq')&&stats){tail=true;trends();$(k==='loads'?'history':'resid').scrollIntoView({block:'center'});return}
@@ -301,17 +311,20 @@
    text('seriesKey',T('Iteration  ·  shaded window ','迭代步  ·  着色窗口 ')+stats.first+'–'+stats.end);
    html('resid','<h2>'+T('Peak normalized residuals','归一化残差峰值')+'</h2>'+
      (stats.residuals.length?table([T('Equation','方程'),T('Step','步号'),T('Absolute peak','绝对峰值'),T('Limit 0.001','限值 0.001')],stats.residuals.map(z=>[esc(z.name),z.step,value(z.peak,5),state(z.status)])):
+       a.replay?.raw?.length?'<p>'+T('Recorded residuals below have unverified scaling. The 0.001 test is withheld.','以下残差的归一化口径未核实，暂不做 0.001 判定。')+'</p>'+
+        table([T('Equation','方程'),T('Rows','样本数'),T('Step','末步'),T('As recorded','原档末值')],a.replay.raw.map(z=>[esc(z.name),z.count,z.end,value(z.last,6)])):
        '<p>'+T('No normalized residual columns. A flat force history alone does not establish convergence.','缺少归一化方程残差。仅凭载荷趋稳无法判定收敛。')+'</p>'));
  }
  function probe(j){
    const v=fieldView.a;
+   $('focusValue').hidden=!v||j==null;
    if(!v||j==null){
      text('probe',view==='wall'?T('Drag to rotate. Shift-drag to pan. Click to inspect a face.','拖动旋转，Shift 拖动平移。单击任意面读取原值。'):
        T('Drag to pan. Scroll to zoom. Click to read the original cell value.','拖动平移，滚轮缩放。点击读取未插值的原单元值。'));return
    }
    const pts=v.p[j].map(id=>v.v[id]);
    const uv=pts[0].map((x,i)=>pts.reduce((s,p)=>s+p[i],0)/pts.length);
-   const xyz=view==='wall'?uv:v.origin.map((k,i)=>k+v.u[i]*uv[0]+v.w[i]*uv[1]);
+   const xyz=view==='wall'?CFDObservations.center(v.v,v.p[j]):v.origin.map((k,i)=>k+v.u[i]*uv[0]+v.w[i]*uv[1]);
    const source=view==='wall'?T('Face ','面 '):T('Cell ','单元 ');
    const g=view==='wall'?v.groups.find(t=>j>=t[1]&&j<t[1]+t[2]):null;
    const ext=g&&v.kind==='local_zero_based'?T(' (group ','（分组 ')+groupName(g[0])+T(' · offset ',' · 偏移 ')+(j-g[1])+T(')','）'):'';
@@ -320,7 +333,7 @@
      ' · '+T('cell ','单元 ')+a.pressure.owner:'';
    const extra=view==='wall'&&['lift_density','drag_density'].includes(field)?' · '+value(v.area[j]*v.f[field][j],6)+' N':'';
    const label=delta+F(field)+' '+value(v.f[field][j],8)+' '+I.unit[field]+extra;
-   html('probe',`<b>${esc(source+v.ids[j]+ext+p)}</b><b>${esc(label)}</b><span class="code" title="${T('Vertex average, for locating the element only','顶点平均坐标，仅用于定位')}">XYZ≈ (${xyz.map(x=>value(x,5)).join(', ')}) m</span>`);
+   html('probe',`<b>${esc(source+v.ids[j]+ext+p)}</b><b>${esc(label)}</b><span class="code" title="${view==='wall'?T('Area-weighted face centroid','面积加权面形心'):T('Vertex average for cut location','截面片段顶点均值，仅供定位')}">XYZ≈ (${xyz.map(x=>value(x,5)).join(', ')}) m</span>`);
  }
  function legend(){
    const g=fieldView.legend;if(!g||!fieldView.a)return;
@@ -344,7 +357,7 @@
    fieldView.use(v,view==='wall',field,group,reset);legend();probe(null);
  }
  async function draw(reset=true,peak=false){
-   const epoch=++token;drawing=true;fieldView.clear();
+   const epoch=++token;drawing=true;fieldView.clear();$('focusValue').hidden=true;
    const isWall=view==='wall',record=a,customFile=code==='custom';
    $('fields').hidden=!(hasField(a,'wall')||hasField(a,'cut'));$('noField').hidden=!$('fields').hidden;
    $('noField').classList.remove('dx-log');
@@ -581,6 +594,7 @@
  $('extent').onclick=()=>{fieldView.fit(!fieldView.world);legend()};
  $('plus').onclick=()=>fieldView.zoom(1.35);$('minus').onclick=()=>fieldView.zoom(1/1.35);
  $('reset').onclick=()=>{fieldView.fit();legend()};
+ $('focusValue').onclick=focusValue;
  $('saveField').onclick=downloadField;
  $('saveSeries').onclick=()=>save(R.csv(a),'CFDLens-'+code+'.csv','text/csv');
  $('dxExport').onclick=guide.saveEvidence;

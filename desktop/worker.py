@@ -47,12 +47,19 @@ def stored(store,parent,expected=None):
     need(d.get('run_id')==parent and sha(path)==h,'History mismatch')
     return d,h
 
-def read_receipt(store,parent,h):
-    p=store/(parent+'.diagnosis')
-    if not p.exists():return None
+def receipt_stamp(rec):
+    body={k:v for k,v in rec.items()if k!='receipt_sha256'}
+    return hashlib.sha256(json.dumps(body,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode('utf8')).hexdigest()
+
+def read_receipt(store,parent,h,stamp=None):
+    if stamp is not None:need(re.fullmatch('[a-f0-9]{64}',stamp),'Invalid receipt key')
+    p=store/(parent+('.'+stamp if stamp else '')+'.diagnosis')
+    if not p.exists() and not stamp:return None
     need(p.resolve()==p and p.stat().st_size<2*1024**2,'Invalid diagnosis receipt')
     rec=json.loads(p.read_bytes())
     need(rec.get('input_sha256')==h and rec.get('record')==parent,'Diagnosis belongs to another record')
+    actual=receipt_stamp(rec)
+    need(actual==rec.get('receipt_sha256') and (stamp is None or actual==stamp),'Diagnosis receipt changed')
     return rec
 
 def preserve(q,store):
@@ -72,14 +79,30 @@ def preserve(q,store):
              and re.fullmatch('[A-Z0-9_]{1,72}',row['code']) and row.get('symptom') and row.get('impact') and
              row.get('evidence') and row.get('actions') and row.get('retest'),'Incomplete diagnosis')
         if row['level']=='L3':need(row.get('causes'),'No hypotheses for L3')
-    old=read_receipt(store,parent,q['sha256'])
-    if not old:
-        obj=dict(record=parent,input_sha256=q['sha256'],language=q.get('language','en'),analysis=obj)
+    language=q.get('language','en')
+    need(language in ('en','zh'),'Invalid receipt language')
+    obj=dict(record=parent,input_sha256=q['sha256'],language=language,analysis=obj)
+    stamp=receipt_stamp(obj)
+    obj['receipt_sha256']=stamp
+    immutable=store/(parent+'.'+stamp+'.diagnosis')
+    if not immutable.exists():
         tmp=store/(uuid.uuid4().hex+'.tmp')
         write_json(tmp,obj)
         need(tmp.stat().st_size<2*1024**2,'Diagnosis too large')
-        tmp.rename(path.with_suffix('.diagnosis'))
-    return dict(id=parent)
+        tmp.rename(immutable)
+    need(read_receipt(store,parent,q['sha256'],stamp)==obj,'Receipt verification failed')
+    # The convenience copy is only a latest-result index. The desktop
+    # exports the exact immutable receipt selected by this session.
+    current=path.with_suffix('.diagnosis')
+    need(current.resolve()==current,'Invalid index path')
+    if not current.exists() or sha(current)!=sha(immutable):
+        tmp=store/(uuid.uuid4().hex+'.tmp')
+        write_json(tmp,obj)
+        if current.exists():
+            old=store/(parent+'.prior-'+sha(current)+'.record')
+            if not old.exists():current.rename(old)
+        os.replace(tmp,current)
+    return dict(id=parent,signature=stamp)
 
 def verify_evidence(doc,source):
     # Verify the already enumerated input files before a new cut. No inferred siblings.
@@ -104,7 +127,7 @@ def run(q,store):
         parent=q['id']
         d,h=stored(store,parent,q.get('sha256'))
         quality_only(d)
-        rec=read_receipt(store,parent,h)
+        rec=read_receipt(store,parent,h,q.get('signature'))
         if rec:d['diagnosis']=rec
         target=Path(q['target'])
         need(target.is_absolute() and target.suffix.lower()=='.json' and target.resolve()==target

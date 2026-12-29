@@ -14,7 +14,7 @@ function fail(code){throw new Error(code)}
 function statusFor(s,v){
   if(v.invalid)return 'invalid';
   if(v.status==='fail')return 'fail';
-  if(!s||[s.loads,s.res].includes('missing')||v.issues.some(t=>t.code==='RESIDUAL_SCOPE'))return 'missing';
+  if(!s||[s.loads,s.res].includes('missing')||v.issues.some(t=>t.severity==='missing'))return 'missing';
   if([s.loads,s.res].includes('fail'))return 'fail';
   // CSV window status is distinct from the interpretation of signed CD.
   if(v.status==='warning'&&v.issues.some(x=>x.severity==='warning'&&x.code!=='DRAG_SIGN'))return 'review';
@@ -24,7 +24,7 @@ async function processInput(file){
   let identity;
   try{
     const base=path.basename(file),json=/\.json$/i.test(base)&&!args.includes('--log');
-    const log=args.includes('--log')||!/\.(?:csv|json)$/i.test(base)&&/^(?:log|log\..+|.+\.(?:log|txt))$/i.test(base);
+    const log=args.includes('--log')||CFDInput.isLog(base);
     const state=fs.statSync(file);
     if(!state.isFile())fail('input');
     if(state.size>(json?96:12)*1048576)fail('size');
@@ -33,15 +33,18 @@ async function processInput(file){
     identity=crypto.createHash('sha256').update(buf).digest('hex');
     let data;
     if(log){
-      data={family:'OpenFOAM',foamLog:require('./foam-log.js').parse(new TextDecoder('utf-8',{fatal:true}).decode(buf))};
+      data={family:'OpenFOAM',foamLog:await CFDInput.logInput(buf)};
     }else if(json){
       data=await CFDInput.report(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf)));
     }else data={...R.parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(buf)),family:'CSV'};
     const s=data.values?R.summarize(data):null;
     const diagnosis=D.diagnose(data,lang);
-    const status=statusFor(s,diagnosis);
+    const monitorStatus=s?([s.loads,s.res].includes('fail')?'fail':[s.loads,s.res].includes('missing')?'missing':'pass'):'not_applicable';
+    let status=statusFor(s,diagnosis);
+    if(json&&status==='pass'&&(data.recordIncomplete||data.unverifiedChecks?.length||data.recordWarning))
+      status=data.recordWarning?'review':'missing';
     return {schema:data.family==='CSV'?'CFDLens.Monitors/1':'CFDLens.Audit/1',input:base,sha256:identity,format:data.family,
-      status,scope:s?T('Provided monitors and available evidence only. Physics not validated.','限所给监视器和可用证据，物理精度未验证。'):diagnosis.scope,
+      status,monitorStatus,scope:s?T('Provided monitors and available evidence only. Physics not validated.','限所给监视器和可用证据，物理精度未验证。'):diagnosis.scope,
       ...(s?{limits:R.limits,...s}:{}),diagnosis};
   }catch(e){
     const diagnosis=D.invalid(e,lang);

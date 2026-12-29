@@ -51,10 +51,24 @@ with tempfile.TemporaryDirectory() as temp:
  info=dict(op='diagnose',id=key,audit=audit,sha256=signature)
  assert send(dict(info,sha256='1'*64)).returncode!=0
  assert send(dict(info,audit=dict(audit,designApproval=True))).returncode!=0
- assert send(info).returncode==0
+ a=send(info)
+ assert a.returncode==0
+ first=json.loads(a.stdout)['signature']
  assert send(dict(op='export',id=key,target=str(root.parent/'verified.json'),sha256=signature)).returncode==0
  verified=json.loads((root.parent/'verified.json').read_bytes())
  assert verified['diagnosis']['analysis']==audit and verified['diagnosis']['input_sha256']==signature
+ assert verified['diagnosis']['receipt_sha256']==first
+ alt=dict(audit,scope='Another scope')
+ second=json.loads(send(dict(info,audit=alt,language='zh')).stdout)['signature']
+ assert second!=first
+ for token,expected in [(first,audit),(second,alt)]:
+  dest=root.parent/(token+'.json')
+  assert send(dict(op='export',id=key,signature=token,target=str(dest),sha256=signature)).returncode==0
+  assert json.loads(dest.read_bytes())['diagnosis']['analysis']==expected
+ assert json.loads(archive.with_suffix('.diagnosis').read_bytes())['analysis']==alt
+ change=root/(key+'.'+first+'.diagnosis')
+ change.write_bytes(change.read_bytes().replace(b'L2',b'L1'))
+ assert send(dict(op='export',id=key,signature=first,target=str(root.parent/'corrupt.json'),sha256=signature)).returncode!=0
  assert send(dict(op='export',id=key,target=str(root/'in-history.json'))).returncode!=0
  assert send(dict(op='export',id=key,target=str(target))).returncode!=0
  assert json.loads(archive.read_bytes())==legacy

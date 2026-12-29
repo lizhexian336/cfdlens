@@ -107,7 +107,11 @@
   }
   function adapt(plane,wall){
     const g=plane,fields={};
-    for(const k of fieldKeys)if(g.fields[k])fields[k]=g.fields[k].values;
+    for(const k of fieldKeys)if(g.fields[k]){
+      const unitText=g.fields[k].unit;
+      check(unitText===(unit[k]||'1')||k==='p_kinematic'&&unitText==='m²/s²','mesh');
+      fields[k]=g.fields[k].values;
+    }
     const data={p:wall?g.faces:g.cells,v:g.vertices,ids:wall?g.face_ids:g.cell_ids,f:fields,kind:wall?g.face_id_kind:g.cell_id_kind};
     check(g.interpolated===false&&data.p?.length===(wall?g.face_count:g.cell_count)&&g.vertex_count===g.vertices?.length&&g.coordinate_unit==='m','mesh');
     if(wall){
@@ -159,6 +163,11 @@
       const section=raw.subarray(0,rc.plane_bytes);
       check(await hash(section)===rc.plane_sha256&&(!rc.skin_bytes||await hash(raw.subarray(rc.plane_bytes))===rc.skin_sha256),'digest');
       const p=parse(section);
+      check((p.time_name??null)===(rc.time_name??null)&&(m.time_name??null)===(rc.time_name??null),'source');
+      if(rc.axis==='n'){
+        const v=rc.normal;
+        check(vec(v,3)&&Math.hypot(...v)>0&&vec(p.plane_normal,3)&&v.every((x,i)=>Math.abs(x/Math.hypot(...v)-p.plane_normal[i])<1e-7),'source');
+      }else check(rc.normal==null,'source');
       check(p.volume_cell_count===m.volume_cell_count&&p.source_cell_count===fr.original_cells&&p.sha256===id&&p.step===rc.step&&p.axis===rc.axis&&p.coord_m===rc.coord&&p.region===m.region&&p.selection===rc.selection,'source');
       verifiedPlane=p;doc.cache.cut=adapt(p,false);if(!doc.cells&&index(p.volume_cell_count))doc.cells=p.volume_cell_count;
     }
@@ -197,13 +206,41 @@
     }
     return verified;
   }
+  const LOG_LIMIT=12*1048576;
+  function isLog(name){
+    return !/\.(csv|json)$/i.test(name)&&/^(log(?:\..+)?|.+\.(?:log|txt)(?:\.gz)?)$/i.test(name);
+  }
+  async function readLog(bytes){
+    check(bytes?.length&&bytes.length<=LOG_LIMIT,'size');
+    if(bytes[0]===0x1f&&bytes[1]===0x8b){
+      check(typeof DecompressionStream==='function','browser');
+      const decoder=new TextDecoder('utf-8',{fatal:true});
+      const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+      const chunks=[];let total=0;
+      try{
+        while(true){
+          const {done,value}=await reader.read();if(done)break;
+          total+=value.byteLength;check(total<=LOG_LIMIT,'size');
+          chunks.push(decoder.decode(value,{stream:true}));
+        }
+        chunks.push(decoder.decode());
+      }catch(e){if(e.message==='size')throw e;throw Error('foamFormat')}
+      finally{reader.cancel().catch(()=>{})}
+      return chunks.join('');
+    }
+    return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  }
+  async function logInput(bytes){
+    const parser=typeof module!=='undefined'&&module.exports?require('./foam-log.js'):root.CFDFoamLog;
+    const text=await readLog(bytes);
+    return parser.parse(text);
+  }
   async function open(file){
     check(file&&file.size>0&&file.size<=96*1048576,'size');
-    if(!/\.(?:csv|json)$/i.test(file.name)&&/^(?:log|log\..+|.+\.(?:log|txt))$/i.test(file.name)){
+    if(isLog(file.name)){
       check(file.size<=12*1048576,'size');
       const logData=new Uint8Array(await file.arrayBuffer());
-      const parser=typeof module!=='undefined'&&module.exports?require('./foam-log.js'):root.CFDFoamLog;
-      return {name:file.name.slice(0,105),family:'OpenFOAM',fileDigest:await hash(logData),foamLog:parser.parse(new TextDecoder('utf-8',{fatal:true}).decode(logData))};
+      return {name:file.name.slice(0,105),family:'OpenFOAM',fileDigest:await hash(logData),foamLog:await logInput(logData)};
     }
     const isCSV=/\.csv$/i.test(file.name);
     check(isCSV||/\.json$/i.test(file.name),'format');
@@ -215,6 +252,6 @@
     const buf=new Uint8Array(await file.arrayBuffer()),fileDigest=await hash(buf);
     const data=await report(parse(buf));data.fileDigest=fileDigest;return data;
   }
-  root.CFDInput=Object.freeze({sample,open,report,pairGeometry,unit,validate,integrate});
+  root.CFDInput=Object.freeze({sample,open,report,pairGeometry,unit,validate,integrate,logInput,isLog});
 })(globalThis);
 

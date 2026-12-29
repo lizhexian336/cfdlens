@@ -19,7 +19,7 @@
  <div class="tools">
   <a class="ghlink" href="https://github.com/lizhexian336/cfdlens" rel="noopener noreferrer" target="_blank">GitHub</a><button id="lang" lang="zh-CN">中文</button>
   <button id="import" class="solid"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 9V13H13V9 M8 10V2 M4 6 8 2l4 4" stroke="currentColor" stroke-width="1.65"/></svg><span id="openLabel"></span></button>
-  <input type="file" id="file" accept=".csv,.json,.log,.txt,.checkMesh,.simpleFoam,.icoFoam,.pimpleFoam,.solver" hidden>
+  <input type="file" id="file" accept=".csv,.json,.log,.txt,.gz,.checkMesh,.simpleFoam,.icoFoam,.pimpleFoam,.solver" hidden>
  </div>
 </div></header>
 <main class="wide">
@@ -56,7 +56,7 @@
     </div>
     <div id="probe"></div>
     <div class="fieldfoot">
-     <span id="geometry"></span><div class="actions"><button id="min"></button><button id="max"></button><button id="range"></button><button id="extent" hidden></button><button id="saveField"></button></div>
+     <span id="geometry"></span><div class="actions"><button id="focusValue" hidden></button><button id="min"></button><button id="max"></button><button id="range"></button><button id="extent" hidden></button><button id="saveField"></button></div>
     </div>
    </section>
    <section id="noField" class="panel" hidden></section>

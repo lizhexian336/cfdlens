@@ -222,6 +222,13 @@
    const keys='source gas scale axes mesh walls plane cl_sum cd_sum parts fields cl_window cd_window equations mass yplus pressure window reference'.split(' ');
    const z=doc.checks,m=ar.residual_check;
    requireValue(z&&ar.checks,'review.observations');
+   const gates=['cl','cd','mass','residual','minimum','identity','integral','no_failure'];
+   requireValue(gates.every(k=>Object.hasOwn(ar.checks,k)&&[true,false,null].includes(ar.checks[k])),'review.gates');
+   for(const k of ['q','speed','area','rho','T','pressure','mach']){
+     if(ar[k]!=null)requireValue(number(ar[k])&&ar[k]>0,'review.'+k,ar[k]);
+   }
+   if(ar.cells!=null)requireValue(idx(ar.cells)&&ar.cells>0,'review.cells',ar.cells);
+   if(ar.alpha_deg!=null)requireValue(number(ar.alpha_deg)&&Math.abs(ar.alpha_deg)<=180,'review.angle',ar.alpha_deg);
    sameSet([...keys,ar.mach==null?'speed':'mach'],Object.keys(z),'review.items');
    if(m?.complete){
      sameSet(m.expected,ar.residuals.map(t=>t.role),'equations.roles');
@@ -489,9 +496,13 @@
  function diagnosticRecord(d,doc){
    const {metric,series,flag,metricRow}=indexReport(d);
    const rawId=metricRow('sim_sha256')?.value;
-   const row=Array.isArray(d.evidence)?d.evidence.find(x=>hex(x?.sha256)):null;
-   requireValue(d.schema==='FoamLab.Result/1'&&row,'record.evidence');
-   const replay={source:row.sha256};
+   const entries=Array.isArray(d.evidence)?d.evidence.filter(x=>hex(x?.sha256)&&typeof x?.path==='string'):[];
+   const manifest=entries.filter(x=>['star-export.json','star-run.json'].includes(x.path));
+   const row=manifest[0];
+   requireValue(d.schema==='FoamLab.Result/1'&&manifest.length===1,'record.evidence');
+   if(d.desktop_source!=null)same(d.desktop_source,row.sha256,'record.manifest');
+   requireValue(entries.some(v=>row.path==='star-run.json'?['steps.csv','blocks.csv'].includes(v.path):v.path==='history.csv'),'record.monitor_files');
+   const replay={source:row.sha256,entry:row.path};
    const step=metric('iteration');
    if(idx(step))doc.step=step;
    if(hex(rawId))replay.claimedSim=rawId;
@@ -502,6 +513,68 @@
    doc.replay=replay;
    doc.mode='evidence';
    return doc;
+ }
+ // Compare only matching surface sides and only between bracketed cell centres.
+ // A successful pairing is a geometric check. It cannot establish test conditions.
+ function sectionTaps(d,r,index,files){
+   const {metric,series}=index;
+   if(r.entry!=='star-export.json'||!['taps.csv','edges.csv','wall.csv'].every(x=>files.has(x)))return;
+   const total=metric('original_taps','孔');
+   if(!idx(total)||total<1)return;
+   const result={total,pairs:0,sides:[]};
+   let sum=0;
+   for(const side of ['upper','lower']){
+     const base=series('cp_'+side,''),taps=series('cp_taps_'+side,'');
+     if(!base||base.length<2||!taps)return;
+     requireValue(d.curves.find(x=>x.key==='cp_'+side).source==='edges.csv / wall.csv'&&
+       d.curves.find(x=>x.key==='cp_taps_'+side).source==='taps.csv','taps.source');
+     let j=1,n=0,worst=null,err=0;
+     for(const [u,y]of taps){
+       if(u<base[0][0]||u>base.at(-1)[0])continue;
+       while(j<base.length-1&&base[j][0]<u)j++;
+       const [x0,v0]=base[j-1],[x1,v1]=base[j],cp=v0+(u-x0)/(x1-x0)*(v1-v0),delta=cp-y;
+       if(!worst||Math.abs(delta)>Math.abs(worst.delta))worst={u,y,cp,delta,x0,x1,side};
+       err+=delta*delta;n++;
+     }
+     if(!n)return;
+     const rmse=Math.sqrt(err/n);
+     if(metric('cp_count_'+side)!=null)same(metric('cp_count_'+side),n,'taps.count.'+side);
+     if(metric('cp_rmse_'+side)!=null)matches(metric('cp_rmse_'+side),rmse,'taps.rmse.'+side);
+     result.sides.push({side,n,rmse,worst});result.pairs+=n;sum+=err;
+   }
+   requireValue(result.pairs<=total,'taps.coverage',result.pairs,total);
+   result.rmse=Math.sqrt(sum/result.pairs);
+   if(metric('cp_rmse')!=null)matches(metric('cp_rmse'),result.rmse,'taps.rmse');
+   r.sectionTaps=result;
+ }
+ function replaySignals(d,doc,index){
+   const r=doc.replay,{metric,series}=index;
+   const files=new Set(d.evidence.filter(x=>hex(x?.sha256)).map(x=>x.path));
+   const raw=d.curves.filter(x=>/^residual_[A-Za-z0-9_-]{1,60}$/.test(x.key));
+   requireValue(raw.length<=128,'residual.count');
+   r.raw=[];
+   for(const row of raw){
+     const v=series(row.key,'');
+     if(!v)continue;
+     requireValue(['solver.log','history.csv','steps.csv','blocks.csv'].includes(row.source)&&files.has(row.source),'residual.source');
+     const [end,last]=v.at(-1),key=row.key+'_last';
+     if(metric(key)!=null)matches(metric(key),last,key,end);
+     const peak=v.reduce((a,b)=>Math.abs(a[1])>=Math.abs(b[1])?a:b);
+     r.raw.push({name:row.key.slice(9),count:v.length,start:v[0][0],end,last,peakStep:peak[0],peak:peak[1],source:row.source});
+   }
+   const monitored=new Set(['cl','cd','cdp','cdf','cm','t_min','t_max','cfl','cfl_after']);
+   const signals=d.curves.filter(v=>monitored.has(v.key));
+   requireValue(new Set(signals.map(x=>x.key)).size===signals.length,'signal.duplicate');
+   const allowed=r.entry==='star-run.json'?['blocks.csv','steps.csv']:['history.csv'];
+   for(const v of signals){
+     requireValue(allowed.includes(v.source)&&files.has(v.source),'signal.source');
+     const expected=v.key.startsWith('t_')?'K':'';
+     same(v.unit,expected,'signal.unit.'+v.key);
+     const p=series(v.key,expected);
+     if(p&&metric(v.key+'_last')!=null)matches(metric(v.key+'_last'),p.at(-1)[1],v.key+'.last',p.at(-1)[0]);
+   }
+   requireValue(new Set(signals.map(v=>v.source)).size<=1,'signal.mixed');
+   sectionTaps(d,r,index,files);
  }
  function recordDetails(d,doc){
    const {metric,series,flag,metricRow}=indexReport(d);
@@ -591,6 +664,10 @@
          }
        }else result.labelConflict={field:String(saved).slice(0,40),log:segment.upper};
      }
+     if(status('SOLVER.P_LIMIT')==='WARNING'&&!result.linear)result.linearMissing=true;
+     if(['WARNING','FAIL'].includes(status('MASS.BALANCE'))&&!result.phi)result.fluxMissing=true;
+     if(result.linear&&status('SOLVER.P_LIMIT')==='PASS')same(result.linear.missed,0,'p.traces_vs_status');
+     if(result.linear&&status('SOLVER.P_LIMIT')==='WARNING')requireValue(result.linear.missed>0,'p.traces_vs_status');
      doc.foam=result;
    }
    if(d.kind!=='STAR-CCM+')return;
@@ -606,32 +683,70 @@
    }
    if(!doc.replay)return;
    const r=doc.replay;
+   replaySignals(d,doc,{metric,series,flag,metricRow});
    const saved=metric('saved_step'),logged=metric('log_last');
+   if(idx(logged)&&idx(doc.step))same(logged,doc.step,'archive.log_endpoint');
    if(idx(saved)&&idx(logged)){
      r.saved=saved;r.logEnd=logged;
      r.interrupted=['WARNING','FAIL'].includes(status('STAR.INTERRUPTED'))||status('STAR.STOP')==='WARNING';
-   }
+   }else r.stopMissing=['WARNING','FAIL'].includes(status('STAR.INTERRUPTED'))||status('STAR.STOP')==='WARNING';
    const hot=series('t_max','K'),cold=series('t_min','K');
    if(hot&&cold&&hot.length===cold.length){
+     same(hot.at(-1)[0],doc.step,'temperature.step');
+     requireValue(d.evidence.some(x=>hex(x.sha256)&&['blocks.csv','steps.csv'].includes(x.path)),'temperature.evidence');
      requireValue(hot.every(([step,val],i)=>cold[i][0]===step&&cold[i][1]<=val),'temperature.history');
      const peak=hot.reduce((x,y)=>x[1]>=y[1]?x:y);
      const low=cold.reduce((x,y)=>x[1]<=y[1]?x:y);
+     if(metric('t_max','K')!=null)matches(metric('t_max','K'),peak[1],'temperature.t_max',peak[0]);
+     if(metric('t_min','K')!=null)matches(metric('t_min','K'),low[1],'temperature.t_min',low[0]);
      const temp=metric('temperature','K');
      const t={peak:peak[1],peakStep:peak[0],low:low[1],lowStep:low[0],baseline:temp,
        clips:metric('temp_clip_count'),corrections:metric('corrections_count'),firstCorrection:metric('first_correction'),
        amg:metric('amg_count'),monitor:hot.length,stopped:status('STAR.THERMAL')==='FAIL',amgSource:source('STAR.AMG')};
      if(Array.isArray(d.cloud?.points)&&d.cloud.points.length<=20000&&d.cloud.unit==='K'){
        const hits=d.cloud.points.filter(x=>Array.isArray(x)&&x.length===4&&x.every(number)&&near(x[3],t.peak,1e-8));
-       if(hits.length===1)t.xyz=hits[0].slice(0,3);
+       if(hits.length===1){
+         t.xyz=hits[0].slice(0,3);
+         const i=d.cloud.points.indexOf(hits[0]),m=metricRow('location_'+i);
+         const id=/^CGNS ([1-9]\d{0,10})\s/.exec(m?.label||''),row=/^extremes\.csv:(\d{1,6})$/.exec(m?.source||'');
+         const xs=typeof m?.value==='string'?m.value.match(/^([\d.eE+-]+) K · \(([\d.eE+-]+), ([\d.eE+-]+), ([\d.eE+-]+)\) m · M=([\d.eE+-]+)$/):null;
+         if(id&&row&&Number(row[1])===i+2&&xs&&near(Number(xs[1]),t.peak,1e-5)&&
+            t.xyz.every((v,j)=>near(v,Number(xs[j+2]),1e-5))&&d.evidence.some(x=>x.path==='extremes.csv'&&hex(x.sha256))){
+           t.cell=Number(id[1]);t.cellRow=Number(row[1]);t.localMach=Number(xs[5]);
+         }
+       }
      }
+     const marker=/^共 \d+ 次。首条在第 (\d+) 步输出行之前，CFL ([\d.eE+-]+) → ([\d.eE+-]+)/.exec(flag('STAR.AMG')?.detail||'');
+     if(t.amg>0&&marker&&Number(marker[1])<=doc.step&&[marker[2],marker[3]].every(n=>number(Number(n))))
+       t.amgEvent={beforeStep:Number(marker[1]),old:Number(marker[2]),updated:Number(marker[3])};
+     const clip=/^首条在第 (\d+) 步输出行之前，限值 ([\d.eE+-]+) K/.exec(flag('STAR.CLIP')?.detail||'');
+     if(t.clips>0&&clip&&Number(clip[1])<=doc.step&&number(Number(clip[2])))t.clipping={beforeStep:Number(clip[1]),limit:Number(clip[2]),source:source('STAR.CLIP')};
+     const k=metric('control_step'),replay=metric('control_tmax','K'),run=hot.find(p=>p[0]===k);
+     if(run&&number(replay))t.control={step:k,original:run[1],other:replay};
      const c=series('cfl')||series('cfl_after');
      if(c&&c.length)t.cflPeak=c.reduce((x,y)=>x[1]>=y[1]?x:y);
      r.temperature=t;
+   }else if(status('STAR.THERMAL')==='FAIL'){
+     r.thermalMissing=true;
    }
    const cd=series('cd',''),cl=series('cl','');
    if(cd&&cl&&cd.length===cl.length&&cl.every(([v],j)=>v===cd[j][0]&&idx(v)&&(!j||v===cl[j-1][0]+1))){
      if(doc.step!=null)same(cd.at(-1)[0],doc.step,'forces.last_step');
      doc.step=cd.at(-1)[0];doc.values=cl.map(([i,x],j)=>[i,x,cd[j][1]]);doc.equations=[];
+     if(cl.length>=200&&r.entry==='star-export.json'){
+       r.longShifts=[];
+       for(const [key,t]of [['cl',cl],['cd',cd]]){
+         const values=t.slice(-200).map(x=>x[1]);
+         const avg=v=>v[0]+v.reduce((s,x)=>s+(x-v[0]),0)/v.length;
+         const left=avg(values.slice(0,100)),right=avg(values.slice(100));
+         if(Math.abs(left)<1e-9)continue;
+         const pct=(right-left)/Math.abs(left)*100;
+         const prior=metric(key+'_drift100','%');
+         if(prior==null)continue;
+         matches(prior,pct,key+'.drift100',doc.step,1e-5,1e-6);
+         r.longShifts.push({key,left,right,pct});
+       }
+     }
      for(const [key,label]of [['cdp','CDp'],['cdf','CDf'],['cm','CM']]){
        const v=series(key,'');
        if(v&&v.length===cl.length&&v.every(([t],i)=>t===cl[i][0])){
@@ -640,7 +755,7 @@
      }
      r.unnormalized=true;
    }
-   requireValue(r.temperature||doc.values||idx(r.saved)||r.interrupted||doc.cache.wall||doc.cache.cut,'record.unsupported');
+   requireValue(r.temperature||doc.values||idx(r.saved)||r.interrupted||r.stopMissing||r.thermalMissing||doc.cache.wall||doc.cache.cut,'record.unsupported');
  }
  function audit(d,ar,doc,plane,g,integrate){
    doc.originalKind=['STAR-CCM+','OpenFOAM','VTK 体网格'].includes(d.kind)?d.kind:'other';
@@ -669,8 +784,12 @@
    if(d.run_id)doc.run=d.run_id;
    const flagged=d.findings.filter(x=>x.status==='FAIL');
    doc.archivedFailures=flagged.slice(0,16).map(t=>({rule:/^[A-Za-z0-9._-]{1,80}$/.test(t.rule)?t.rule:'record',title:String(t.title||'').slice(0,140)}));
-   doc.archiveFailed=d.verdict==='FAIL'||ar?.verdict==='FAIL'||flagged.length>0;
+   doc.archiveFailed=[d.verdict,ar?.verdict,d.first_review?.status,d.first_review?.original_status].includes('FAIL')||flagged.length>0;
    doc.failedChecks=Object.entries(doc.checks||{}).filter(([k,v])=>v==='FAIL').map(([k])=>k);
+   doc.failedGates=Object.entries(ar?.checks||{}).filter(([k,v])=>v===false).map(([k])=>k);
+   doc.unverifiedChecks=Object.entries(doc.checks||{}).filter(([k,v])=>v==='MISSING').map(([k])=>k);
+   doc.recordIncomplete=!!(ar&&ar.numerical_screen==='INCOMPLETE'||d.first_review?.status==='INCOMPLETE'||d.verdict==='INCOMPLETE');
+   doc.recordWarning=d.verdict==='WARNING'||d.first_review?.status==='WARNING'||d.findings.some(x=>x.status==='WARNING');
    doc.inputVerdict=['FAIL','PASS','WARNING','INCOMPLETE'].includes(d.verdict)?d.verdict:'UNVERIFIED';
    if(doc.cache.cut)doc.section={axis:doc.cache.cut.axis,normal:doc.cache.cut.normal,distance:doc.cache.cut.pos,pieces:doc.cache.cut.ids.length};
    if(g&&d.surface)doc.fieldDigest=d.surface.content_sha256;

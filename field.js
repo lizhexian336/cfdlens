@@ -63,6 +63,7 @@
      });
    }
    camera(){
+     this.anchor=null;this.autoScale=false;
      this.yaw=this.family==='V1'?-.42:3.37;this.pitch=this.family==='V1' ? .365 : .54;this.scale=1;this.dx=0;this.dy=0;this.world=false;
    }
    fit(full=false){this.camera();this.world=full;this.update()}
@@ -110,6 +111,33 @@
      this.select(i);
    }
    select(i){this.selected=i;this.listener(i);this.update()}
+   // Use the geometry of the actual selected face. The original ID and
+   // imported value never change when the view is rotated or fitted.
+   focusSelected(){
+     const k=this.selected,a=this.a;if(!a||k==null||k<this.lo||k>=this.hi)return;
+     const poly=a.p[k],origin=a.v[poly[0]];
+     this.dx=this.dy=0;this.autoScale=true;this.scale=1;
+     if(!this.wall){
+       this.anchor=[0,1].map(i=>poly.reduce((s,j)=>s+a.v[j][i]/poly.length,0));
+       this.update();return;
+     }
+     this.anchor=CFDObservations.center(a.v,poly);
+     const N=[0,0,0];
+     for(let j=2;j<poly.length;j++){
+       const p=a.v[poly[j-1]].map((n,i)=>n-origin[i]),q=a.v[poly[j]].map((n,i)=>n-origin[i]);
+       for(let i=0;i<3;i++)N[i]+=p[(i+1)%3]*q[(i+2)%3]-p[(i+2)%3]*q[(i+1)%3];
+     }
+     const mag=Math.hypot(...N);
+     if(mag>0){
+       // Look from the fluid side of an outward-oriented fluid-domain wall.
+       this.yaw=Math.atan2(-N[0],N[1]);
+       this.pitch=Math.asin(clamp(-N[2]/mag,-1,1));
+     }
+     this.paint();
+     if(this.raster&&!this.raster.includes(k)){
+       this.yaw+=Math.PI;this.pitch=-this.pitch;this.autoScale=true;this.paint();
+     }
+   }
    update(){
      if(this.frame)return;
      this.frame=requestAnimationFrame(()=>{this.frame=0;this.paint()});
@@ -124,10 +152,18 @@
      const ids=new Int32Array(size).fill(-1);this.raster=ids;
      const depth=this.wall?new Float64Array(size).fill(-Infinity):null;
      const ca=Math.cos(this.yaw),sa=Math.sin(this.yaw),cb=Math.cos(this.pitch),sb=Math.sin(this.pitch);
-     const v=a.v.map(([x,y,z=0])=>this.wall?[x*ca+y*sa,(y*ca-x*sa)*sb+z*cb,(x*sa-y*ca)*cb+z*sb]:[x,y,z]);
+     const project=([x,y,z=0])=>this.wall?[x*ca+y*sa,(y*ca-x*sa)*sb+z*cb,(x*sa-y*ca)*cb+z*sb]:[x,y,z];
+     const v=a.v.map(project);
      const pts=this.wall&&this.group>=0?a.p.slice(this.lo,this.hi).flatMap(t=>t.map(j=>v[j])):v;
-     const b=(!this.wall&&a.focus&&!this.world)?a.focus:bounds(pts),cx=mid(b[0],b[2]),cy=mid(b[1],b[3]);
-     const s=this.scale*(this.wall ? .846 : .89)*Math.min(w/Math.max(1e-14,b[2]-b[0]),h/Math.max(1e-14,b[3]-b[1]));
+     const b=(!this.wall&&a.focus&&!this.world)?a.focus:bounds(pts);
+     const [cx,cy]=this.anchor?project(this.anchor):[mid(b[0],b[2]),mid(b[1],b[3])];
+     const unit=(this.wall ? .846 : .89)*Math.min(w/Math.max(1e-14,b[2]-b[0]),h/Math.max(1e-14,b[3]-b[1]));
+     if(this.autoScale&&this.selected!=null){
+       const t=bounds(a.p[this.selected].map(i=>v[i]));
+       this.scale=clamp(.12*Math.min(w,h)/(Math.max(1e-14,t[2]-t[0],t[3]-t[1])*unit),1.2,160);
+       this.autoScale=false;
+     }
+     const s=unit*this.scale;
      for(const t of v){t[0]=(t[0]-cx)*s+w/2+this.dx*dpr;t[1]=(cy-t[1])*s+h/2+this.dy*dpr}
      // Planar pieces use even-odd filling, including non-convex cut polygons.
      // Wall polygons use the original vertex loop and a triangle fan for depth only.
@@ -180,8 +216,11 @@
      }
      ctx.putImageData(im,0,0);
      const sel=this.selected;
+     c.dataset.visible=sel==null?'none':(ids.includes(sel)?'yes':'no');
      if(sel!=null&&a.p[sel]){
-       const p=a.p[sel],x=p.reduce((s,k)=>s+v[k][0],0)/p.length,y=p.reduce((s,k)=>s+v[k][1],0)/p.length;
+       const p=a.p[sel],xy=this.wall?project(CFDObservations.center(a.v,p)):null;
+       const x=xy?((xy[0]-cx)*s+w/2+this.dx*dpr):p.reduce((s,k)=>s+v[k][0],0)/p.length;
+       const y=xy?((cy-xy[1])*s+h/2+this.dy*dpr):p.reduce((s,k)=>s+v[k][1],0)/p.length;
        ctx.beginPath();ctx.arc(x,y,8*dpr,0,Math.PI*2);
        ctx.lineWidth=4*dpr;ctx.strokeStyle='white';ctx.stroke();ctx.strokeStyle='#112644';ctx.lineWidth=2*dpr;ctx.stroke();
        ctx.beginPath();ctx.arc(x,y,2*dpr,0,Math.PI*2);ctx.fillStyle='#172d40';ctx.fill();

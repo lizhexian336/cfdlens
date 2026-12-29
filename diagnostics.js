@@ -149,16 +149,30 @@
      '确认启用方程和归一化因子后，比较新的完整 50 步窗口与当前窗口。');
    const loadPeaks=[ev('CL '+T('range','极差'),s.cl.range,at,L.clRange),ev('CD '+T('range','极差'),s.cd.range,at,L.cdRange)];
    if(s.count<L.min){
+     const r=a.replay,saved=a.values.findIndex(row=>row[0]===r?.saved);
+     const proof=[ev(T('Consecutive rows','连续样本'),s.count,windowName(a.values[0][0],s.end),'≥ '+L.min),
+       ev(r?T('Additional samples for the log window','日志端尚缺样本'):T('Rows needed','尚缺样本'),L.min-s.count)];
+     if(saved>=0&&saved+1<s.count){
+       proof.push(ev(T('Rows up to saved state','至保存步的连续样本'),saved+1,windowName(a.values[0][0],r.saved),'≥ '+L.min),
+         ev(T('Additional samples for the saved window','保存端尚缺样本'),L.min-saved-1,stepName(r.saved)));
+     }
      add('SHORT_HISTORY','missing',T('Too few steps to judge load stability','载荷历史太短，无法判断是否稳定'),
        T('A short flat trace may only describe initialization.','短时平稳可能仅反映初始化过程。'),
-       [ev(T('Consecutive rows','连续样本'),s.count,windowName(a.values[0][0],s.end),'≥ '+L.min),ev(T('Rows needed','尚缺样本'),L.min-s.count)],
+       proof,
        [],[T('Check the export start and end steps. Keep different restart segments separate.','检查导出起止步号，不同重启段分别评估。')],
        T('Recheck after supplying at least 150 consecutive iterations for this force definition.','按同一受力定义提供至少 150 个连续迭代步，再复查。'),{target:'loads',priority:23});
    }
    if(!norm.length){
-     add('NO_RESIDUALS','missing',T('No normalized equation histories supplied','缺少归一化方程残差'),
-       T('No equation check is possible. A force trace alone cannot establish convergence.','缺少方程检查，不能只凭载荷曲线确认收敛。'),
-       [ev(T('Residual columns','残差列数'),0,at)],[],
+     const raw=a.replay?.raw||[],data=[ev(T('Verified normalized columns','已核实归一化的列数'),0,at)];
+     if(raw.length){
+       data.unshift(ev(T('Recorded residual histories','原档残差曲线'),raw.length));
+       for(const m of raw.slice(0,16))data.push(ev(m.name+' · '+T('recorded endpoint','记录末值'),m.last,
+         windowName(m.start,m.end)+' · '+m.count+T(' rows',' 点'),null,'',m.source));
+     }
+     add('NO_RESIDUALS','missing',raw.length?T('Residuals found, normalization unverified','已读取残差，归一化口径待核实'):T('No normalized equation histories supplied','缺少归一化方程残差'),
+       raw.length?T('Do not compare these recorded values to 0.001 without verifying how each equation was scaled.','在核实每个方程的归一化方法前，不能把原档数值与 0.001 直接比较。'):
+        T('No equation check is possible. A force trace alone cannot establish convergence.','缺少方程检查，不能只凭载荷曲线确认收敛。'),
+       data,[],
        [T('Check which equations are active and export each normalized monitor with its step number.','核对实际启用的方程，按步号导出各方程的归一化监视器。'),
         T('In a CSV, label these columns res:Name. Keep raw residuals separate.','CSV 残差列命名为 res:方程名，原始未归一化残差应另存。')],checkEq,{target:'eq',priority:22});
    }
@@ -645,15 +659,110 @@
    }
  }
 
+ function replayChecks(a,r,c,fact){
+   const {T,ev,hyp,add,stepName,windowName}=c;
+   if(r.raw?.length)fact(T('Residuals with unverified scaling','归一化待核的残差曲线'),r.raw.length);
+   const tap=r.sectionTaps;
+   if(tap){
+     const worst=tap.sides.map(x=>x.worst).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta))[0];
+     const side=k=>k==='upper'?T('Upper','上表面'):T('Lower','下表面');
+     const at=side(worst.side)+' · x/c = '+f(worst.u);
+     fact(T('Paired taps / listed','已匹配测孔 / 总数'),tap.pairs+' / '+tap.total);
+     const proof=[ev(T('Matched taps','匹配测孔'),tap.pairs+' / '+tap.total,'taps.csv'),ev(T('Tap-weighted Cp RMSE','测孔等权 Cp 均方根误差'),tap.rmse),
+       ...tap.sides.map(v=>ev(side(v.side)+' · Cp RMSE',v.rmse,v.n+T(' taps',' 孔'))),
+       ev(T('Largest signed error by magnitude','绝对偏差最大处的有符号差'),worst.delta,at),
+       ev(T('Linear interpolation','线性插值'),worst.cp,at,null,'','edges.csv / wall.csv'),
+       ev(T('Measured Cp','实测 Cp'),worst.y,at,null,'','taps.csv'),
+       ev(T('Bracketing x/c','插值区间 x/c'),f(worst.x0)+' – '+f(worst.x1),at)];
+     add('SECTION_CP_COMPARISON','missing',T('Check the test conditions before using the Cp difference','先核实实验条件，再解释翼型 Cp 偏差'),
+       T('Each side is interpolated separately, without extrapolation. Matched positions alone cannot establish test equivalence.',
+         '上下表面分别插值，未外插。测孔位置的匹配无法确认实验条件等效。'),
+       proof,[],[T('Check the largest difference at ','先查偏差最大的位置 ')+at+T('. Verify tap position, side and pressure reference.','，核对孔位、上下表面和压力基准。'),
+         T('Verify Mach, incidence, Reynolds number, wind-tunnel corrections, transition and experimental uncertainty.','核对马赫数、攻角、雷诺数、风洞修正、转捩与实验不确定度。')],
+       T('Repeat the paired comparison on the same tap subset and report coverage and uncertainty.','使用相同的测孔子集复算，同时给出覆盖率和不确定度。'),{target:'ref',priority:28});
+   }
+   const v=a.values;
+   if(!v)return;
+   const saved=v.findIndex(row=>row[0]===r.saved);
+   if(saved>=49&&saved<v.length-1&&saved+1<L.min){
+     const sub=v.slice(saved-49,saved+1),at=windowName(sub[0][0],r.saved),proof=[];
+     const shifts=[];
+     for(const [name,j]of [['CL',1],['CD',2],['CM',3]]){
+       const values=j===3?a.components?.CM?.slice(saved-49,saved+1):sub.map(t=>t[j]);
+       if(!values)continue;
+       const delta=mean(values.slice(25))-mean(values.slice(0,25)),range=span(values);
+       const k=name.toLowerCase();
+       if(j<3&&(Math.abs(delta)>L[k+'Drift']||range>L[k+'Range']))shifts.push(name);
+       proof.push(ev(name+' '+T('range','极差'),range,at),ev('Δ'+name+' · '+T('last 25 minus first 25','后 25 步均值减前 25 步均值'),delta,at));
+       if(j===3){
+         const max=Math.max(...values),i=values.indexOf(max);
+         if(i>0&&i<49)proof.push(ev('CM '+T('maximum','最大值'),max,stepName(sub[i][0])),
+           ev('CM '+T('at saved step','保存步值'),values.at(-1),stepName(r.saved)));
+       }
+     }
+     if(shifts.length)add('SAVED_LOAD_VARIATION','warning',T('The saved window already shows variation in ','保存步之前已出现明显变化的系数为 ')+shifts.join(' / '),
+       T('The short history cannot qualify stability. A signed half-window change need not be monotone. There is no CM limit. No log-only steps are included.',
+         '短记录不能完成稳定性判定。半窗差的正负不代表单调变化，CM 未设阈值。本项剔除了只写入日志的尾段。'),proof,
+       [hyp(T('The saved loads may still be evolving','保存时载荷可能仍在调整'),T('The last 50 saved-step samples already exceed a paired-load range or change guide.','截至保存步的 50 个样本已有极差或半窗差越过载荷提示线。')),
+        hyp(T('Restart or monitor definition change','续算或监视器定义变更'),T('This segment alone does not establish continuity with earlier iterations.','当前记录不足以确认与之前迭代段口径一致。'))],
+       [T('Check report axes, reference quantities and the earlier history ending at the saved step.','固定报告力轴与参考量，补查截至保存步的前段历史。'),
+        T('Compare CM extrema and endpoint values before interpreting its direction.','先核对 CM 极值与端点，再解释变化方向。')],
+       T('Obtain at least 150 consecutive saved-state monitor steps and repeat the 50-step check.','补足截至保存步的至少 150 个连续样本，重新检查末 50 步。'),
+       {priority:13,target:'loads',step:r.saved,series:shifts[0],windowEnd:r.saved,windowSize:50});
+   }
+   for(const x of r.longShifts||[]){
+     if(Math.abs(x.pct)<=1)continue;
+     const name=x.key.toUpperCase(),end=v.at(-1)[0],at=windowName(end-199,end);
+     const proof=[ev(T('Earlier 100-step mean','前百步均值'),x.left,windowName(end-199,end-100)),
+       ev(T('Later 100-step mean','后百步均值'),x.right,windowName(end-99,end)),
+       ev(T('Signed change','有符号变化率'),x.pct,at,'±1','%','history.csv')];
+     let primary;
+     const p=a.components?.[name+'p']?.slice(-200),s=a.components?.[name+'f']?.slice(-200);
+     if(p&&s&&v.slice(-200).every((row,i)=>{
+       const total=row[name==='CL'?1:2];
+       return Math.abs(total-p[i]-s[i])<=1e-7+1e-5*Math.max(Math.abs(p[i]),Math.abs(s[i]),Math.abs(total));
+     })){
+       const change=w=>mean(w.slice(100))-mean(w.slice(0,100)),P=change(p),F=change(s);
+       proof.push(ev('Δ'+name+'p',P,at),ev('Δ'+name+'f',F,at));
+       if(Math.abs(P)!==Math.abs(F))primary=name+(Math.abs(P)>Math.abs(F)?'p':'f');
+     }
+     add('LONG_WINDOW_SHIFT','warning',name+T(' changes between consecutive 100-step windows',' 在相邻百步窗口间发生变化'),
+       T('The 1% guide describes a longer time scale than the final 50-step test. Their outcomes can differ.',
+         '1% 是百步均值变化的提示线。末 50 步检查覆盖更短时段，两项结论可能不同。'),proof,
+       [primary?hyp(T('Inspect ','优先查 ')+primary,T('It has the larger signed-term change in magnitude. The 200 rows close within tolerance.','该分项变化的绝对值较大，两个窗口内逐步加和均在容差内。')):
+        hyp(T('Slow adjustment of the mean load','平均载荷仍在缓慢调整'),T('The longer-window change exceeds the guide.','较长时段均值的变化超过提示线。')),
+        hyp(T('A restart or change of reference','重启或参考量变化'),T('Window means alone do not distinguish a jump in definition from a flow change.','只看两个均值无法区分定义突变和流场变化。'))],
+       [T('Inspect all 200 steps and check the same surface group, signs, reference and operating point.','检查这 200 步的受力面分组、符号、参考量和工况是否一致。'),
+        T('Compare component changes on the same two windows before changing solver controls.','先对同一对窗口比较分量增量，再考虑调整求解控制。')],
+       T('Compare the next 100 steps with the current 100 and repeat the final 50-step screen separately.','用下一百步对照当前百步，另行复核末 50 步。'),
+       {target:'loads',series:name,windowSize:200,priority:19});
+   }
+ }
  function savedSolver(a,c,facts){
    const {T,ev,hyp,add,stepName}=c;
    const fact=(label,value)=>facts.push({label,value:String(value)});
    const r=a.replay;
+   const openAlerts=[
+     [r?.stopMissing,'STAR.INTERRUPTED',T('Unverified end of the run','运行终点待查')],
+     [r?.thermalMissing,'STAR.THERMAL',T('Missing temperature history for a reported thermal failure','温度保护失败记录缺少可用温度历史')],
+     [a.foam?.linearMissing,'SOLVER.P_LIMIT',T('A pressure warning lacks a matching trace or controls','压力超差警告缺少配对曲线或控制参数')],
+     [a.foam?.fluxMissing,'MASS.BALANCE',T('A flow warning lacks matching rates or units','通量警告缺少对应流量或单位')]
+   ];
+   for(const [tripped,rule,title]of openAlerts)if(tripped){
+     add('SOURCE_'+rule.replaceAll('.','_'),'missing',title,
+       T('The source warning remains open. A new numerical check cannot be reconstructed from the remaining inputs.',
+         '保留原告警，现有输入不足以独立复算该项。'),
+       [ev(T('Archived rule','归档规则'),rule,'findings')],[],
+       [T('Check the original log and the matching configuration or saved state. Preserve the missing columns and units on re-export.',
+          '回查原始日志和同一工况的配置或存档。再次导出时补齐所需列和单位。')],
+       T('Match each record to its own saved step and repeat this check.','按各自保存步配对后重做该检查。'),{target:'record',priority:12});
+   }
    if(r){
      const v=r.temperature;
+     replayChecks(a,r,c,fact);
      if(finite(r.saved)&&finite(r.logEnd)){
        fact(T('Saved / logged step','保存步 / 日志终点'),r.saved+' / '+r.logEnd);
-       if(r.logEnd!==r.saved||r.interrupted){
+       if(r.logEnd!==r.saved||r.interrupted&&!v?.stopped){
          const gap=r.logEnd-r.saved;
          add('CHECKPOINT_GAP',gap<0?'fail':'warning',
            gap>0?T(gap+' logged steps have no matching saved field','有 '+gap+' 个后续日志步没有对应保存场'):
@@ -681,13 +790,22 @@
          if(v.clips>0)values.push(ev(T('Temperature limit messages','温度限幅记录'),v.clips,'temp_clip_count'));
          if(v.amg>0)values.push(ev('AMG',v.amg,v.amgSource||'amg_count'));
          if(v.firstCorrection!=null)values.push(ev(T('First correction label','首次修正记录'),v.firstCorrection,'first_correction'));
-         if(v.cflPeak)values.push(ev('CFL max',v.cflPeak[1],stepName(v.cflPeak[0])));
+         if(v.cflPeak)values.push(ev(T('Largest sampled CFL','采样序列 CFL 最大值'),v.cflPeak[1],stepName(v.cflPeak[0]),null,'','cfl'));
+         if(v.cell)values.push(ev(T('CGNS cell, 1-based','CGNS 单元，从 1 计数'),v.cell,'extremes.csv:'+v.cellRow));
+         if(finite(v.localMach))values.push(ev(T('Local Mach','局部马赫数'),v.localMach,'extremes.csv:'+v.cellRow));
+         if(v.clipping)values.push(ev(T('First clipping limit','首次限幅值'),v.clipping.limit,T('Before step ','在输出步之前 · ')+v.clipping.beforeStep,null,'K',v.clipping.source));
+         if(v.amgEvent)values.push(ev('AMG · CFL',f(v.amgEvent.old)+' → '+f(v.amgEvent.updated),T('Before step ','在输出步之前 · ')+v.amgEvent.beforeStep,null,'',v.amgSource));
+         if(v.control)values.push(ev(T('First run / control at same step','同一步原工况 / 对照静温峰值'),f(v.control.original)+' / '+f(v.control.other),stepName(v.control.step),null,'K'));
          const activity=v.clips>0||v.amg>0;
          const boundary=hyp(T('Temperature definition or energy input','温度定义或能量输入需要复查'),
             T('Inspect static versus total temperature, units, initial state, boundaries, wall heat and volume sources.','核对静温与总温、单位、初场、边界、壁面换热和体热源。'));
          const numerics=hyp(T('Numerical instability near the recorded maximum','峰值附近可能存在数值失稳'),
             activity?T('The same run includes limiter or AMG messages. They are evidence of numerical stress, not proof of a single cause.','同段存在限幅或 AMG 信息。它们提示数值异常，无法唯一归因。'):
               T('The extreme alone cannot distinguish a physical rise from failed local reconstruction.','仅靠极值无法区分实际升温与局部重构异常。'));
+         if(v.amgEvent&&v.clipping&&v.clipping.beforeStep<v.amgEvent.beforeStep){
+           numerics.reason=T('The first temperature clip was logged before the first AMG rejection. The rejection cannot explain the onset on its own.',
+             '第一次温度限幅早于第一次 AMG 拒解，不能把更晚的拒解直接当作起因。');
+         }
          add('THERMAL_EXCURSION',v.stopped||v.low<=0?'fail':'warning',
            v.stopped?T('A temperature safeguard stopped the run','温度保护已触发停算'):T('The temperature range needs review','温度范围需要复查'),
            T('Do not use the affected field to validate loads or temperature margins.','暂停用异常场判断气动力精度或温度裕度。'),
@@ -865,7 +983,7 @@
      }
      if(a.replay)scope=T('Recorded solver package · no residual normalization assumed','求解记录包 · 不假定方程归一化方式');
      if(a.foam&&s)scope=T('OpenFOAM steady force records · linear residuals are separate','OpenFOAM 定常力系数 · 线性残差另查');
-     if(a.archiveFailed){
+     if(a.archiveFailed&&!(a.replay?.temperature?.stopped&&a.archivedFailures?.length===1&&a.archivedFailures[0].rule==='STAR.THERMAL')){
        const rows=(a.archivedFailures||[]).slice(0,12).map(x=>ev(T('Source rule','源检查项'),x.rule,a.step!=null?c.stepName(a.step):''));
        add('SOURCE_FAILED','fail',T('The source contains a failed check','源报告包含失败项'),
          T('A passing monitor window cannot override the failure.','监视器窗口通过也无法覆盖源报告的失败项。'),
@@ -873,7 +991,30 @@
          [T('Inspect the failed source rules and original data before relying on the derived quantities.','回查源记录内的失败项与原始数据，核实影响范围。')],
          T('Repeat the failed checks on a matching export.','按同条件重新导出并复查失败项目。'),{priority:9,target:'record'});
      }
-     const unresolved=(a.failedChecks||[]).filter(k=>!['cl_window','cd_window','pressure','mass','equations'].includes(k));
+     spatial(a,c);
+     archiveIssues(a,s,c,facts);
+     savedSolver(a,c,facts);
+     // An archived failure may only be covered by a current finding of
+     // equal severity on the same observable. Keep any unmatched claim.
+     const covered=k=>c.findings.some(issue=>{
+       if(issue.severity!=='fail')return false;
+       if(k==='equations'||k==='residual')return issue.target==='eq';
+       if(k==='mass')return issue.code==='MASS_IMBALANCE';
+       if(k==='pressure')return issue.code==='PRESSURE_PEAK';
+       if(k==='cl'||k==='cl_window'||k==='cd'||k==='cd_window')
+         return issue.target==='loads'&&issue.series===k.slice(0,2).toUpperCase();
+       return k==='no_failure'&&issue.code==='SOURCE_FAILED';
+     });
+     const unresolved=[...new Set([...(a.failedChecks||[]),...(a.failedGates||[])])].filter(k=>!covered(k));
+     const pressure=unresolved.includes('pressure')&&a.pressure?.above_gate>0;
+     if(pressure){
+       const reviewed=c.findings.find(x=>x.code==='PRESSURE_PEAK');
+       if(reviewed){
+         reviewed.evidence.push(ev(T('Recorded threshold check','原档范围检查'),'FAIL','pressure'));
+         // The reference screen failed. The cause remains an open question.
+         reviewed.severity='fail';unresolved.splice(unresolved.indexOf('pressure'),1);
+       }
+     }
      if(unresolved.length)add('ARCHIVE_CHECK_FAILED','fail',T('Additional failed engineering checks','其他工程检查未通过'),
        T('These failures are outside the monitor window check.','载荷或方程窗口无法覆盖下列失败项。'),
        unresolved.map(k=>ev(T('Check','检查项'),k)),[],[T('Read the archived method and supporting data.','核实对应的原始判据和证据。')],
@@ -884,9 +1025,20 @@
        [ev(T('Profile status','测线状态'),T('Incomplete binding','绑定不完整'))],[],
        [T('Re-export the complete original record with a matching saved step, source and profile digest.','按同一存档、步号和测线摘要重新导出完整记录。')],
        T('Confirm the first-layer cell and pressure against the original face.','核对首层单元和对应原面压力。'),{priority:47,target:'peak'});
-     spatial(a,c);
-     archiveIssues(a,s,c,facts);
-     savedSolver(a,c,facts);
+     const gaps=(a.unverifiedChecks||[]).filter(k=>!['reference','yplus'].includes(k)&&!(a.partialWall&&['fields','pressure'].includes(k)));
+     if(gaps.length||a.recordIncomplete&&!c.findings.length){
+       add('ARCHIVE_INCOMPLETE','missing',T('Source checks still need evidence','归档检查仍缺证据'),
+          T('Available data can be reviewed separately. The full case remains unverified.','可分项复核已有数据，不能据此确认完整工况。'),
+          gaps.length?gaps.map(k=>ev(T('Archived check','归档检查'),k)):[ev(T('Record state','原档状态'),'INCOMPLETE')],[],
+          [T('Check the missing files, saved state and evidence for each listed item.','逐项核对缺失文件、保存状态和可用依据。')],
+          T('Reopen a complete export of the same state.','从同一保存步导出完整材料后复核。'),{target:'record',priority:39});
+     }else if(a.recordWarning&&!c.findings.length){
+       add('ARCHIVE_WARNING','warning',T('The source has an unresolved warning','源报告仍有警告'),
+          T('The same check was not independently reproduced.','此警告尚未得到独立复核。'),
+          [ev(T('Record state','原档状态'),'WARNING')],[],
+          [T('Inspect the source check in the original report.','查看原始报告的警告证据。')],
+          T('Repeat the flagged check with matched source data.','使用同一数据源复查警告项。'),{level:'L2',target:'record',priority:39});
+     }
      if((a.matched===false||a.checks?.reference==='MISSING')&&!a.taps&&!a.tunnel){
        add('REFERENCE_MISSING','missing',T('No matched reference established','缺少同条件对照证据'),
          T('The checks cannot bound the error in a physical prediction.','无法据此给出物理预测误差界限。'),

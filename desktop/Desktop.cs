@@ -23,9 +23,9 @@ class Lens : Form {
  const string origin="https://cfdlens.local/index.html";
  bool busy=false;
  TaskCompletionSource<Msg> answer=null;
- string challenge=null, activeId=null, activeHash=null;
+ string challenge=null, activeId=null, activeHash=null, activeReceipt=null;
  public class Msg {
-   public string op,id,axis,coord,normal,error,name,sha256,nonce,language;
+   public string op,id,axis,coord,normal,error,name,sha256,nonce,language,signature;
    public object audit;
  }
  public Lens(){
@@ -103,8 +103,9 @@ class Lens : Form {
        throw new Exception(m.error??"Diagnostic identity mismatch / 诊断回执不匹配");
      var request=json.Serialize(new {op="diagnose",id=id,sha256=hash,audit=m.audit,language=m.language});
      var receipt=await Task.Run(()=>Worker(request));
-     if(receipt.id!=id)throw new Exception("Incorrect diagnostic receipt / 诊断编号不符");
-     activeId=id;activeHash=hash;
+     if(receipt.id!=id||receipt.signature==null||!Regex.IsMatch(receipt.signature,"^[a-f0-9]{64}$"))
+       throw new Exception("Incorrect diagnostic receipt / 诊断编号不符");
+     activeId=id;activeHash=hash;activeReceipt=receipt.signature;
      Send(new{op="confirmed",id=id});
    }finally{answer=null;challenge=null;}
  }
@@ -176,7 +177,7 @@ class Lens : Form {
       using(var d=new SaveFileDialog{Filter="CFD report|*.json",FileName="CFDLens-"+m.id.Substring(0,10)+".json",DefaultExt="json"}){
        if(d.ShowDialog(this)==DialogResult.OK){
          if(File.Exists(d.FileName))throw new Exception("Choose a new file name / 请选择新文件名");
-         string req=json.Serialize(new {op="export",id=m.id,sha256=activeHash,target=d.FileName});
+         string req=json.Serialize(new {op="export",id=m.id,sha256=activeHash,signature=activeReceipt,target=d.FileName});
          await Task.Run(()=>Worker(req));Send(new{op="exportDone"});
        }
       }return;

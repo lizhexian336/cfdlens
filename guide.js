@@ -57,7 +57,9 @@ window.CFDGuide=function({T,esc,fieldName,selectEvidence,go,save}){
    if(!record.values||!['eq','loads'].includes(q.target)||!q.series)return '';
    const col=q.target==='eq'?record.equations.indexOf(q.series)+3:({CL:1,CD:2})[q.series];
    if(!col||col<1||q.target==='eq'&&col<3)return '';
-   const x=record.values.slice(-50),s=x.map(a=>q.target==='eq'?Math.abs(a[col]):a[col]);
+   const end=q.windowEnd==null?record.values.length:record.values.findIndex(r=>r[0]===q.windowEnd)+1;
+   if(end<1)return '';
+   const x=record.values.slice(Math.max(0,end-(q.windowSize||50)),end),s=x.map(a=>q.target==='eq'?Math.abs(a[col]):a[col]);
    if(!s.length||!s.every(Number.isFinite))return '';
    const scale=q.target==='eq',transform=v=>scale?Math.log10(Math.max(v,1e-16)):v;
    const y=s.map(transform),h=transform(CFDReview.limits.residual);
@@ -78,7 +80,7 @@ window.CFDGuide=function({T,esc,fieldName,selectEvidence,go,save}){
      <g stroke="#c9dce2" stroke-width="1"><path d="M28 19H504 M28 55H504 M28 91H504"/></g>
      ${gate}<polyline points="${points}" stroke="#007c77" stroke-width="2.1" stroke-linejoin="round" fill="none"/>${marked}
      <g fill="#365567" font-size="12"><text x="28" y="115">${x[0][0]}</text><text x="504" y="115" text-anchor="end">${x.at(-1)[0]}</text>
-     <text x="28" y="12">${readable(hiLabel)}</text><text x="512" y="96" text-anchor="end">${readable(loLabel)}</text></g>
+     <text x="28" y="12">${readable(hiLabel)}</text><text x="265" y="108" text-anchor="middle">${readable(loLabel)}</text></g>
     </svg>
     ${peak<0?'':`<div class="dx-neighbors">${x.map((row,i)=>Math.abs(i-peak)>2?'':`<div class="${peak===i?'dx-here':''}"><small>${T('Step ','第 ')}${row[0]}${T('',' 步')}</small><b>${readable(row[col])}</b></div>`).join('')}</div>`}</figure>`;
  }
@@ -86,7 +88,7 @@ window.CFDGuide=function({T,esc,fieldName,selectEvidence,go,save}){
    let target='';
    if(issue.target==='peak'&&hasMap('wall'))target=T('Locate Cp peak','定位 Cp 峰值');
    else if(issue.target==='field'&&hasMap(issue.map))target=T('Locate ','定位 ')+fieldName(issue.field);
-   else if(['loads','eq'].includes(issue.target)&&record.values)target=T('Inspect final window','查看末窗曲线');
+   else if(['loads','eq'].includes(issue.target)&&record.values)target=issue.windowSize?T('View full history','查看全程曲线'):T('Inspect final window','查看末窗曲线');
    const order=issue.causes.length?`<section class="dx-reasons"><h3>${T('Hypotheses in inspection order','可能原因与排查顺序')}</h3>
        <p class="dx-reasonHint">${T('Inspection order reflects the evidence available. Each hypothesis still needs a test.','按现有证据安排排查优先级，各项假设仍需验证。')}</p><ol>${issue.causes.map(h=>`<li><strong>${esc(h.hypothesis)}</strong><p>${esc(h.reason)}</p></li>`).join('')}</ol></section>`:'';
    return `<div class="dx-head"><div>${badge(issue.severity)} <code>${esc(issue.code)}</code></div>
