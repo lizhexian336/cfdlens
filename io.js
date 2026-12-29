@@ -140,6 +140,79 @@
       r.residuals.every((z,i)=>near(z.window?.peak,s.residuals[i].peak)),'history');
     return h;
   }
+  // Optional STAR settings use their own digest and the raw archive identity.
+  // Filter before giving any field to the engineering worksheet.
+  async function meshSettings(d,id){
+    const m=d.mesh_controls,wire=d.mesh_controls_wire;
+    check(m?.schema==='CFDLens.MeshArchive/1'&&hex(m.source)&&m.source===d.desktop_source&&(!id||id===m.source)&&
+      Array.isArray(d.evidence)&&d.evidence.some(v=>v?.sha256===m.source&&/\.sim$/i.test(v.path)),'source');
+    check(typeof wire==='string'&&wire.length<65536&&hex(d.mesh_controls_sha256)&&
+      await hash(new TextEncoder().encode(wire))===d.mesh_controls_sha256,'digest');
+    const equal=(x,y,n=0)=>n<12&&(x===y||x&&y&&typeof x==='object'&&typeof y==='object'&&
+      Array.isArray(x)===Array.isArray(y)&&Object.keys(x).length===Object.keys(y).length&&
+      Object.keys(x).every(k=>Object.hasOwn(y,k)&&equal(x[k],y[k],n+1)));
+    check(equal(JSON.parse(wire),m),'digest');
+    const units={base:'m',h1:'m',H:'m',N:'1',mode:'',control:'',r:'1',ratio:'1',stretch:'1',surfaceGrowth:'1',volumeGrowth:'1',
+      L:'m',V:'m/s',Ma:'1',rho:'kg/m³',mu:'Pa·s',T:'K',Tt:'K',P:'Pa',Pg:'Pa',Pref:'Pa',cells:'1',R:'J/(kg·K)',gamma:'1',Re:'1',muRef:'Pa·s',TRef:'K',S:'K'};
+    const values={};
+    check(['ok','missing','partial','ambiguous','unsupported'].includes(m.state)&&index(m.operations)&&
+      (m.operation===null||index(m.operation))&&[m.dirty,m.custom].every(v=>v===null||typeof v==='boolean')&&
+      Array.isArray(m.notes)&&m.notes.length<100,'mesh');
+    for(const [k,v]of Object.entries(m.values)){
+      if(!Object.hasOwn(units,k))continue;
+      check(v.unit===units[k]&&index(v.record)&&v.record>0&&typeof v.field==='string'&&/^[A-Za-z0-9._]{1,140}$/.test(v.field),'mesh');
+      const x=v.value;
+      if(k==='mode')check(['geometric','tanh'].includes(x),'mesh');
+      else if(k==='control')check(['wall','stretch','ratio'].includes(x),'mesh');
+      else check(number(x)&&(x>0||k==='Pg'||k==='Pref'&&x===0)&&(!['N','cells'].includes(k)||index(x)),'mesh');
+      const row={value:x,unit:v.unit,record:v.record,field:v.field,origin:v.derived?'derived':'native'};
+      if(v.derived&&v.inputs)row.inputs=Object.fromEntries(Object.entries(v.inputs).filter(([k,x])=>/^[a-zA-Z0-9_]{1,26}$/.test(k)&&number(x)));
+      values[k]=row;
+    }
+    if(values.h1)check(values.control?.value==='wall'&&values.h1.field==='PrismWallThickness.Value','mesh');
+    if(values.r)check(values.control?.value==='stretch'&&values.mode?.value==='geometric'&&values.r.field==='PrismLayerStretching.Stretching','mesh');
+    if(values.stretch)check(values.control?.value==='stretch'&&values.mode?.value==='tanh','mesh');
+    if(values.ratio)check(values.control?.value==='ratio','mesh');
+    if(values.Pg&&values.Pref&&values.P)check(Math.abs(values.Pg.value+values.Pref.value-values.P.value)<1e-6*Math.max(1,values.P.value),'mesh');
+    return {state:m.state,digest:d.mesh_controls_sha256,source:m.source,operation:m.operation,operations:m.operations,
+      dirty:m.dirty,custom:m.custom,values,notes:m.notes.filter(x=>typeof x==='string'&&/^[a-z_]{1,55}$/.test(x))};
+  }
+  function linkFlow(doc,ar,g){
+    if(!ar&&!doc.mesh)return;
+    const m=doc.mesh??={state:'legacy',source:doc.identity,values:{},notes:[]},v=m.values;
+    function link(k,x,unit,field,origin='archive'){
+      if(!number(x)||x<=0)return;
+      if(v[k]){
+        if(Math.abs(x-v[k].value)>1e-4*Math.max(x,v[k].value))m.notes.push('conflicting_'+k);
+      }else v[k]={value:x,unit,field,origin};
+    }
+    if(ar){
+      link('cells',ar.cells,'1','aero_review.cells');
+      link('V',ar.speed,'m/s','aero_review.speed');
+      link('Ma',ar.mach,'1','aero_review.mach');
+      link('rho',ar.rho,'kg/m³','aero_review.rho');
+      link('P',ar.pressure,'Pa','aero_review.pressure');
+      link('T',ar.T,'K','aero_review.T');
+      link('R',ar.gas?.R_J_kg_K,'J/(kg·K)','aero_review.gas.R');
+      link('gamma',ar.gas?.gamma,'1','aero_review.gas.gamma');
+      if(ar.mu?.method==='constant')link('mu',ar.mu.mu_Pas,'Pa·s','aero_review.mu');
+      if(ar.mu?.method==='sutherland'){
+        link('muRef',ar.mu.mu_ref_Pas,'Pa·s','aero_review.mu.mu_ref_Pas');
+        link('TRef',ar.mu.T0_K,'K','aero_review.mu.T0_K');
+        link('S',ar.mu.S_K,'K','aero_review.mu.S_K');
+      }
+    }
+    m.fixed=doc.ref?.mode==='fixed_density'||!!(v.rho&&v.V&&!v.Ma&&!v.T&&!v.R);
+    if(g?.ids?.length)m.faces=g.ids.length;
+    if(g?.f.yplus&&doc.wallY){
+      const ys=Float64Array.from(g.f.yplus).sort(),bins=[0,0,0,0,0];
+      for(const y of ys)bins[y<=1?0:y<=5?1:y<=30?2:y<=100?3:4]++;
+      const quant=p=>ys[Math.max(0,Math.ceil(p*ys.length)-1)];
+      if(ys[0]>=0)m.wall={count:ys.length,areaMean:doc.wallY.areaMean,min:ys[0],max:ys.at(-1),median:quant(.5),p95:quant(.95),
+        bins,step:doc.step,fieldDigest:doc.fieldDigest,face:doc.wallY.face,index:doc.wallY.index};
+      else m.notes.push('invalid_yplus');
+    }
+  }
   async function report(d){
     check(d?.schema==='FoamLab.Result/1'&&d.version==='0.10.0'&&hex(d.run_id,32)&&hex(d.project_id,32)&&hex(d.build,16),'report');
     if(d.first_review)check(d.first_review.run_id===d.run_id&&d.first_review.project_id===d.project_id,'source');
@@ -153,6 +226,20 @@
       alpha:number(ar?.alpha_deg)?ar.alpha_deg:null,mach:number(ar?.mach)?ar.mach:null,speed:number(ar?.speed)?ar.speed:null,
       cells:index(ar?.cells)?ar.cells:null,matched:null,mass:number(ar?.mass_fraction)&&ar.mass_fraction>=0?ar.mass_fraction:null,cache:{}};
     let verifiedPlane=null,verifiedWall=null;
+    if(provider==='star'&&d.mesh_controls!=null){
+      try{
+        doc.mesh=await meshSettings(d,id);
+        if(evidenceOnly){
+          check(Object.keys(doc.mesh.values).length>0&&d.evidence.length&&d.evidence.every(v=>!/^star-(?:run|export)\.json$/.test(v.path)),'source');
+          doc.meshOnly=true;doc.identity=doc.mesh.source;
+          doc.cells=doc.mesh.values.cells?.value??null;
+          doc.mach=doc.mesh.values.Ma?.value??null;
+        }
+      }catch(e){
+        if(evidenceOnly)throw e;
+        doc.mesh={state:'unverified',source:id,values:{},notes:['mesh_unverified']};
+      }
+    }
     const h=signals(d,ar);if(h)Object.assign(doc,h);
     if(rc){
       const fr=d.volume_frame;
@@ -201,6 +288,7 @@
       try{profileOk=same(JSON.parse(d.wall_profile_wire),d.wall_profiles)}catch{}
     }
     const verified=obs.audit(d,ar,doc,verifiedPlane,verifiedWall,integrate);
+    linkFlow(verified,ar,verified.cache.wall);
     if(!profileOk&&d.wall_profiles&&verified.pressure){
       delete verified.pressure.local;verified.probeIncomplete=true;
     }

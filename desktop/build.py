@@ -19,6 +19,7 @@ with zipfile.ZipFile(sdk)as z:
 with zipfile.ZipFile(base/'engine.zip')as z:
  assert all(re.fullmatch(r'[A-Za-z_0-9/]+\.pyc',p)for p in z.namelist())
  z.extractall(dest/'engine')
+shutil.copyfile(base/'mesh_archive.py',dest/'engine'/'mesh_archive.py')
 shutil.copyfile(base/'worker.py',dest/'worker.py')
 ui=dest/'ui';ui.mkdir()
 for name in json.loads((repo/'release/web-files.json').read_text('utf8')):

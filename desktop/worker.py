@@ -6,6 +6,7 @@ sys.path.insert(0,str(ROOT/'engine'))
 from core import analyze
 from adapters import screening,cut_api
 from model import sha,local_path,check_path
+import mesh_archive
 
 RELEASE='0.3.0'
 LIMIT=128*1024**2
@@ -143,6 +144,14 @@ def run(q,store):
         d=analyze(p)
         d.update(run_id=key,project_id=uuid.uuid4().hex,analysis_origin='batch',desktop_version=RELEASE)
         screening.prepare(d,lambda *args:None,retry_until=time.monotonic()+35)
+        if checksum and p.suffix.lower()=='.sim':
+            # Resolve active mesh controls independently of the solution fields.
+            # Keep settings attached to the exact, unmodified file that was read.
+            mesh=mesh_archive.extract(p,checksum)
+            wire=json.dumps(mesh,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False)
+            d['mesh_controls']=mesh
+            d['mesh_controls_sha256']=hashlib.sha256(wire.encode('utf8')).hexdigest()
+            d['mesh_controls_wire']=wire
         if checksum:need(sha(p)==checksum,'Source changed during analysis. Save a stationary copy first. / 分析期间原件发生变化，请重新读档。')
         d['desktop_source']=checksum
     elif q['op']=='cut':

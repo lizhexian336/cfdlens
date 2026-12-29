@@ -971,6 +971,13 @@
        comp=components(a,s,c)||[];
      }else if(a.foam){
        scope=T('OpenFOAM saved case · explicit controls and boundary records','OpenFOAM 存档 · 显式设置与边界记录');
+     }else if(a.meshOnly){
+       scope=T('Archived STAR setup · solution checks unavailable','STAR 存档设置 · 暂无可核查的解场');
+       add('MESH_SETUP_ONLY','missing',T('Mesh settings are available for design review','已提取网格设置，可进行前处理复核'),
+         T('These are stored controls. Achieved thickness, convergence and Wall Y⁺ remain unverified.','当前证据为存档参数，实际生成厚度、收敛情况和求解后 Wall Y⁺ 均待核。'),
+         [ev(T('Mesh operations','网格操作数量'),a.mesh.operations),ev(T('Recorded quantities','已提取项目数'),Object.keys(a.mesh.values).length)],[],
+         [T('Open Mesh design and review units, the growth law and any local overrides.','打开网格设计，核实单位、增长模式和局部覆盖。')],
+         T('Read the resulting mesh and saved wall field for comparison.','待有结果后，使用实际网格和求解壁面场进行对照。'),{priority:25});
      }else if(a.replay){
        scope=T('Saved solver evidence · no synchronized force window','求解过程记录 · 无同步载荷窗口');
      }else{
