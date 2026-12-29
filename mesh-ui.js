@@ -6,14 +6,14 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
  const $=id=>document.getElementById(id);
  const root=$('mesh'),forms=new Map();
  let state,result,caseDoc,caseKey='',lang='zh',tab='flow',plot='mesh',log=false,offset=0;
- let units={},invalid={},opened=new Set(),lastForm=null,frame=0,plotMetric='r';
+ let units={},invalid={},opened=new Set(),lastForm=null,frame=0,plotMetric='r',zone=0;
  const en=()=>lang==='en',t=(a,b)=>en()?a:b;
  const txt=()=>B.text(lang);
  const val=(k,x,p=7)=>B.value(k,x,p);
  const userUnit=(group,k)=>units[group+'.'+k]||B.unitFor(k);
  const plan=()=>state.plans[state.active];
- const groupFor=k=>k==='plan'?plan():state[k];
- const tagFor=k=>k==='plan'?plan().name:k;
+ const groupFor=k=>k==='plan'?plan():k==='zone'?state.zones[zone]:state[k];
+ const tagFor=k=>k==='plan'?plan().name:k==='zone'?'zone'+zone:k;
  const places={h1:'μm',H:'mm',actual:'μm',core:'mm',x:'m',L:'m'};
  const rawUnit=k=>M.units[k]||'';
  const isZero=x=>x===0||!!x;
@@ -41,7 +41,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
      state=saved?.state||(caseDoc?D.fromCase(caseDoc):D.example());
      units=saved?.units||{};invalid=saved?.invalid||{};lastForm=null;
      tab=saved?.tab||(caseDoc?'plan':'flow');plot=saved?.plot||'mesh';log=saved?.log||false;
-     offset=saved?.offset||0;plotMetric=saved?.plotMetric||'r';opened.clear();
+     offset=saved?.offset||0;plotMetric=saved?.plotMetric||'r';opened.clear();zone=0;
      if(caseDoc)opened.add('mdNative');
    }
    lang=chinese?'zh':'en';
@@ -49,7 +49,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
  }
  function changeSet(next,which='flow'){
    lastForm={state,units,invalid,tab};
-   state=next;tab=which;units={};invalid={};offset=0;opened.clear();plot='mesh';
+   state=next;tab=which;units={};invalid={};offset=0;opened.clear();plot='mesh';zone=0;
    if(state.archive)opened.add('mdNative');
    layout();
  }
@@ -143,6 +143,73 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
      hint(t('Ratios use decimals. For example, 0.2 means 20%. These are project guides, not universal limits.','比例采用小数，0.2 代表 20%。提示线仅作本项目参考，可按工况修改。'))+
      `<button class="plain" data-md="resetPolicy">${t('Reset guides','恢复提示线默认值')}</button>`;
  }
+ function zoneEditor(){
+   const T=t,list=state.zones;
+   if(zone>=list.length)zone=0;
+   const a=list[zone],cur=state.archive?.groups?.[a?.group],fieldFor=(k,title)=>field('zone',k,{title});
+   const choose=a?`<label class="md-select"><span>${T('Selected region','当前面组')}</span><select id="mdZoneSelect">${selectOptions(list.map((r,i)=>[String(i),r.name||'#'+(i+1)]),String(zone))}</select></label>`:'';
+   const preset=`<select id="mdZonePreset" aria-label="${T('Region template','分区模板')}">
+     <option value="one">${T('One region','单个区域')}</option><option value="airframe">${T('Airframe · names only','整机部件 · 仅区名')}</option><option value="vehicle">${T('Vehicle · names only','车辆部件 · 仅区名')}</option><option value="duct">${T('Duct · names only','内流道 · 仅区名')}</option></select>`;
+   return `<div class="md-zonehead"><p>${T('Use existing surface groups. Combine an automated surface and volume mesh with local prism controls. No manual O- or C-grid blocking is required.',
+       '沿用已有壁面分组。自动表面与核心体网格配合局部棱柱层控制，无需手工构建 O 型或 C 型拓扑。')}</p>
+     <div class="md-actions">${preset}<button id="mdZoneAdd" data-md="zoneAdd">+ ${T('Add regions','添加分区')}</button></div></div>
+     <div class="md-zonegrid">
+       <article><h3>${T('Shared design assumptions','共用设计假设')}</h3>
+         ${grid(field('zoneSetup','coverage',{title:T('Design H / δ₉₉','设计 H / δ₉₉')})+field('zoneSetup','rMax'))}
+         ${box('zoneSetup','sharedX',T('Use the worksheet x where local x is empty','局部 x 留空时采用工况页的发展长度'))}
+         ${hint(T('Override speed, target or core spacing locally. H defaults to δ₉₉ × coverage. Each region uses its own plate estimate unless local τw is supplied. Regions share density and viscosity. Global manual Cf and shear are not transferred.',
+           '局部输入优先，其余沿用来流速度、目标 Y⁺ 和核心尺寸。H 留空时按 δ₉₉ 乘覆盖比例估算。各区共用密度和黏度，默认按局部平板式计算，也可单独指定 τw。主方案手动 Cf 和剪应力不自动套用。'))}
+         <p class="md-hint">${T('Check wing leading edges, wakes, gaps and separation separately. In narrow channels, verify opposing layers, clipping and the remaining core. No topology or block labels are inferred.',
+           '前缘、尾迹、窄缝和分离区需另查局部加密。内流道还要检查对侧铺层、削减和核心通道余量。模板只添加区名，不从单一面组猜部件。')}</p>
+       </article>
+       <article>${a?`<div class="md-zselect">${choose}${box('zone','enabled',T('Include','参与铺层'))}</div>
+          ${!cur?`<label class="md-zone-name">${T('Name','区名')}<input id="mdZoneName" maxlength="80" value="${esc(a.name)}"></label>`:''}
+          <div class="md-zonefields">${fieldFor('x',T('Local length','局部发展长度'))}${fieldFor('V',T('Local speed','局部参考速度'))}${fieldFor('target',T('Target Y⁺','目标 Y⁺'))}
+          ${fieldFor('tau',T('Local shear','局部剪应力'))}${fieldFor('h1',T('Specified h₁','指定首层'))}${fieldFor('H',T('Specified H','指定总厚度'))}
+          ${fieldFor('core',T('Core spacing','核心法向尺寸'))}${fieldFor('rMax',T('Growth limit','增长率上限'))}${fieldFor('faces',T('Faces','铺层面数'))}</div>
+          <div class="md-actions">
+           ${cur?.wall?`<button data-md="zonePeak">${T('Locate solved Y⁺ peak','定位该区实算 Y⁺ 峰值')}</button>`:''}
+           ${cur?`<button data-md="useGroupFaces">${T('Use original faces','使用原面数')} · ${cur.count}</button>`:''}
+           <button data-md="zoneCopy">${T('Copy this region','复制该区建议')}</button>
+           ${cur?'':`<button data-md="zoneRemove">${T('Remove planning row','移除该估算区')}</button>`}
+          </div>`:hint(T('No verified wall groups in this input. Choose a template or add a region. Provide local dimensions before using estimates.',
+           '当前未读到已核验的面组。可选模板或添加单个区域，再填入已知尺寸。'))}
+       </article>
+     </div>
+     <div id="mdZoneResults"></div>`;
+ }
+ function updateHead(){
+   const v=$('mdZones').open?result.regions.rows[zone]:null;
+   const wv=v|| (result.wall.ok?result.wall.values:{}),p=v||activeModel();
+   const target=wv.target?'Y⁺ = '+B.num(wv.target,5):t('No Y⁺ target','未设目标 Y⁺');
+   const label=v?v.name:t('Plan ','方案 ')+p.name;
+   $('mdTop').innerHTML=mini([['y',wv.y,t('First centre y','目标首层中心距 y')],['h1',v?v.designHeight:wv.h1,target+t(' · design h₁',' · 设计完整厚度 h₁')],
+     ['delta',wv.delta,t('Plate δ₉₉','平板估算 δ₉₉')],['yPlus',p.yPlus,label+t(' · estimated Y⁺',' · 预计 Y⁺')]]);
+ }
+ function updateZones(){
+   updateHead();
+   const z=result.regions,v=z.rows[zone],tree=$('mdZoneResults');
+   const source=state.archive?.groups?.[state.zones[zone]?.group];
+   const show=(k,value)=>{const el=$('md-zone-'+k);if(el&&!el.value&&Number.isFinite(value)){
+     el.placeholder=displayValue(value,k,'zone');
+     const label=el.closest('.md-control').querySelector('.md-origin');
+     label.textContent=t('Shared','共用');label.dataset.origin='calculated';
+   }};
+   const row=root.querySelector('[data-md="zoneCopy"]');
+   if(row)row.disabled=!D.copyText(result,zone)||Object.keys(invalid).length>0;
+   if(v){
+     for(const [k,x]of [['x',v.x],['V',v.localSpeed],['target',v.target],['rMax',v.rMax],['core',v.core]])show(k,x);
+     if(source&&source.count===v.faces&&state.origins['zone'+zone+'.faces']!=='user'){
+       const tag=$('md-zone-faces').closest('.md-control').querySelector('.md-origin');
+       tag.textContent=t('Saved faces','面组计数');tag.dataset.origin='native';
+     }
+   }
+   tree.innerHTML=(v?.notes?.length?`<p class="md-note">${esc(v.name)} · ${esc(v.notes.join(' '))}</p>`:'')+
+     (!z.geometric?hint(t('Only an independent geometric design is eligible. Leave the original distribution intact and select a geometric plan first.','当前分布不能按几何级数反算。可在下方选择另一个几何级数方案进行独立设计，原档设置保留。')):'')+
+     B.regionTable(result)+
+     (v?.steps?.length?details('mdZoneSteps',t('Current region · calculations','当前区 · 代入过程'),
+       (v.assumptions.H==='coverage'&&v.delta?`<p>H = ${B.num(state.zoneSetup.coverage)} × ${B.num(v.delta)} m = ${B.num(v.H)} m</p>`:'')+B.detailSteps(v.steps,lang),$('mdZoneSteps')?.open):'');
+ }
  function layout(){
    cancelAnimationFrame(frame);
    const T=t;
@@ -167,6 +234,8 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
        <div>${src.values.L&&src.notes.includes('moment_reference')?`<button id="mdUseLength" data-md="length">${T('Adopt moment length for Re','确认用力矩参考长度计算 Re')} · ${val('L',src.values.L.value)}</button>`:''}
        <button data-md="native">${T('Inspect source','对照原生设置')} ↓</button></div></aside>`:''}
     <div id="mdCritical" class="md-note md-error" role="alert" hidden></div><div id="mdTop"></div>
+    <details class="panel md-zones" data-keep id="mdZones"><summary>${T('Wall regions · local prism settings','壁面分区设计 · 局部棱柱层控制')}　<span>${state.zones.length?state.zones.length+T(' regions',' 个区域'):T('Add regions','可添加分区')}</span></summary>
+      <div id="mdZoneEditor">${zoneEditor()}</div></details>
     <div class="md-work">
      <section class="panel md-editor">
       <div class="md-tabs">${Object.entries(names).map(([k,v])=>`<button data-tab="${k}" id="mt-${k}" aria-pressed="${tab===k}">${esc(v)}</button>`).join('')}</div>
@@ -195,7 +264,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
       <div class="md-actions"><button data-md="dismiss">${T('Close','关闭')}</button></div></dialog>`;
    for(const el of root.querySelectorAll('details[data-keep]')){
      el.open=opened.has(el.id);
-     el.ontoggle=()=>{if(!el.isConnected)return;if(el.open)opened.add(el.id);else opened.delete(el.id)};
+     el.ontoggle=()=>{if(!el.isConnected)return;if(el.open)opened.add(el.id);else opened.delete(el.id);if(el.id==='mdZones')updateHead()};
    }
    $('mdFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await loadFile(f)};
    calculate();
@@ -260,9 +329,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
    $('mdCopy').title=t('Copy the selected plan as a manual entry checklist. No changes to the simulation.','复制当前方案的手动填写清单，不写入 SIM。');
    $('mdJSON').disabled=invalidAny;
    for(const id of ['mdHTML','mdCSV'])$(id).disabled=invalidAny;
-   const target=wv.target?'Y⁺ = '+B.num(wv.target,5):t('No Y⁺ target','未设目标 Y⁺');
-   $('mdTop').innerHTML=mini([['y',wv.y,t('First centre y','目标首层中心距 y')],['h1',wv.h1,target+t(' · design h₁',' · 设计完整厚度 h₁')],
-     ['delta',wv.delta,t('Plate δ₉₉','平板估算 δ₉₉')],['yPlus',p.yPlus,p.name+t(' · predicted Y⁺',' 方案 · 预计 Y⁺')]]);
+   updateHead();
    const flowKeys=['a','V','Ma','Re','L','T','P','rho','mu','nu','q','Tt'];
    if($('mdFlowOut'))$('mdFlowOut').innerHTML=mini(flowKeys.filter(k=>['a','q','rho','V'].includes(k)||f.steps.some(x=>x.key===k)).map(k=>[k,fv[k]]));
    if($('mdWallOut'))$('mdWallOut').innerHTML=mini(['ReX','cf','tau','uTau','actualY','coverage'].map(k=>[k,wv[k]]));
@@ -289,7 +356,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
    root.classList.toggle('md-problem',invalidState);
    if(!result.ready&&invalidState)$('mdCopy').title=t('Check input errors or missing geometry.','请复核输入错误及缺失的几何参数。');
    window.CFDMeshPlots.render(plotPanel(),result,{zh:!en(),kind:plot,log,key:plotMetric,onKind:k=>{plot=k},onLog:y=>{log=y}});
-   detailsBody(ref,p);resetPlaceholders();
+   detailsBody(ref,p);resetPlaceholders();updateZones();
  }
  function mark(g,k,x,bad){
    const a=groupFor(g),key=nameOf(g,k);
@@ -350,6 +417,11 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
        if(a.solve==='h1')a.link=false;
      }
      offset=0;layout();$('md-'+g+'-'+k)?.focus({preventScroll:true});
+   }else if(x.id==='mdZoneSelect'){
+     zone=Number(x.value);$('mdZoneEditor').innerHTML=zoneEditor();resetPlaceholders();updateZones();
+   }else if(x.id==='mdZoneName'){
+     const a=state.zones[zone];a.name=x.value.trim()||'#'+(zone+1);x.value=a.name;
+     $('mdZoneSelect').selectedOptions[0].textContent=a.name;calculate();
    }else if(Object.hasOwn(d,'mplKey'))plotMetric=x.value;
  });
  function loadWorksheet(fresh){
@@ -367,8 +439,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
      return false;
    }
  }
- async function copy(){
-   const s=D.copyText(result);
+ async function copy(s=D.copyText(result)){
    if(!s||Object.keys(invalid).length)return;
    try{
      if(!navigator.clipboard?.writeText)throw Error('clipboard');
@@ -425,6 +496,34 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
      state.active=index;offset=0;layout();
    }
    if(act==='copy')await copy();
+   if(act==='zonePeak'){
+     const hit=result.regions.rows[zone]?.measured;
+     if(hit&&caseDoc?.mesh?.source===state.archive?.source)await selectEvidence({target:'field',map:'wall',field:'yplus',index:hit.index});
+   }
+   if(act==='zoneCopy')await copy(D.copyText(result,zone));
+   if(act==='useGroupFaces'){
+     const g=state.archive?.groups?.[state.zones[zone]?.group];
+     if(g){mark('zone','faces',g.count);state.origins['zone'+zone+'.faces']='selected';
+       $('md-zone-faces').value=String(g.count);calculate()}
+   }
+   if(act==='zoneAdd'){
+     const names={one:[t('Zone ','区域 ')+(state.zones.length+1)],airframe:[t('Wing','机翼'),t('Fuselage','机身'),t('Nacelle','短舱'),t('Tail','尾翼')],
+       vehicle:[t('Body','车身'),t('Wheels','车轮'),t('Underbody','车底')],duct:[t('Inlet','进口段'),t('Bend','弯段'),t('Diffuser','扩压段')]}[$('mdZonePreset').value];
+     if(!names||state.zones.length+names.length>160){showNote(t('Up to 160 wall regions.','最多可设 160 个区域。'),true);return}
+     zone=state.zones.length;for(const name of names)state.zones.push({name,enabled:true});
+     $('mdZoneEditor').innerHTML=zoneEditor();root.querySelector('#mdZones summary span').textContent=state.zones.length+t(' regions',' 个区域');calculate();
+   }
+   if(act==='zoneRemove'&&state.zones[zone]?.group==null){
+     const prior=zone;
+     lastForm={state:structuredClone(state),units:{...units},invalid:{...invalid},tab};
+     state.zones.splice(zone,1);zone=Math.max(0,zone-1);
+     for(const group of [state.origins,invalid])for(const key of Object.keys(group)){
+       const m=/^zone(\d+)\.(.*)$/.exec(key);if(!m||Number(m[1])<prior)continue;
+       const original=group[key];delete group[key];
+       if(Number(m[1])>prior)group['zone'+(Number(m[1])-1)+'.'+m[2]]=original;
+     }
+     layout();
+   }
    if(['html','csv','json'].includes(act)&&!Object.keys(invalid).length){
      const base='CFDLens-Mesh-'+plan().name+'.';
      try{

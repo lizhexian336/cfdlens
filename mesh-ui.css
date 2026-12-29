@@ -139,6 +139,37 @@ body[data-route=mesh] #dprogress{max-width:100%;font-size:12px}
 #mdPlanFlag span{color:#904807;background:#fff2dc;border-radius:5px;font-size:13px;padding:3px 8px}
 #mdPlanFlag button{min-height:26px;padding:0 4px}
 #mesh .md-body>.md-grid:first-child{margin-top:0}
-#mesh .md-input select.md-unit{appearance:auto;padding:1px 3px}
+#mesh .md-input select.md-unit{appearance:none}
 #mesh .md-mini b,#mdMetrics b{word-break:normal}
 @media(min-width:1150px){#mdMetrics{grid-template-columns:1fr .52fr 1.13fr 1.05fr 1.4fr .9fr}}
+#mesh .md-zones{padding:12px 17px;margin:0 0 16px}
+.md-zones summary{font-size:15px}
+.md-zones summary span{font-size:13px;color:var(--muted);font-weight:400}
+.md-zonehead,.md-zselect,.md-zone-name,.md-zonefields+.md-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.md-zonehead{margin:10px 0;padding:12px;background:#eef6f6;border-radius:7px}
+.md-zonehead p{margin:0;flex:1;min-width:min(270px,100%)}
+.md-zonegrid{display:grid;grid-template-columns:minmax(275px,1fr) minmax(480px,1.8fr);gap:22px}
+.md-zonegrid article{min-width:0}
+.md-zonegrid article+article{border-left:1px solid var(--line);padding-left:20px}
+.md-zselect .md-select{flex:1}
+.md-zselect .md-checkbox{margin:24px 0 0}
+.md-zone-name{margin-top:10px}
+.md-zone-name input{flex:1;min-width:70px;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.md-zonefields{margin:12px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+.md-zsummary{margin-top:14px;color:var(--teal);font-weight:600}
+#mdZoneResults .md-table{max-height:340px}
+#mdZoneResults th{position:sticky;top:0;z-index:1}
+#mdZoneResults tr th:first-child{z-index:2}
+#mdZoneResults .md-table :is(td,th):first-child{max-width:168px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:930px){.md-zonegrid{grid-template-columns:1fr;gap:7px}.md-zonegrid article+article{border:0;padding:0}.md-zonehead p{min-width:100%}}
+@media(max-width:640px){.md-zonefields{grid-template-columns:repeat(2,minmax(0,1fr))}.md-zonehead .md-actions{min-width:0}.md-zonehead .md-actions select{max-width:100%}}
+#mdZoneResults tr :is(td,th):first-child{min-width:80px;white-space:nowrap}
+#mdZoneResults tr :is(td,th){padding:8px 10px}
+#mdZoneResults .md-table{scrollbar-width:thin}
+#mdZoneResults .md-table td:nth-child(1){color:var(--teal);font-weight:600}
+#mesh{font-size:16px}
+#mesh button,.md-hint,.md-select>span,.md-lab,.md-source-banner,.md-note,.md-checkbox{font-size:14px}
+#mesh .md-origin,#mesh .md-unit,#mdMetrics span,#mdTop span,.md-mini span{font-size:12px}
+#mesh .md-input select.md-unit{appearance:none;background:#f6fafb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23365567' stroke-width='1.4'/%3E%3C/svg%3E") right 6px center no-repeat;padding:2px 19px 2px 5px}
+#mesh #mdZoneSelect{cursor:pointer}
+@media(max-width:670px){#mdZoneResults tr :is(td,th):first-child{min-width:62px}#mesh .md-input input{font-size:13px}#mesh button,#mesh .md-lab{font-size:13px}#mesh .md-unit{font-size:11px}}

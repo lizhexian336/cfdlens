@@ -12,7 +12,7 @@ const version=fs.readFileSync(path.join(root,'desktop/VERSION'),'utf8').trim();
 assert.equal(version,fs.readFileSync(path.join(root,'release/WEB_VERSION'),'utf8').trim());
 assert.ok(entry.includes('Web v'+version));
 assert.ok(entry.includes('CFDLens-Desktop-'+version+'-win-x64.zip'));
-for(const test of ['check','diagnostics','physics','foam-log','import-evidence','mesh','mesh-link','mesh-plots']){
+for(const test of ['check','diagnostics','physics','foam-log','import-evidence','mesh','mesh-link','mesh-zones','mesh-plots']){
  const run=spawnSync(process.execPath,[path.join(__dirname,test+'.cjs')],{cwd:root,stdio:'inherit',timeout:120000});
  if(run.error)throw run.error;
  if(run.status!==0)process.exit(run.status||1);

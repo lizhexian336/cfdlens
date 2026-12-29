@@ -1,0 +1,66 @@
+'use strict';
+const M=require('../mesh.js'),D=require('../mesh-design.js'),B=require('../mesh-report.js');
+const assert=require('node:assert/strict');
+const row=(name,index,count)=>({name,index,start:index*25,count,wall:{p95:3+index,max:8+index,index}});
+const native={state:'ok',values:{mode:{value:'geometric',origin:'native',unit:'',field:'PrismStretchingFunction.Selected',record:7}},
+ operations:1,operation:2,notes:[],groups:[row('Upper',0,25),row('Lower',1,15)]};
+const a=D.fromCase({name:'Split surfaces',mesh:native});
+const base=D.example();a.flow=base.flow;a.wall=base.wall;
+const before=D.evaluate(a);
+assert.equal(before.regions.rows.length,2);assert.equal(before.regions.rows[0].measured.max,8);
+assert.equal(before.regions.rows[0].N,undefined);assert.equal(before.regions.cells,null);
+a.zones[0].x=.25;a.zones[1].x=.86;a.zones[1].V=120;
+const d=D.evaluate(a),[p,q]=d.regions.rows;
+assert.equal(p.valid,true);assert.equal(q.valid,true);assert.notEqual(p.h1,q.h1);
+assert(Math.abs(q.ReX-120*.86/d.flow.values.nu)<1e-7);
+assert.equal(d.regions.cells,p.N*25+q.N*15);
+for(const v of [p,q]){
+ assert(Math.abs(v.yPlus-1)<1e-8);
+ assert(Math.abs(v.H-v.delta)<1e-10);
+ assert(Math.abs(M.growth(v.h1,v.N,v.r)-v.H)<1e-10);
+ assert(M.growth(v.h1,v.N-1,v.rMax)<v.H);
+ assert(v.r<=1.2);
+}
+const restored=D.evaluate(B.restore(JSON.parse(B.json(d))));
+assert(!restored.regions.rows[0].measured);assert.equal(restored.regions.cells,null);
+assert.equal(restored.regions.rows[0].N,p.N);assert.equal(restored.regions.rows[1].r,q.r);
+assert(B.csv(d).includes('solved_p95'));assert(B.report(d).includes('局部控制'));
+a.zones[0].enabled=false;const off=D.evaluate(a);
+assert.equal(off.regions.cells,q.N*15);assert(!off.regions.rows[0].h1);
+a.zones[1].faces=6;assert.equal(D.evaluate(a).regions.cells,null);
+const reduced=D.evaluate(a);
+assert.equal(reduced.regions.rows[1].sourceFaces,15);assert.equal(reduced.regions.rows[1].faceSource,'user');
+assert(B.csv(reduced).includes('sourceFaces'));assert(B.report(reduced).includes('原 15 个面'));
+a.zones[0].enabled=true;a.zones[1].faces=15;
+const bad=structuredClone(a);bad.policy.growth=.4;
+assert(!D.copyText(D.evaluate(bad),0));
+bad.policy.growth=1.3;bad.resources.core=-1;assert(!D.copyText(D.evaluate(bad),0));
+const dup=structuredClone(a);dup.zones.push({...dup.zones[0]});assert.equal(D.evaluate(dup).regions.cells,null);
+const sameCount=structuredClone(a);sameCount.origins['zone0.faces']='user';
+assert.equal(D.evaluate(sameCount).regions.cells,null);
+assert.equal(D.evaluate(sameCount).regions.rows[0].faceSource,'user');
+delete sameCount.archive.groups[0].wall;
+assert(D.evaluate(sameCount).regions.rows[0].notes.some(v=>v.includes('缺少已核实')));
+sameCount.origins['zone0.faces']='selected';assert.equal(D.evaluate(sameCount).regions.cells,d.regions.cells);
+const local=structuredClone(a);delete local.wall.target;local.zones[0].target=3;
+const copy=D.copyText(D.evaluate(local),0);assert(copy.includes('Y+ = 3')&&!copy.includes('仅作几何'));
+a.zones[1].V=-2;assert(!D.evaluate(a).regions.rows[1].valid);delete a.zones[1].V;
+a.zones[0].tau=2.6;a.zones[0].core=.01;
+const shear=D.evaluate(a).regions.rows[0];assert(Math.abs(shear.uTau-Math.sqrt(2.6/d.flow.values.rho))<1e-11);
+assert(shear.transition>0);assert.equal(shear.model,'shear');
+a.plans[0].model='tanh';const guarded=D.evaluate(a);
+assert(!guarded.regions.geometric&&!guarded.regions.cells&&!guarded.regions.rows.some(v=>v.r));
+a.plans[0].model='unknown';assert.equal(D.evaluate(a).regions.rows[0].valid,false);
+a.active=1;a.zones[0].name='=1+1 <img src="x" onerror="x">';
+const tricky=D.evaluate(a);
+assert(!B.report(tricky).includes('<img'));assert(B.csv(tricky).includes("'=1+1"));
+const shared=D.example();shared.zoneSetup.sharedX=true;shared.zones=[{name:'Body',enabled:true},{name:'Wing',enabled:true,x:.024}];
+const run=D.evaluate(shared);
+assert.equal(run.regions.rows[0].x,shared.flow.L);assert.equal(run.regions.rows[1].x,.024);
+assert.equal(run.regions.cells,null);
+yesNoAutomaticLengths();
+function yesNoAutomaticLengths(){
+ const t=D.empty();t.zones=[{name:'wall',faces:200,enabled:true}];const h=D.evaluate(t);
+ assert.equal(h.regions.rows[0].x,null);assert(!h.regions.rows[0].r&&!h.regions.cells);
+}
+console.log('PASS: shared conditions, per-wall overrides, solved-field provenance, non-overlap, selected faces and missing regions.');

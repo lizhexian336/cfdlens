@@ -16,7 +16,8 @@
    ['lam','Caltech · AE101 Guide, `5, p.59','https://shepherd.caltech.edu/T5/resources/AE101_Guide.pdf#page=63','Reₓ, Cf = 0.664/√Reₓ, δ₉₉ = 5x/√Reₓ'],
    ['turb','B. J. Cantwell · Stanford AA210, `8, Eqs. 8.250–8.254','https://web.stanford.edu/~cantwell/AA210A_Course_Material/AA210A_Course_BOOK/AA210_Fundamentals_of_Compressible_Flow_BOOK_Brian_J_Cantwell_Jan_2022.pdf#page=232','Cf, δ, uτ, y⁺'],
    ['sum','Wolfram MathWorld · Finite Geometric Series','https://mathworld.wolfram.com/FiniteGeometricSeries.html','H = ∑ h₁rⁱ'],
-   ['star','Siemens · Simcenter STAR-CCM+ 20.06.007 · Prism Layer Mesher Reference','','GUID-4C8A4324-A030-42AB-8726-FD0B5EC80D79']
+   ['star','Siemens · Simcenter STAR-CCM+ 20.06.007 · Prism Layer Mesher Reference','','GUID-4C8A4324-A030-42AB-8726-FD0B5EC80D79'],
+   ['regions','Siemens · Simcenter STAR-CCM+ 20.06.007 · Prism Layer Mesher','','GUID-4B9B4787-0BEF-4DC6-834D-59346F0C8316']
  ];
  const limits=lang=>{
    const t=tr(lang);
@@ -39,7 +40,8 @@
  };
  function empty(){
    return {example:false,flow:{viscosity:'constant',medium:'gas',R:287.05,gamma:1.4},wall:{regime:'turbulent',fraction:.5,friction:'estimate',useL:true},
-     plans:['A','B','C','D'].map(name=>({name,model:'geometric',solve:'r',link:false})),resources:{},policy:{...defaultPolicy},active:0,origins:{},archive:null};
+     plans:['A','B','C','D'].map(name=>({name,model:'geometric',solve:'r',link:false})),resources:{},policy:{...defaultPolicy},active:0,origins:{},archive:null,
+     zones:[],zoneSetup:{rMax:1.2,coverage:1,sharedX:false}};
  }
  function example(){
    const s=empty();
@@ -59,6 +61,7 @@
    if(!m)return s;
    const v=m.values;
    s.archive={...m,run:doc.run||null,name:String(doc.name||'').split(/[\\/]/).pop().slice(0,120),step:doc.step??null};
+   if(m.groups)s.zones=m.groups.map((g,i)=>({name:g.name||'#'+(i+1),group:i,faces:g.count,enabled:true}));
    function transfer(k,group='flow',dest=k){
      const entry=v[k];
      if(entry==null||m.notes.includes('conflicting_'+k))return;
@@ -151,6 +154,70 @@
    }
    return {growth,height};
  }
+ // The zone pass is a design calculation on the same material state. It
+ // makes no inference about physical development length from part bounds.
+ function zones(state,flow,baseWall,policy,resources,lang,commonIssues){
+   const t=tr(lang),cfg=state.zoneSetup||{},rows=[];
+   const geometric=state.plans[state.active]?.model==='geometric';
+   for(const [i,z]of (state.zones||[]).entries()){
+     const group=Number.isInteger(z.group)?state.archive?.groups?.[z.group]:null;
+     const countBound=!!group&&z.faces===group.count&&state.origins?.['zone'+i+'.faces']!=='user';
+     const x=z.x??(cfg.sharedX?baseWall.values.x:null);
+     const target=z.target??state.wall.target;
+     const flowVals=flow.values;
+     const local=z.V==null?flow:{...flow,values:{rho:flowVals.rho,mu:flowVals.mu,nu:flowVals.nu,V:z.V,
+        q:flowVals.rho*z.V*z.V/2,Ma:flowVals.a?z.V/flowVals.a:null}};
+     const w=M.wall(local,{regime:state.wall.regime,fraction:state.wall.fraction,target,x,
+        tau:z.tau,friction:z.tau!=null?'shear':'estimate',actual:z.h1,policy},lang);
+     const enabled=z.enabled!==false;
+     const invalid=['x','V','tau','target','core','H','h1','rMax','faces'].filter(k=>z[k]!=null&&!pos(z[k]));
+     if(z.faces!=null&&!Number.isSafeInteger(z.faces))invalid.push('faces');
+     if((z.rMax??cfg.rMax)<1||!pos(z.rMax??cfg.rMax))invalid.push('rMax');
+     if(z.H==null&&!pos(cfg.coverage))invalid.push('coverage');
+     const values=w.ok&&flow.ok?w.values:{};
+     const H=z.H??(values.delta&&cfg.coverage?values.delta*cfg.coverage:null);
+     const h1=z.h1??values.h1,core=z.core??resources.core;
+     const sharedError=commonIssues.some(i=>i.severity==='error')||!baseWall.ok;
+     const conflict=invalid.length>0||!w.ok||!flow.ok||sharedError;
+     const consent=geometric&&enabled&&!conflict;
+     const p=consent?plan({name:z.name,model:'geometric',solve:'limit',H,h1,rMax:z.rMax??cfg.rMax},
+       w,{core,faces:z.faces,bytes:resources.bytes},policy,lang,false):null;
+     const reasons=[];
+     if(group&&!countBound)reasons.push(group.wall?t('The solved distribution covers the original '+group.count+' faces. The entered count affects the estimate only.',
+       '实算分布仍基于原 '+group.count+' 个面，手动面数仅影响设计估算。'):t('The original group has '+group.count+' faces without a verified solved Wall Y⁺ distribution.',
+       '原面组共 '+group.count+' 个面，缺少已核实的实算 Wall Y⁺。'));
+     if(!enabled)reasons.push(t('Excluded from planning','不参与铺层估算'));
+     else if(!geometric)reasons.push(t('Geometric law unconfirmed or disabled','当前增长模式未确认或不适用'));
+     else if(conflict)reasons.push(sharedError?t('Resolve invalid shared settings first.','请先更正共用设置。'):invalid.length?t('Check ','检查 ')+invalid.join(', '):t('Resolve operating conditions','请先核对工况'));
+     else{
+       if(!pos(x))reasons.push(t('Supply local x for plate estimates','平板估算还缺局部 x'));
+       if(!pos(target)&&!pos(z.h1))reasons.push(t('Set a target Y⁺ or full first height','需要目标 Y⁺ 或完整首层'));
+       if(p.issues.length)reasons.push(...p.issues.map(a=>a.message));
+       if(w.issues.some(q=>q.code==='COMPRESSIBLE'||q.code==='TRANSONIC'))
+         reasons.push(t('Check local compressibility and pressure gradients.','请核查当地可压缩性与压力梯度。'));
+       if(!w.complete&&p.N)reasons.push(t('Some wall properties remain unverified','近壁物性尚未全部核实'));
+       if(!z.faces)reasons.push(t('No face count','缺少面数'));
+     }
+     rows.push({i,name:z.name,enabled,bound:!!group,group:group?z.group:null,sourceFaces:group?.count,measured:group?.wall||null,faces:z.faces,
+       faceSource:countBound?'selected':z.faces==null?'missing':state.origins?.['zone'+i+'.faces']==='imported'?'imported':'user',
+       x,localSpeed:z.V??flowVals.V,target,rMax:z.rMax??cfg.rMax,core,
+       model:!geometric?'inactive':z.tau!=null?'shear':state.wall.regime,source:group?'native':'user',
+       assumptions:{x:z.x!=null?'zone':cfg.sharedX?'shared':'missing',velocity:z.V!=null?'zone':'freestream',
+         H:z.H!=null?'zone':'coverage',h1:z.h1!=null?'zone':'target',faces:countBound?'selected':z.faces==null?'missing':'worksheet'},
+       ...(consent?{ReX:values.ReX,cf:values.cf,delta:values.delta,y:values.y,designHeight:values.h1,tau:values.tau,uTau:values.uTau,
+          h1:p?.h1||h1,H:p?.H||H,N:p?.N,r:p?.r,hn:p?.hn,coverage:p?.coverage,transition:p?.transition,
+          cells:p?.cells,memoryMiB:p?.memoryMiB,yPlus:p?.yPlus,steps:[...w.steps,...p.steps]}:{}),
+       valid:!!(p?.ok&&p.complete),notes:reasons});
+   }
+   const live=rows.filter(x=>x.enabled);
+   const known=live.filter(z=>Number.isSafeInteger(z.cells));
+   const summed=known.reduce((s,z)=>s+z.cells,0);
+   // Only sum the entire selected stack if every contributing face block is
+   // disjoint, remains unmodified, and has a complete eligible layer estimate.
+   const complete=live.length>0&&live.length===known.length&&live.every(z=>z.bound&&z.valid&&z.faceSource==='selected')&&
+      new Set(live.map(r=>r.group)).size===live.length&&Number.isSafeInteger(summed);
+   return {rows,enabled:live.length,estimated:known.length,cells:complete?summed:null,geometric};
+ }
  function evaluate(state,lang='zh',withRows=true){
    const t=tr(lang),policy={...defaultPolicy},bad=[];
    for(const k of Object.keys(policy)){
@@ -168,25 +235,30 @@
    const active=Number.isInteger(state.active)&&plans[state.active]?state.active:0;
    const current=plans[active],invalid=issues.some(q=>q.severity==='error')||!flow.ok||!wall.ok;
    const ready=!invalid&&current.ok&&current.complete&&current.N>=2&&pos(current.r);
-   return {schema:'CFDLens.MeshDesign/1',version:'0.3.0',language:lang,inputs:state,flow,wall,resources:p,policy,issues,plans,
+   const regions=zones(state,flow,wall,policy,p,lang,issues);
+   return {schema:'CFDLens.MeshDesign/1',version:'0.3.0',language:lang,inputs:state,flow,wall,resources:p,policy,issues,plans,regions,
      active,ready,solverStarted:false,simulationModified:false,applicability:limits(lang),references:refs,...curves(current,wall)};
  }
- function copyText(d){
-   if(!d.ready)return '';
-   const a=d.plans[d.active],f=d.wall.values.fraction;
+ function copyText(d,zone=null){
+   const local=zone!==null;
+   const a=local?d.regions.rows[zone]:d.plans[d.active],f=d.wall.values.fraction;
+   if(local?(!a?.valid||!a.r||a.N<2||!d.flow.ok||!d.wall.ok||d.issues.some(x=>x.severity==='error')):!d.ready)return '';
    const lines=['STAR-CCM+ · Prism Layer Mesher · '+a.name,'Stretching Function = Geometric Progression',
      'Distribution Mode = Wall Thickness','Number of Prism Layers = '+a.N,
      'Thickness of Near Wall Prism Layer = '+shown(a.h1*1000)+' mm',
      'Prism Layer Total Thickness (Absolute) = '+shown(a.H*1000)+' mm',
      'Check only · implied adjacent ratio = '+shown(a.r)+' · y/h1 = '+shown(f)];
    if(pos(a.yPlus))lines.push('Estimated Y+ = '+shown(a.yPlus));
-   if(!pos(a.yPlus)||!pos(a.coverage)||!pos(d.wall.values.target))lines.push(tr(d.language)(
+   if(!pos(a.yPlus)||!pos(a.coverage)||!pos(local?a.target:d.wall.values.target))lines.push(tr(d.language)(
      'Geometry only. The Y+ target or boundary-layer coverage has not been checked.',
      '仅作几何参数换算，Y⁺ 目标或边界层覆盖率尚未核实。'));
    if(d.inputs.archive?.dirty)lines.push(tr(d.language)('The saved mesh operation needs updating. Generated dimensions are unverified.','存档网格操作待更新，实网格尺寸未核实。'));
    if(!d.flow.values.L&&d.inputs.archive?.notes.includes('moment_reference'))lines.push(tr(d.language)(
       'The moment reference length has not been adopted for Re.','力矩参考长度尚未用于计算 Re。'));
-   if(a.issues.length)lines.push(a.issues.map(x=>x.message).join(' '));
+   if(local){
+     lines.push(tr(d.language)('Local design. Confirm the surface and transitions to adjacent groups.','分区估算，请核实选面和邻区过渡。'));
+     if(a.notes.length)lines.push(a.notes.join(' '));
+   }else if(a.issues.length)lines.push(a.issues.map(x=>x.message).join(' '));
    lines.push(tr(d.language)('Confirm local overrides and the generated mesh. This text does not edit a case.',
      '使用壁面厚度模式时，增长率仅用来核对。请复核局部控制和实网格。'));
    return lines.join('\n');

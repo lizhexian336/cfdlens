@@ -1002,6 +1002,15 @@
      spatial(a,c);
      archiveIssues(a,s,c,facts);
      savedSolver(a,c,facts);
+     if(a.noFrame){
+       add('NO_SAVED_SECTION','missing',T('The spatial section is unavailable','当前截面不可用，已保留其他证据'),
+         T('Only separately supported records can be reviewed. No geometry preview or inferred field is used as a solved section.',
+           '仅复核有独立证据的项目。几何预览或推算数值均不能代替该时刻的求解截面。'),
+         [ev(T('Verified saved cuts','已核实截面'),0),ev(T('Volume entry available','体场目录可用'),a.noFrame.canRetry?T('Yes','是'):T('No','否'))],[],
+         [a.noFrame.canRetry?T('Select Read section on the unchanged archive when sufficient memory is available.','在原档未变化且资源允许时，点击“重新取面”。'):
+             T('Check field files and units at the desired time. Reopen the saved case to retry field registration.','检查所选时刻的场文件、单位和当前资源，重读原案以重新配对体场。')],
+         T('Confirm the region, saved time and original cell IDs on the new cut.','在新截面上核对区域、时间和原始单元号。'),{target:'record',priority:35});
+     }
      // An archived failure may only be covered by a current finding of
      // equal severity on the same observable. Keep any unmatched claim.
      const covered=k=>c.findings.some(issue=>{

@@ -212,6 +212,27 @@
         bins,step:doc.step,fieldDigest:doc.fieldDigest,face:doc.wallY.face,index:doc.wallY.index};
       else m.notes.push('invalid_yplus');
     }
+    // Surface groups have already been checked for contiguous, nonoverlapping
+    // coverage. Keep the original face IDs for inspection in the field viewer.
+    if(g?.groups?.length){
+      m.groups=g.groups.map(([raw,start,count],index)=>{
+        const name=String(raw).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,100);
+        const group={name,count,start,index};
+        if(!m.wall||count<1)return group;
+        const field=g.f.yplus,ordered=new Float64Array(count);
+        let peak=start,area=0,weighted=0;
+        for(let i=start;i<start+count;i++){
+          const y=field[i];ordered[i-start]=y;
+          if(y>field[peak])peak=i;
+          const a=g.area?.[i];
+          if(a>0){area+=a;weighted+=y*a}
+        }
+        ordered.sort();
+        group.wall={min:ordered[0],max:ordered.at(-1),median:ordered[Math.ceil(count*.5)-1],p95:ordered[Math.ceil(count*.95)-1],
+          areaMean:area?weighted/area:null,index:peak,face:g.ids[peak]};
+        return group;
+      });
+    }
   }
   async function report(d){
     check(d?.schema==='FoamLab.Result/1'&&d.version==='0.10.0'&&hex(d.run_id,32)&&hex(d.project_id,32)&&hex(d.build,16),'report');
@@ -220,12 +241,29 @@
     const provider={'STAR-CCM+':'star','OpenFOAM':'foam','VTK 体网格':'vtk'}[d.kind];
     check(typeof provider==='string'&&(!ar||provider==='star'&&ar.schema==='FoamLab.ExternalFlow/2'),'report');
     const id=rc?.source??d.surface?.sha256??ar?.source,step=rc?.step??d.surface?.step??ar?.step;
-    const evidenceOnly=!surf&&!rc&&!ar&&d.kind==='STAR-CCM+'&&d.schema==='FoamLab.Result/1'&&Array.isArray(d.evidence);
+    const noFrame=!surf&&!rc&&!ar&&d.volume_frame==null&&d.volume_frame_blob==null&&d.surface_blob==null&&Array.isArray(d.evidence);
+    const catalogOnly=noFrame&&d.first_review?.run_id===d.run_id&&d.volume?.schema==='FoamLab.VolumeCatalog/1'&&
+      d.volume.provider===provider&&Array.isArray(d.volume.sets)&&d.volume.sets.length<=512;
+    const checkPath=path=>d.evidence.some(v=>v?.path===path&&hex(v.sha256));
+    const partialFoam=catalogOnly&&provider==='foam'&&checkPath('system/controlDict')&&
+      ['system/fvSolution','system/fvSchemes','constant/polyMesh/boundary'].some(checkPath)&&
+      (!!d.first_review.snapshot_note||!!d.field_rejection||!!d.plane_reason);
+    const partialVtk=catalogOnly&&provider==='vtk'&&hex(d.desktop_source)&&d.evidence.some(v=>v?.sha256===d.desktop_source)&&
+      d.volume.sets.some(v=>v.sha256===d.desktop_source&&index(v.volume_cell_count)&&v.volume_cell_count>0);
+    const evidenceOnly=noFrame&&(d.kind==='STAR-CCM+'||partialFoam||partialVtk);
     check(evidenceOnly||hex(id)&&(!ar||(ar.source===id&&ar.step===step))&&(!d.scene_source_sha256||id===d.scene_source_sha256),'source');
     const doc={family:'JSON',name:String(d.name||'FoamLab').slice(0,105),step,identity:id,
       alpha:number(ar?.alpha_deg)?ar.alpha_deg:null,mach:number(ar?.mach)?ar.mach:null,speed:number(ar?.speed)?ar.speed:null,
       cells:index(ar?.cells)?ar.cells:null,matched:null,mass:number(ar?.mass_fraction)&&ar.mass_fraction>=0?ar.mass_fraction:null,cache:{}};
     let verifiedPlane=null,verifiedWall=null;
+    if(partialFoam||partialVtk){
+      doc.noFrame={canRetry:d.volume.sets.length>0,kind:provider};
+      // File evidence remains useful even if the optional plane could not
+      // be registered. Never treat a missing capture as a verified cut.
+      const counts=(d.metrics||[]).filter(r=>r?.key==='indexed_cells');
+      if(partialFoam&&counts.length===1&&index(counts[0].value))doc.cells=counts[0].value;
+      if(partialVtk)doc.identity=d.desktop_source;
+    }
     if(provider==='star'&&d.mesh_controls!=null){
       try{
         doc.mesh=await meshSettings(d,id);

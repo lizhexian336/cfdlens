@@ -71,4 +71,17 @@ assert.deepEqual(findings.find(q=>q.code==='SHORT_HISTORY').evidence.map(r=>r.va
 assert.equal(findings.find(q=>q.code==='NO_RESIDUALS').evidence[0].value,1);
 assert.equal(findings.find(q=>q.code==='SAVED_LOAD_VARIATION').step,148);
 assert(!findings.some(q=>q.code==='LOAD_DRIFT'));
-console.log('PASS: separate source checks for linear solves, local fluxes, solver events and recorded force endpoints.');
+(async()=>{
+ const skeleton={...flowCase(),version:'0.10.0',run_id:'a'.repeat(32),project_id:'b'.repeat(32),build:'1'.repeat(16),
+   volume:{schema:'FoamLab.VolumeCatalog/1',provider:'foam',sets:[]},
+   first_review:{run_id:'a'.repeat(32),project_id:'b'.repeat(32),snapshot_note:'Section deferred.'}};
+ delete skeleton.volume_frame;
+ skeleton.evidence.push(file('system/controlDict'));
+ const recovered=D.diagnose(await CFDInput.report(skeleton));
+ assert(recovered.issues.some(v=>v.code==='NO_SAVED_SECTION'));
+ assert(recovered.issues.some(v=>v.code==='FOAM_PRESSURE_TOLERANCE'));
+ assert(!recovered.designApproval);
+ await assert.rejects(()=>CFDInput.report({...skeleton,volume_frame_blob:'orphan'}),/source/);
+ await assert.rejects(()=>CFDInput.report({...skeleton,evidence:[]}),/source/);
+ console.log('PASS: linear and local evidence, solver events, force endpoints and archives without a cut.');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -62,7 +62,7 @@
  function origin(state,area,k){
    const item=state.origins?.[area+'.'+k];
    if(item)return item;
-   if(area==='policy'||(area==='flow'&&['R','gamma','T0','mu0','S','tolerance'].includes(k))||(area==='wall'&&['fraction','useL'].includes(k)))return 'default';
+   if(area==='policy'||area==='zoneSetup'||(area==='flow'&&['R','gamma','T0','mu0','S','tolerance'].includes(k))||(area==='wall'&&['fraction','useL'].includes(k)))return 'default';
    return state.example?'preset':'user';
  }
  function table(header,rows,cls=''){
@@ -145,6 +145,35 @@
    const {t,label}=text(d.language);
    return table([t('Metric','比较项'),...d.plans.map(x=>x.name)],metrics.map(k=>[label(k),...d.plans.map(x=>value(k,x[k]))]),'md-compare');
  }
+ function regionTable(d){
+   const {t}=text(d.language),z=d.regions;
+   if(!z.rows.length)return '';
+   const row=v=>[v.name,value('x',v.x,6),num(v.target,5),value('h1',v.h1,6),value('H',v.H,6),num(v.N),num(v.r,7),num(v.yPlus,5),num(v.measured?.p95,5),num(v.measured?.max,6)];
+   const detail=v=>[v.name,!v.enabled?t('Excluded','不参与'):v.valid?t('Calculated','已估算'):t('Check inputs','待核实'),
+     value('V',v.localSpeed,6),value('hn',v.hn,6),value('coverage',v.coverage,5),num(v.transition,5),num(v.sourceFaces,12),num(v.faces,12),
+     v.faceSource==='selected'?t('Saved group','已选面组'):v.faceSource==='user'?t('User','手动'):v.faceSource==='imported'?t('Worksheet','计算单'):'—',num(v.cells,12),num(v.memoryMiB,6)];
+   return '<div class="md-zsummary">'+t('Included regions ','参与区域 ')+z.enabled+'　·　'+t('With a count estimate ','可估单元数 ')+z.estimated+
+     (z.cells==null?'':'　·　'+t('Estimated prisms on selected faces ','已选壁面预计棱柱单元 ')+z.cells)+'</div>'+
+     table([t('Region','区域'),'x',t('Target Y⁺','目标 Y⁺'),'h₁','H','N','r',t('Est. Y⁺','预计 Y⁺'),t('Solved P95','实算 P95'),t('Solved max','实算最大值')],z.rows.map(row),'md-compare')+
+     '<h3>'+t('Core transition and cost','核心过渡与资源估算')+'</h3>'+
+     table([t('Region','区域'),t('Design','铺层'),'V','hₙ','H / δ₉₉','Δcore/hₙ',t('Original faces','原面数'),t('Plan faces','设计面数'),t('Count from','面数来源'),t('Est. cells','估算单元'),'MiB'],z.rows.map(detail),'md-compare')+
+     '<p class="md-hint">'+t('Region estimates share the material properties. Local x starts at the physical boundary-layer origin. Face counts come from a selected surface or an explicit entry. The total covers only disjoint, unchanged, fully parameterized saved groups.',
+       '各区共用物性。局部 x 从边界层起点量取。面数来自已选壁面或手动输入，只有互不重叠、未修改面数且输入完整的存档面组才自动合计。')+'</p>';
+ }
+ function regionReport(d){
+   const {t}=text(d.language),z=d.regions;
+   if(!z.rows.length)return '';
+   const cfg=d.inputs.zoneSetup;
+   return '<h2>'+t('Wall regions and local controls','壁面分区与局部控制')+'</h2>'+
+     '<p>'+t('Nominal geometric design only. No surface or volume cells were generated.','仅作几何级数铺层设计，未生成表面或体网格。')+
+     ' H / δ₉₉ = '+num(cfg.coverage)+' · rmax = '+num(cfg.rMax)+'</p>'+regionTable(d)+
+     z.rows.map(v=>'<h3>'+esc(v.name)+'</h3><p>'+esc(v.notes.join(' '))+'</p>'+
+       '<p>'+esc(t('Region lengths and sizing targets describe a design assumption. The solved values come only from the linked field.','局部长度及设计目标属于试算输入。实算分布仅来自配对的已保存场。'))+'</p>'+
+       (v.enabled&&v.steps?.length?'<p>'+esc(t('Local edge speed','局部参考速度'))+' '+esc(value('V',v.localSpeed))+' · '+
+         esc(t('Core spacing','核心法向尺寸'))+' '+esc(value('core',v.core))+' · rmax = '+num(v.rMax)+'</p>'+
+         (v.assumptions.H==='coverage'&&v.delta?'<p>H = '+num(cfg.coverage)+' × '+num(v.delta)+' m = '+num(v.H)+' m</p>':'')+
+         detailSteps(v.steps,d.language):'')).join('');
+ }
  function refs(d){
    const {t}=text(d.language);
    return '<ul class="md-refs">'+d.references.map(([k,name,url,hint])=>'<li><b>['+esc(k)+']</b> '+(url?'<a target="_blank" rel="noreferrer noopener" href="'+esc(url)+'">'+esc(name)+'</a>':esc(name))+' · '+esc(hint)+'</li>').join('')+
@@ -199,6 +228,15 @@
      for(const line of sourceNotes(d))row('source',line);
    }else row('missing',t('No linked solved wall distribution or native settings.','未关联原生设置和已求解壁面分布。'));
    for(const v of d.applicability)row('scope',v);
+   if(d.regions.rows.length){
+     row('zone_settings','H/delta',d.inputs.zoneSetup.coverage,'rMax',d.inputs.zoneSetup.rMax,'sharedX',d.inputs.zoneSetup.sharedX);
+     const ids=['name','enabled','valid','source','x','localSpeed','target','ReX','cf','tau','uTau','delta','h1','H','rMax','N','r','hn','coverage','yPlus','core','transition','sourceFaces','faces','faceSource','cells'];
+     row('wall_region',...ids,'solved_p95','solved_max','notes');
+     for(const z of d.regions.rows){
+       row('wall_region',...ids.map(k=>z[k]),z.measured?.p95,z.measured?.max,z.notes.join(' '));
+       for(const x of z.steps||[])row('zone_step',z.name,x.key,x.value,x.unit,x.formula,x.substitution,x.description,x.ref);
+     }
+   }
    for(const a of d.references)row('reference',...a);
    row('plan','name',...metrics);
    for(const p of d.plans)row('plan',p.name,...metrics.map(k=>p[k]));
@@ -224,7 +262,7 @@
     warnings(d.issues,d.language)+'<h2>'+t('Design comparison','方案比较')+'</h2>'+compare(d)+
     '<p>'+t('Geometric relation for layer i','第 i 层的几何关系')+'　hᵢ = h₁rⁱ⁻¹ · Hᵢ = Σⱼ₌₁ⁱ hⱼ · yᵢ = Hᵢ₋₁ + f hᵢ · f = '+num(d.wall.values.fraction)+'</p>'+
     (d.ready?'<h3>'+t('STAR-CCM+ settings for review','STAR-CCM+ 建议参数')+'</h3><pre style="white-space:pre-wrap">'+esc(D.copyText(d))+'</pre>':'<p class="md-note">'+t('No transferable geometric setting for the selected plan.','当前方案尚无可复制的几何级数设置。')+'</p>')+
-    '<h2>'+t('Case evidence','案例依据')+'</h2>'+native(d)+'<h2>'+t('Inputs and adjustable guides','输入与可调提示线')+'</h2>'+
+    regionReport(d)+'<h2>'+t('Case evidence','案例依据')+'</h2>'+native(d)+'<h2>'+t('Inputs and adjustable guides','输入与可调提示线')+'</h2>'+
     table([t('Section','类别'),t('Parameter','参数'),t('Value','输入值'),t('Unit','单位'),t('Source','来源')],entries(d))+
     '<h2>'+t('Computed curves','计算曲线')+'</h2><div class="charts">'+plots.print(d,{zh,log,key:'r'})+'</div>'+parts+
     '<h2>'+t('Applicability and checks still required','适用条件与待验证项')+'</h2><ul>'+d.applicability.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
@@ -260,8 +298,19 @@
      const z=s.plans[i];fill(z.name,z,p,['h1','H','N','r','rMax']);
      z.model=choice(p.model,['geometric','tanh','unknown']);z.solve=choice(p.solve,Object.keys(D.modes));z.link=choice(p.link,[true,false]);
    }
+   if(a.zones!=null){
+     if(!Array.isArray(a.zones)||a.zones.length>160)throw Error('worksheet');
+     fill('zoneSetup',s.zoneSetup,a.zoneSetup,['coverage','rMax']);
+     s.zoneSetup.sharedX=choice(a.zoneSetup.sharedX,[true,false]);
+     for(const [i,z]of a.zones.entries()){
+       if(!z||typeof z.name!=='string'||z.name.length>100||/[\0-\x1f]/.test(z.name))throw Error('worksheet');
+       const item={name:z.name,enabled:z.enabled!==false};
+       fill('zone'+i,item,z,['x','V','target','tau','h1','H','core','rMax','faces']);
+       s.zones.push(item);
+     }
+   }
    s.active=choice(a.active,[0,1,2,3]);s.restored=true;return s;
  }
- const api=Object.freeze({text,origin,value,num,unitFor,symbol,table,detailSteps,sourceRows,sourceNotes,native,layers,compare,refs,warnings,metrics,report,json,csv,restore});
+ const api=Object.freeze({text,origin,value,num,unitFor,symbol,table,detailSteps,sourceRows,sourceNotes,native,layers,compare,regionTable,refs,warnings,metrics,report,json,csv,restore});
  if(node)module.exports=api;else root.CFDMeshReport=api;
 })(globalThis);
