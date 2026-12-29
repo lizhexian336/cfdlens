@@ -3,7 +3,7 @@
 const native=window.chrome?.webview;
 if(native){
  const desk=$('desktop'),S=k=>document.getElementById('d'+k);
- let active='',activeHash='',record=null,working=false,problems=[],pending=null,loaded=0;
+ let active='',activeHash='',record=null,working=false,problems=[],pending=null,loaded=0,savedMessage='';
  const dictionary={
    select:['Analyze CFD case','一键工程分析'],folder:['OpenFOAM folder','OpenFOAM 目录'],open:['Reopen','重开记录'],
    export:['Full report JSON','完整报告 JSON'],cut:['Read section','重新取面'],random:['Random position','随机位置'],
@@ -11,7 +11,7 @@ if(native){
  };
  const send=(op,obj={})=>{
    if(working)return;
-   working=true;loaded=0;problems=[];S('error').textContent='';
+   working=true;loaded=0;problems=[];savedMessage='';S('error').textContent='';
    S('progress').textContent=T('Working…','处理中…');lock(true);
    native.postMessage(JSON.stringify({op,...obj}));
  };
@@ -145,8 +145,10 @@ if(native){
      S('open').hidden=S('list').hidden=!d.rows.length;
    }else if(d.op==='savedFile'){
      const msg=T('Saved · ','已保存 · ')+d.file;
-     S('progress').textContent=msg;
-     if(mode==='mesh'&&$('mdNotice')){$('mdNotice').textContent=msg;$('mdNotice').hidden=false}
+     if(mode==='mesh'&&$('mdNotice')){
+       $('mdNotice').textContent=msg;$('mdNotice').hidden=false;$('mdNotice').classList.remove('bad');
+       S('progress').textContent='';
+     }else savedMessage=S('progress').textContent=msg;
    }else if(d.op==='saveError'){
      const msg=T('Save failed · ','保存失败 · ')+d.reason;S('error').textContent=msg;
      if(mode==='mesh'&&$('mdNotice')){$('mdNotice').textContent=msg;$('mdNotice').hidden=false}
@@ -158,7 +160,7 @@ if(native){
      S('error').textContent=problems.join('\n')+'\n'+T('Check the displayed case name. Only confirmed analyses can be recut or exported as full records.',
        '请核实当前显示的案例名称。只有已核验记录可重新取面或导出完整报告。');
    }else if(d.op==='idle'){
-     S('progress').textContent=loaded?T(loaded+' reviewed',loaded+' 条已完成诊断'):'';
+     S('progress').textContent=loaded?T(loaded+' reviewed',loaded+' 条已完成诊断'):savedMessage;
      working=false;lock(false);
    }
  });

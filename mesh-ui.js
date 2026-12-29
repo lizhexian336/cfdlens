@@ -34,7 +34,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
  function render(doc,chinese){
    const prev=caseKey;
    caseDoc=doc?.mesh?doc:null;
-   const key=caseDoc?caseDoc.run||caseDoc.mesh.source:'manual';
+   const key=caseDoc?[caseDoc.run,caseDoc.mesh.source,caseDoc.fileDigest,caseDoc.mesh.digest,caseDoc.mesh.state].join('|'):'manual';
    if(prev!==key||!state){
      stash();caseKey=key;
      const saved=forms.get(key);

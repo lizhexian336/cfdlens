@@ -9,12 +9,16 @@ def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
 def check(ok,why):
  if not ok:raise ValueError(why)
 check(not(src/'LocalData').exists(),'Only package a fresh build')
-for name in ('CFDLens.exe','worker.py','engine/core.pyc','ui/app.js','runtime/python.exe','runtime/LICENSE.txt','WebView2-LICENSE.txt','WebView2-NOTICE.txt'):
+for name in ('CFDLens.exe','worker.py','engine/core.pyc','engine/mesh_archive.py','ui/app.js','ui/mesh.js','ui/mesh-ui.js','ui/mesh-ui.css','ui/mesh-plots.js','ui/mesh-design.js','ui/mesh-report.js','runtime/python.exe','runtime/LICENSE.txt','WebView2-LICENSE.txt','WebView2-NOTICE.txt'):
  check((src/name).is_file(),name)
 subprocess.run([str(src/'runtime/python.exe'),'-I','-B','-X','utf8','-c',"import sys;sys.path.insert(0,'engine');import core,adapters.cut_worker,adapters.volume_star,adapters.screening,adapters.aero_metrics,adapters.wall_archive,adapters.volume_vtk,adapters.volume_foam"],cwd=src,check=True)
 shutil.copyfile(here/'Desktop.md',src/'START-HERE.md')
 files=[p for p in src.rglob('*') if p.is_file()]
-check(all(p.suffix.lower()not in ['.sim','.key','.pem','.sqlite','.db','.csv','.log','.meta'] and p.resolve()==p for p in files),'Unexpected member')
+blocked={'.sim','.key','.pem','.sqlite','.db','.csv','.log','.meta','.json','.jsonl','.diagnosis','.record','.vtk','.vtu','.foam','.pdf'}
+check(all(p.suffix.lower() not in blocked and not p.is_symlink() and p.resolve()==p for p in files),'Unexpected member')
+static=json.loads((here.parent/'release/web-files.json').read_text('utf8'))
+check({p.relative_to(src/'ui').as_posix()for p in (src/'ui').rglob('*')if p.is_file()}==set(static),'Unexpected UI payload')
+check(not any(p.name.lower()=='localdata' for p in src.rglob('*')),'Private history detected')
 items={p.relative_to(src).as_posix():sha(p) for p in files}
 manifest=src/'SHA256SUMS.txt';manifest.write_bytes(''.join(v+'  '+k+'\n'for k,v in sorted(items.items())).encode())
 prefix='CFDLens-Desktop-0.3.0-win-x64'

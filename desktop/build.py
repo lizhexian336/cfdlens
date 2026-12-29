@@ -16,6 +16,8 @@ with zipfile.ZipFile(py)as z:z.extractall(dest/'runtime')
 with zipfile.ZipFile(sdk)as z:
  for rel in ['lib/net462/Microsoft.Web.WebView2.WinForms.dll','lib/net462/Microsoft.Web.WebView2.Core.dll','runtimes/win-x64/native/WebView2Loader.dll','LICENSE.txt','NOTICE.txt']:
   (dest/(('WebView2-'if rel.endswith('.txt')else '')+Path(rel).name)).write_bytes(z.read(rel))
+if hashlib.sha256((base/'engine.zip').read_bytes()).hexdigest()!='54ed7dadefa182513ed6ba4c5f7715cb9a9fb1946a9a53a3a0fca8813208ad3d':
+ raise ValueError('Unexpected desktop reader build')
 with zipfile.ZipFile(base/'engine.zip')as z:
  assert all(re.fullmatch(r'[A-Za-z_0-9/]+\.pyc',p)for p in z.namelist())
  z.extractall(dest/'engine')

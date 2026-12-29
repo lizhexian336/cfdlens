@@ -24,7 +24,7 @@ jobs:
       - name: Verify data and build both browser downloads
         run: |
           set -euo pipefail
-          node tests/check.cjs
+          node tests/run.cjs
           version="$(cat release/WEB_VERSION)"
           [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
           grep -Fq "Web v$version" index.html

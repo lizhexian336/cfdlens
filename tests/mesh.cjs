@@ -41,6 +41,14 @@ const su=M.flow({...input,mu:undefined,viscosity:'sutherland'});
 near(su.values.mu,1.84591625119758e-5);near(M.flow({viscosity:'sutherland',mu:su.values.mu}).values.T,300);
 const corr=M.flow({P:su.values.P,L:input.L,Ma:.75,Re:3e6,viscosity:'sutherland'});
 near(corr.values.T,300);near(corr.values.rho,su.values.rho);
+const airSet={Ma:.75,L:.1412,rho:1.5135072896781112,Re:3014893.0084934365,viscosity:'sutherland'};
+const coupled=M.flow(airSet);near(coupled.values.T,300);near(coupled.values.mu,su.values.mu);
+has(M.flow({...airSet,Re:2159791.775090327}),'SUTHERLAND_BOUND');
+for(const T of [180,235,300,500,1270]){
+ const a=M.flow({T,rho:.9,Ma:.45,L:1.1,viscosity:'sutherland'});
+ const b=M.flow({Re:a.values.Re,rho:.9,Ma:.45,L:1.1,viscosity:'sutherland'});
+ near(b.values.T,T);near(b.values.V,a.values.V);
+}
 has(M.flow({...input,viscosity:'sutherland'}),'CONFLICT');
 const fixed=M.flow({V:25,rho:1.2,L:1,mu:1.8e-5,medium:'fixed'});
 near(fixed.values.Re,1.2*25/1.8e-5);yes(!fixed.values.T&&!fixed.values.Ma,'fixed density');
@@ -86,6 +94,10 @@ has(M.prism({solve:'check',N:3,r:1,H:4,h1:1}),'CLOSURE');
 has(M.prism({solve:'H',N:3,r:1,H:4,h1:1}),'OVERDEFINED');
 has(M.prism({model:'tanh',solve:'H',N:3,r:1,h1:.1}),'NON_GEOMETRIC');
 const one=M.prism({solve:'limit',H:1,h1:1,rMax:1.2});has(one,'NON_UNIQUE');near(one.rows[0].center,.5);
+yes(one.complete&&one.values.r==null,'single layer has no rate');
+const nonunique=M.prism({solve:'r',N:1,H:1,h1:1});
+yes(!nonunique.complete&&nonunique.values.r==null,'inverting the rate still requires a second layer');
+has(M.prism({solve:'N',r:.8,h1:2e-6,H:1e-5}),'NO_LAYERS');
 const design=D.example();design.resources={faces:20000,core:.001,bytes:4096};
 const d=D.evaluate(design),p=d.plans[0];near(p.cells,360000);near(p.memoryMiB,1406.25);near(p.transition,.001/p.hn);
 yes(p.issues.some(i=>i.code==='GROWTH')&&p.issues.some(i=>i.code==='COVERAGE')&&p.issues.some(i=>i.code==='JUMP'),'advisory risks');

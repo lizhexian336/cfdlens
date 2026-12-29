@@ -187,7 +187,20 @@
        if(v.T)assign('mu',S(v.T),'μ = μref (T/Tref)^1.5 (Tref + S)/(T + S)',
          n('mu0')+' × ('+n('T')+'/'+n('T0')+')^1.5 × ('+n('T0')+' + '+n('S')+') / ('+n('T')+' + '+n('S')+')',['T','mu0','T0','S'],'suth');
        else if(v.mu)invert('μ(T) = μ',v.mu,S,['mu'],'μ(T) = '+n('mu'));
-       else if(gas&&v.P&&(v.nu||v.Re&&v.L&&(v.V||v.Ma))){
+       else if(gas&&v.Ma&&v.rho&&v.Re&&v.L){
+         // With a prescribed density and Mach number V is proportional
+         // to sqrt(T). The Sutherland denominator leaves a finite lower
+         // bound on Re even as temperature tends to infinity.
+         const C=v.rho*v.Ma*Math.sqrt(v.gamma*v.R)*v.L*v.T0**1.5/(v.mu0*(v.T0+v.S));
+         if(!positive(C)||v.Re<=C||close(v.Re,C,16*EPS))fail('SUTHERLAND_BOUND',['Re','Ma','rho','L'],
+           t('No finite positive temperature. The given Re must exceed the Sutherland lower bound ',
+             '按当前密度、马赫数与黏度模型，有限正温度要求 Re 大于下界 ')+fmt(C)+t('. Check the length and units.','，请核对特征长度和单位。'),
+           {supplied:v.Re,lowerBound:C});
+         else assign('T',v.S*C/(v.Re-C),'Re = C(1 + S/T), C = ρ Ma √(γR) L Tref^1.5 / [μref (Tref + S)]',
+           'T = '+n('S')+' × '+fmt(C)+' / ('+n('Re')+' − '+fmt(C)+')',['Re','rho','L','Ma'],'suth',
+           t('Solve the coupled Mach, Reynolds and Sutherland relations. Check the air model at the resulting temperature.',
+             '联立马赫数、雷诺数和 Sutherland 关系，需核实该温度下的空气物性适用性。'));
+       }else if(gas&&v.P&&(v.nu||v.Re&&v.L&&(v.V||v.Ma))){
          const root=!v.nu&&!v.V,a=root?v.Ma*Math.sqrt(v.gamma*v.R):v.V;
          const b=v.P*(v.nu||a*v.L/v.Re)/v.R;
          invert(root?'√T·μ(T) = P·Ma·√(γR)·L/(R·Re)':'T·μ(T) = P·ν/R',b,T=>S(T)*(root?Math.sqrt(T):T),

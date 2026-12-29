@@ -157,7 +157,7 @@ class Lens : Form {
    }
  }
  async Task SavePdf(){
-   using(var d=new SaveFileDialog{Filter="PDF|*.pdf",FileName="CFDLens-review.pdf",DefaultExt="pdf",OverwritePrompt=true}){
+   using(var d=new SaveFileDialog{Filter="PDF|*.pdf",FileName="CFDLens-review-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".pdf",InitialDirectory=ExportFolder(),DefaultExt="pdf",OverwritePrompt=true}){
      if(d.ShowDialog(this)!=DialogResult.OK)return;
      if(File.Exists(d.FileName)||!d.FileName.EndsWith(".pdf",StringComparison.OrdinalIgnoreCase))
        throw new Exception("Choose a new PDF filename / 请选择新 PDF 文件名");
@@ -176,7 +176,7 @@ class Lens : Form {
        if(!await c.PrintToPdfAsync(temp,settings))throw new Exception("PDF export failed / PDF 导出未成功");
        CheckFile(temp,128*1024*1024);
        File.Copy(temp,d.FileName,false);
-       Send(new{op="pdfDone"});
+       Send(new{op="savedFile",file=d.FileName});
      }catch(Exception ex){failure=ex;}
      try{await c.ExecuteScriptAsync("window.CFDLensPrint(false)");}
      finally{if(File.Exists(temp))File.Delete(temp);}
@@ -210,11 +210,11 @@ class Lens : Form {
       if(m.id!=activeId||m.sha256!=activeHash)throw new Exception("Reopen the correct record / 请重开目标记录");
     }
     if(m.op=="export"){
-      using(var d=new SaveFileDialog{Filter="CFD report|*.json",FileName="CFDLens-"+m.id.Substring(0,10)+".json",DefaultExt="json"}){
+      using(var d=new SaveFileDialog{Filter="CFD report|*.json",FileName="CFDLens-"+m.id.Substring(0,10)+"-"+DateTime.Now.ToString("HHmmss")+".json",InitialDirectory=ExportFolder(),DefaultExt="json"}){
        if(d.ShowDialog(this)==DialogResult.OK){
          if(File.Exists(d.FileName))throw new Exception("Choose a new file name / 请选择新文件名");
          string req=json.Serialize(new {op="export",id=m.id,sha256=activeHash,signature=activeReceipt,target=d.FileName});
-         await Task.Run(()=>Worker(req));Send(new{op="exportDone"});
+         await Task.Run(()=>Worker(req));Send(new{op="savedFile",file=d.FileName});
        }
       }return;
     }
