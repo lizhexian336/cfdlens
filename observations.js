@@ -581,31 +581,69 @@
    const source=k=>String(flag(k)?.source||'').split(/[\\\/]/).at(-1).slice(0,92).replace(/[\x00-\x1f]/g,' ');
    const status=k=>flag(k)?.status;
    if(d.kind==='OpenFOAM'){
+     // The case identity is a multi-file digest. Match each claim to its
+     // individual evidence file, record range and saved time before using it.
+     const files=new Map();
+     for(const e of d.evidence||[])if(typeof e?.path==='string'&&hex(e.sha256))files.set(e.path,files.has(e.path)?null:e.sha256);
+     const backed=file=>!!files.get(file);
+     const poly=k=>backed('constant/polyMesh/'+k)||backed('constant/polyMesh/'+k+'.gz');
+     const log=metricRow('segment_count')?.source,seg=d.solver_segments?.[0];
+     const traces=new Map(d.curves.map(row=>[row.key,row]));
+     const hasLog=backed(log)&&/^log(?:[.][A-Za-z0-9_.-]+)?$/.test(log)&&idx(seg?.first)&&idx(seg?.last)&&seg.last>=seg.first;
+     const fromLog=(key,range=false)=>{
+       const row=traces.get(key);
+       if(!hasLog||!row||row.unit!=='')return false;
+       const mark=/^([^:]+):(\d+)[–-](\d+)$/.exec(row.source);
+       return !!mark&&mark[1]===log&&Number(mark[2])>=(range?seg.first:0)&&Number(mark[3])<=seg.last&&Number(mark[3])>=Number(mark[2])&&
+         (!range||Number(mark[2])===seg.first&&Number(mark[3])===seg.last);
+     };
+     const savedName=d.volume_frame?.receipt?.time_name;
      const mode=metricRow('ddt')?.value;
      const transient=status('HIST.STEADY')==='NOT_APPLICABLE'||mode==='Euler'||mode==='backward';
      const result={mode:transient?'transient':mode==='steadyState'?'steady':'unknown'};
      if(status('MASS.CYCLIC')&&metric('phi_in')==null)result.closed=true;
-     if(status('MESH.CHECK')==='FAIL'){
+     const checkFile=String(flag('MESH.CHECK')?.source||'').split(':')[0];
+     if(status('MESH.CHECK')==='FAIL'&&backed(checkFile)&&/^log[.]checkMesh(?:[.]gz)?$/i.test(checkFile)){
        result.badMesh=true;
        result.meshProof={line:source('MESH.CHECK'),sets:[],metrics:[]};
        const groups=['highAspectRatioCells','nonOrthoFaces','underdeterminedCells','concaveCells','lowQualityTetFaces','twoInternalFacesCells','shortEdges'];
        for(const group of groups){
          const value=metric('set_'+group);
-         if(idx(value)&&value>0)result.meshProof.sets.push({group,count:value});
+         if(idx(value)&&value>0&&poly('sets/'+group)&&metricRow('set_'+group).source?.replace(/\.gz$/,'')==='constant/polyMesh/sets/'+group)result.meshProof.sets.push({group,count:value});
        }
        for(const key of ['max_ar','nonorth','skew','min_volume','determinant','cells','indexed_cells','nonpositive_cells']){
          const v=metricRow(key);
+         if(v?.source==='constant/polyMesh'?!['points','faces','owner','neighbour','boundary'].every(poly):!String(v?.source).startsWith(checkFile+':'))continue;
          if(number(v?.value))result.meshProof.metrics.push({key,value:v.value,unit:String(v.unit||'').slice(0,18),source:String(v.source||'').split(/[\\\/]/).at(-1).slice(0,72)});
        }
      }
-     if(status('MESH.CHECK')==='INCOMPLETE')result.meshGap=true;
+     if(status('MESH.CHECK')==='INCOMPLETE'||status('MESH.CHECK')==='FAIL'&&!result.badMesh)result.meshGap=true;
      const flows=['phi_in','phi_out','phi_error'].map(k=>metric(k));
      const unit=metricRow('phi_in')?.unit;
-     if(flows.every(number)&&flows[0]>0&&flows[1]>=0&&['m³/s','kg/s'].includes(unit)&&unit===metricRow('phi_out')?.unit){
+     const phi=metricRow('phi_in')?.source;
+     const boundPhi=backed(phi)&&/^[+-]?[\d.eE+-]+\/phi(?:\.gz)?$/.test(phi)&&
+       (savedName==null||String(savedName)===phi.split('/')[0])&&['phi_out','phi_error'].every(k=>metricRow(k)?.source===phi)&&
+       (!flag('MASS.BALANCE')||flag('MASS.BALANCE').source===phi);
+     if(boundPhi&&flows.every(number)&&flows[0]>0&&flows[1]>=0&&['m³/s','kg/s'].includes(unit)&&unit===metricRow('phi_out')?.unit&&metricRow('phi_error')?.unit===''){
        const [input,output,fraction]=flows;
        const computed=Math.abs(input-output)/(.5*(input+output));
        matches(fraction,computed,'phi.budget',null,1e-5,1e-9);
-       result.phi={input,output,fraction:computed,unit,cell:metric('phi_cell_worst_id'),peak:metric('phi_cell_worst_abs'),l1:metric('phi_cell_l1'),location:source('MASS.BALANCE')};
+       const scale=Math.max(input,output),net=output-input,at=Number(savedName);
+       const patches=d.metrics.filter(x=>x.key.startsWith('phi_patch_')&&x.source===phi&&x.unit===unit);
+       if(patches.length&&patches.every(x=>number(x.value))){
+         const sum=patches.reduce((z,x)=>z+x.value,0);
+         matches(net,sum,'phi.patch_budget',at,1e-6,scale*1e-10);
+       }
+       const cellNet=metric('phi_cell_net',unit);
+       if(number(cellNet)&&metricRow('phi_cell_net').source===phi)
+         matches(net,cellNet,'phi.cell_budget',at,1e-6,scale*1e-10);
+       const local=(k,u=unit)=>metricRow(k)?.source===phi?metric(k,u):null;
+       const cell=local('phi_cell_worst_id',''),peak=local('phi_cell_worst_abs'),l1=local('phi_cell_l1');
+       const cells=[metric('cells'),metric('indexed_cells'),doc.cache.cut?.volume_cell_count].filter(x=>idx(x)&&x>0);
+       const paired=cells.length&&idx(cell)&&cells.every(n=>n===cells[0]&&cell<n)&&number(peak)&&peak>=0&&
+          (!number(l1)||peak<=l1*(1+1e-8));
+       result.phi={input,output,fraction:computed,unit,cell:paired?cell:null,peak:paired?peak:null,l1,location:phi,
+         cellGap:!paired&&!!(metricRow('phi_cell_worst_id')||metricRow('phi_cell_worst_abs'))};
      }
      // fvSolution entries are kept as literal dictionary tokens in legacy archives.
      const control=k=>{
@@ -616,15 +654,22 @@
      };
      const tolerance=control('p_tolerance'),relative=control('p_relTol'),cap=control('p_maxIter');
      const p=series('residual_p'),f=series('final_p'),it=series('p_linear_iter'),ratio=series('p_tolerance_fraction');
-     if(p&&f&&it&&p.length===f.length&&p.length===it.length&&
+     const settings=metricRow('p_tolerance')?.source;
+     const boundLinear=fromLog('residual_p',true)&&fromLog('final_p',true)&&traces.get('p_linear_iter')?.source===log&&traces.get('p_linear_iter')?.unit==='次'&&
+       /^system\/fvSolution(?:\.gz)?$/.test(settings)&&backed(settings)&&['p_tolerance','p_relTol','p_maxIter'].every(k=>metricRow(k)?.source===settings&&metricRow(k).unit==='')&&
+       (!ratio||traces.get('p_tolerance_fraction').source===settings+' / '+log&&traces.get('p_tolerance_fraction').unit===''&&ratio.length===p?.length)&&
+       p?.length===seg.count&&seg.completed===seg.count&&seg.open_steps===0&&p?.[0]?.[0]===seg.lower&&p?.at(-1)?.[0]===seg.upper;
+     if(boundLinear&&p&&f&&it&&p.length===f.length&&p.length===it.length&&
         number(tolerance)&&number(relative)&&tolerance>0&&relative>=0&&Number.isSafeInteger(cap)&&cap>0&&
         d.solver_segments?.length===1&&metric('segment_count')===1&&status('SOLVER.P_LIMIT')){
-       let missed=0,limited=0,worst=null;
+       let missed=0,limited=0,worst=null,peak=0;
        for(let i=0;i<p.length;i++){
          const [t,x]=p[i],[u,y]=f[i],[v,n]=it[i];
-         requireValue(u===t&&v===t&&x>=0&&y>=0&&idx(n),'p.trace');
+         requireValue(u===t&&v===t&&x>=0&&y>=0&&idx(n)&&n<=cap,'p.trace',n,cap,t);
+         requireValue(t>=seg.lower&&t<=seg.upper,'p.time',t,seg.upper);
          const bound=Math.max(tolerance,x*relative),multiple=y/bound;
          requireValue(number(multiple),'p.tolerance');
+         peak=Math.max(peak,multiple);
          if(ratio?.length===p.length){
            same(ratio[i][0],t,'p.ratio.time');
            matches(multiple,ratio[i][1],'p.ratio',t,1e-5,1e-10);
@@ -634,10 +679,16 @@
            if(!worst||multiple>worst.multiple)worst={label:t,initial:x,final:y,iterations:n,bound,multiple};
          }
        }
-       result.linear={tolerance,relative,cap,missed,limited,count:p.length,worst};
+       for(const [k,x]of [['p_tolerance_misses',missed],['p_capped_misses',limited],['p_tolerance_peak',peak]]){
+         if(!metricRow(k))continue;
+         same(metricRow(k).source,settings+' / '+log,'p.evidence.'+k);
+         matches(metric(k),x,'p.summary.'+k,worst?.label,1e-7,1e-11);
+       }
+       result.linear={tolerance,relative,cap,missed,limited,count:p.length,worst,source:log,settings};
      }
      const cl=series('cl',''),cd=series('cd',''),segment=d.solver_segments?.[0];
-     if(result.mode==='steady'&&d.solver_segments?.length===1&&cl&&cd&&cl.length===cd.length&&
+     if(result.mode==='steady'&&fromLog('cl')&&fromLog('cd')&&backed('system/fvSchemes')&&metricRow('ddt')?.source==='system/fvSchemes'&&
+         d.solver_segments?.length===1&&cl&&cd&&cl.length===cd.length&&
          cl.length===segment.count&&segment.completed===segment.count&&cl.at(-1)[0]===segment.upper&&
          cl.every(([time],j)=>idx(time)&&cd[j][0]===time&&(!j||cl[j-1][0]+1===time))){
        const saved=d.volume_frame?.receipt?.time_name;
@@ -645,10 +696,10 @@
          doc.values=cl.map(([x,l],i)=>[x,l,cd[i][1]]);doc.equations=[];doc.step=segment.upper;
          const cm=series('cm','');
          const aligned=t=>t?.length===cl.length&&t.every((v,j)=>v[0]===cl[j][0]);
-         if(aligned(cm))doc.components={CM:cm.map(t=>t[1])};
+         if(aligned(cm)&&fromLog('cm'))doc.components={CM:cm.map(t=>t[1])};
          for(const k of ['cl','cd']){
            const pressure=series(k+'p',''),friction=series(k+'f',''),internal=series(k+'i','');
-           if(!aligned(pressure)||!aligned(friction)||!aligned(internal))continue;
+           if(!aligned(pressure)||!aligned(friction)||!aligned(internal)||!['p','f','i'].every(j=>fromLog(k+j)))continue;
            const base=k==='cl'?cl:cd;
            const mismatch=base.findIndex(([_,x],i)=>!near(x,pressure[i][1]+friction[i][1]+internal[i][1],2e-5,1e-7));
            if(mismatch>=0){
@@ -664,7 +715,7 @@
          }
        }else result.labelConflict={field:String(saved).slice(0,40),log:segment.upper};
      }
-     if(status('SOLVER.P_LIMIT')==='WARNING'&&!result.linear)result.linearMissing=true;
+     if(['WARNING','FAIL'].includes(status('SOLVER.P_LIMIT'))&&!result.linear)result.linearMissing=true;
      if(['WARNING','FAIL'].includes(status('MASS.BALANCE'))&&!result.phi)result.fluxMissing=true;
      if(result.linear&&status('SOLVER.P_LIMIT')==='PASS')same(result.linear.missed,0,'p.traces_vs_status');
      if(result.linear&&status('SOLVER.P_LIMIT')==='WARNING')requireValue(result.linear.missed>0,'p.traces_vs_status');

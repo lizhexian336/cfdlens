@@ -746,6 +746,7 @@
      [r?.stopMissing,'STAR.INTERRUPTED',T('Unverified end of the run','运行终点待查')],
      [r?.thermalMissing,'STAR.THERMAL',T('Missing temperature history for a reported thermal failure','温度保护失败记录缺少可用温度历史')],
      [a.foam?.linearMissing,'SOLVER.P_LIMIT',T('A pressure warning lacks a matching trace or controls','压力超差警告缺少配对曲线或控制参数')],
+     [a.foam?.phi?.cellGap,'MASS.LOCAL',T('Local flux location or units could not be verified','局部通量单元号或单位未核实')],
      [a.foam?.fluxMissing,'MASS.BALANCE',T('A flow warning lacks matching rates or units','通量警告缺少对应流量或单位')]
    ];
    for(const [tripped,rule,title]of openAlerts)if(tripped){
@@ -876,7 +877,7 @@
        T('Pressure correction may be incomplete. The linear tolerance cannot establish physical convergence.','压力修正可能不足。线性容差不能证明物理收敛。'),
        [ev(T('Above tolerance','超出容差'),linear.missed+' / '+linear.count,'p_tolerance_fraction'),
         ev(T('Misses at the iteration cap','同时触及迭代上限'),linear.limited,'p_linear_iter'),
-        ev(T('Initial residual','初始残差'),x.initial,at),ev(T('Final residual','最终残差'),x.final,at,x.bound),
+        ev(T('Initial residual','初始残差'),x.initial,at,null,'',linear.source),ev(T('Final residual','最终残差'),x.final,at,x.bound,'',linear.source),
         ev(T('Iterations','迭代次数'),x.iterations,at,linear.cap),ev('tolerance',linear.tolerance,'system/fvSolution'),
         ev('relTol',linear.relative,'system/fvSolution')],
        [hyp(cap?T('The configured cap may constrain the pressure correction','线性迭代上限可能过紧'):T('Check the effective solver block','检查实际生效的求解器条目'),
