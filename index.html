@@ -4,31 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="description" content="Inspect CFD residuals, force histories and original mesh values in your browser. Includes 12 computed examples and bilingual reports."><title>CFDLens v0.2.1 · Review CFD results</title>
+<meta name="description" content="Diagnose CFD monitor histories, OpenFOAM logs and saved fields locally. Inspect numerical evidence, plausible causes and recheck steps."><title>CFDLens v0.3.0 · Review CFD results</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=021">
+<link rel="stylesheet" href="style.css?v=030">
+<link rel="stylesheet" href="guide.css?v=030">
 </head>
 <body>
 <header class="top"><div class="wide nav">
  <a href="#overview" class="brand" aria-label="CFDLens"><img width="38" height="38" alt="" src="mark.svg">CFD<span>Lens</span></a>
- <span class="release">Web v0.2.1</span>
+ <span class="release">Web v0.3.0</span>
  <nav aria-label="Workspace">
-  <button data-page="overview" id="navOverview"></button><button data-page="compare" id="navCompare"></button><button data-page="method" id="navMethod"></button>
+  <button data-page="overview" id="navOverview"></button><button data-page="diagnosis" id="navDiagnosis"></button><button data-page="compare" id="navCompare"></button><button data-page="method" id="navMethod"></button>
  </nav>
  <div class="tools">
   <a class="ghlink" href="https://github.com/lizhexian336/cfdlens" rel="noopener noreferrer" target="_blank">GitHub</a><button id="lang" lang="zh-CN">中文</button>
   <button id="import" class="solid"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 9V13H13V9 M8 10V2 M4 6 8 2l4 4" stroke="currentColor" stroke-width="1.65"/></svg><span id="openLabel"></span></button>
-  <input type="file" id="file" accept=".csv,.json" hidden>
+  <input type="file" id="file" accept=".csv,.json,.log,.txt,.checkMesh,.simpleFoam,.icoFoam,.pimpleFoam,.solver" hidden>
  </div>
 </div></header>
 <main class="wide">
 <div class="desktopLink">
- <div class="downloadCopy"><b>CFDLens Desktop <span>v0.2.1</span></b><span id="appBenefits"></span></div>
- <div class="desktopActions"><a class="downloadButton" href="https://github.com/lizhexian336/cfdlens/releases/download/v0.2.1/CFDLens-Desktop-0.2.1-win-x64.zip" id="getZip"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="currentColor"><path d="M1 3l8-1v7H1zm9-1L19 1v8h-9zM1 10h8v8l-8-1zm9 0h9v9l-9-1z"/></svg><span id="zipText">Download for Windows</span></a>
- <a id="moreDesktop" href="https://github.com/lizhexian336/cfdlens/releases/tag/v0.2.1" target="_blank" rel="noopener noreferrer">Release notes</a></div>
+ <div class="downloadCopy"><b>CFDLens Desktop <span>v0.3.0</span></b><span id="appBenefits"></span></div>
+ <div class="desktopActions"><a class="downloadButton" href="https://github.com/lizhexian336/cfdlens/releases/download/v0.3.0/CFDLens-Desktop-0.3.0-win-x64.zip" id="getZip"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="currentColor"><path d="M1 3l8-1v7H1zm9-1L19 1v8h-9zM1 10h8v8l-8-1zm9 0h9v9l-9-1z"/></svg><span id="zipText">Download for Windows</span></a>
+ <a id="moreDesktop" href="https://github.com/lizhexian336/cfdlens/releases/tag/v0.3.0" target="_blank" rel="noopener noreferrer">Release notes</a></div>
 </div>
 <details id="getHelp"><summary id="helpTitle">Installation and checksums</summary><div id="installNote"></div>
-<div class="deskExtras"><a id="getExe" href="https://github.com/lizhexian336/cfdlens/releases/download/v0.2.1/CFDLens-Desktop-0.2.1-win-x64-Extract.exe">Self-extractor</a><a href="https://github.com/lizhexian336/cfdlens/releases/download/v0.2.1/SHA256SUMS.txt">SHA-256</a><a id="manual" href="https://github.com/lizhexian336/cfdlens/blob/main/desktop/Desktop.md" target="_blank" rel="noopener noreferrer">Guide</a></div></details>
+<div class="deskExtras"><a id="getExe" href="https://github.com/lizhexian336/cfdlens/releases/download/v0.3.0/CFDLens-Desktop-0.3.0-win-x64-Extract.exe">Self-extractor</a><a href="https://github.com/lizhexian336/cfdlens/releases/download/v0.3.0/SHA256SUMS.txt">SHA-256</a><a id="manual" href="https://github.com/lizhexian336/cfdlens/blob/main/desktop/Desktop.md" target="_blank" rel="noopener noreferrer">Guide</a></div></details>
 
  <div id="alert" role="alert" hidden></div>
  <noscript>Turn on JavaScript to review the bundled results. 请启用 JavaScript 查看示例。</noscript>
@@ -70,6 +71,7 @@
   </div>
   <section id="insight" class="panel"></section>
  </section>
+ <section id="diagnosis" hidden></section>
  <section id="compare" hidden>
   <div class="titleRow"><div><div class="overline" id="compareTitle"></div><h1 id="cmpHeading"></h1><p id="cmpFacts" class="facts"></p></div></div>
   <div class="compareGrid">
@@ -85,14 +87,16 @@
   <section id="pairs" class="panel"></section>
  </section>
  <section id="method" hidden></section>
- <footer><span id="scope"></span><div class="actions"><button id="saveReport"></button><button id="saveHTML" class="solid"></button></div></footer>
+ <footer><span id="scope"></span><div class="actions"><button id="dxExport" hidden></button><button id="saveReport"></button><button id="saveHTML" class="solid"></button></div></footer>
 </main>
 <dialog id="openDialog" aria-labelledby="openTitle">
  <form method="dialog"><button class="close" type="submit" aria-label="Close">×</button></form>
- <h2 id="openTitle"></h2><div id="openCopy"></div><a id="simLink" href="https://github.com/lizhexian336/cfdlens/releases/download/v0.2.1/CFDLens-Desktop-0.2.1-win-x64.zip">SIM · Windows ZIP</a><br>
+ <h2 id="openTitle"></h2><div id="openCopy"></div><a id="simLink" href="https://github.com/lizhexian336/cfdlens/releases/download/v0.3.0/CFDLens-Desktop-0.3.0-win-x64.zip">SIM · Windows ZIP</a><br>
  <button class="solid" id="browse"></button><button id="example"></button>
 </dialog>
-<script src="review.js"></script><script src="io.js?v=021"></script><script src="field.js"></script>
-<script src="samples.js?v=021"></script><script src="app.js?v=021"></script>
+<script src="review.js?v=030"></script><script src="observations.js?v=030"></script>
+<script src="foam-log.js?v=030"></script><script src="diagnostics.js?v=030"></script>
+<script src="io.js?v=030"></script><script src="field.js?v=030"></script><script src="guide.js?v=030"></script>
+<script src="samples.js?v=030"></script><script src="app.js?v=030"></script>
 </body></html>
 

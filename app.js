@@ -13,7 +13,7 @@
    steps:['Iterations must be non-negative consecutive integers in increasing order. Check for a restart or a gap.','步号须为非负且连续递增的整数。请检查重启、重复和断行。'],
    history:['Monitor values disagree with their saved summary. Check the final window and the selected series.','曲线与已存摘要不一致。请核对末窗、保存步和监视器。'],
    length:['Provide 1 to 100,000 data rows.','请提供 1 到 100,000 行数值。'],
-   header:['Start with iteration,CL,CD. Follow these with unique res:Name columns for normalized residuals.','表头以 iteration,CL,CD 开头。归一化残差列使用不重复的 res:名称，名称用英文。'],
+   header:['Include iteration, CL and CD once each. Each normalized residual needs a unique res:Name.','表头应包含不重复的 iteration、CL 和 CD。每个归一化残差用唯一的 res:名称，名称用英文。'],
    number:['Every value must be a finite decimal number. Empty cells and NaN are invalid.','数值必须为有限十进制数。请检查空值、NaN 和异常量级。'],
    format:['Check the CSV columns, or open a supported JSON report.','检查 CSV 列或打开支持的 JSON 报告。'],
    report:['Expected a complete FoamLab 0.10.0 report with saved fields or external-flow histories.','需要带封存场或外流曲线的 FoamLab 0.10.0 完整报告。'],
@@ -23,12 +23,12 @@
    mesh:['A field is inconsistent with its geometry, IDs or units.','字段的几何、原号或单位核对失败。'],
    pair:['The two stored meshes do not match exactly. No difference was drawn.','两份网格未严格对应，未画差值。']};
  const strings={
-   navOverview:['Review','工况复核'],navCompare:['Compare','工况对比'],navMethod:['Methods','检查依据'],openLabel:['Open data','打开数据'],
+   navOverview:['Review','工况复核'],navDiagnosis:['Diagnosis','自动诊断'],dxExport:['Evidence CSV','诊断证据 CSV'],navCompare:['Compare','工况对比'],navMethod:['Methods','检查依据'],openLabel:['Open data','打开数据'],
    caseLabel:['Example','案例'],wall:['3D wall','三维壁面'],cut:['2D cut','二维截面'],min:['Min','最小值'],max:['Max','最大值'],
    saveField:['Field CSV','导出场值'],chartTitle:['Force history','升阻力历史'],full:['All steps','全部'],tail:['Last 50','末 50 步'],
    saveSeries:['Export monitors','导出曲线'],saveHTML:['Save review HTML','导出复核网页'],saveReport:['Review JSON','复核数据 JSON'],
    swap:['Swap A / B','交换 A / B'],pairTitle:['Choose two runs','选择两个工况'],
-   openTitle:['Open local data','打开本机数据'],browse:['Choose CSV or JSON','选择 CSV 或 JSON'],example:['Get sample CSV','下载 CSV 示例'],
+   openTitle:['Open local data','打开本机数据'],browse:['Choose file','选择文件'],example:['Get sample CSV','下载 CSV 示例'],
    compareTitle:['T17    /    11 GPU runs    /    one grid','T17    /    11 个 GPU 工况    /    同一网格'],
    cmpHeading:['Which runs can you compare?','哪些工况可以直接比较？'],cmpFacts:['36 angle pairs, 3 speed pairs and 16 pairs with two changes.','36 对只改迎角，3 对只改来流速度，另外 16 对同时改变两项。']
  };
@@ -57,6 +57,80 @@
    const u=URL.createObjectURL(new Blob([body],{type:mime+';charset=utf-8'}));
    const link=document.createElement('a');link.href=u;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
  }
+ const guide=window.CFDGuide({T,esc,fieldName:F,selectEvidence,go,save});
+ function reevaluate(){
+   const label=code==='custom'?a.name:sampleName(a);
+   const r=guide.audit(a,zh?'zh':'en',label,compareDelta);
+   $('dxExport').hidden=!r.issues.length||!['diagnosis','overview'].includes(mode);
+   if(mode==='diagnosis')guide.render();
+   return r;
+ }
+ function addPath(){
+   const list=guide.report.issues;
+   const b=document.createElement('button');b.className='dx-jump';b.id='diagnoseNow';
+   b.innerHTML=`<b>${T('Open diagnosis','查看自动诊断')}</b><span>${list.length?T(list.length+' findings',list.length+' 条提示'):T('Scope','检查范围')}</span>`;
+   b.onclick=()=>guide.open();$('decision').appendChild(b);
+ }
+ async function selectEvidence(q){
+   const epoch=a;
+   if(q.target==='peak'){
+     go('overview');inspect('peak');return;
+   }
+   if(q.target==='field'&&hasField(a,q.map)){
+     compareDelta=false;view=q.map;field=q.field;group=-1;
+     go('overview');heading();reevaluate();verdict();await draw(true);
+     if(a!==epoch||drawing||!fieldView.a||field!==q.field||view!==q.map)return;
+     if(Number.isInteger(q.index)&&q.index>=0&&q.index<fieldView.a.ids.length){
+       fieldView.select(q.index);$('fields').scrollIntoView({block:'center'});
+       if(q.cut)document.dispatchEvent(new CustomEvent('cfdlens:section-hint',{detail:{...q.cut,run:a.run}}));
+     }
+     return;
+   }
+   if(['loads','eq'].includes(q.target)){
+     go('overview');inspect(q.target);
+     if(q.target==='eq'&&q.series){
+       const row=[...$('resid').querySelectorAll('tbody tr')].find(tr=>tr.cells[0]?.textContent===q.series);
+       if(row){row.classList.add('highlightEq');row.scrollIntoView({block:'center'})}
+     }
+   }
+ }
+ function evidenceOnly(){
+   const diag=guide.report;
+   const div=$('noField');
+   div.classList.add('dx-log');
+   const log=a.foamLog;
+   const columns=[T('Field','字段'),T('Time label','时间标签'),T('First initial','首个初值'),T('Last final','最后终值'),T('Iterations','迭代数'),T('Calls','调用数')];
+   const fields=log?.segments?.at(-1)?.fields||[];
+   const rows=fields.map(f=>{
+     const z=f.tail?.at(-1);if(!z)return null;
+     return [esc(f.name),esc(z.label),value(z.initial),value(z.final),esc(z.iterations),esc(z.calls)];
+   }).filter(Boolean);
+   const tips=diag.issues.slice(0,6).map(q=>`<button class="plain" data-openissue="${esc(q.code)}">${esc(q.symptom)}</button>`).join('');
+   div.innerHTML=`<div class="overline">${log?T('Log evidence','日志证据'):T('Evidence from a saved run','求解过程记录')}</div><h2>${esc(diag.scope)}</h2>
+   <p>${T('No registered spatial field in this input. No contours are inferred.','此输入不含可定位的空间场，不推算云图。')}</p>
+   ${rows.length?table(columns,rows):''}${tips}`;
+   for(const b of div.querySelectorAll('[data-openissue]'))b.onclick=()=>guide.open(b.dataset.openissue);
+ }
+ function caseText(){
+   const r=guide.report;
+   const head=r.issues[0],counts=r.issues.filter(t=>t.severity!=='missing');
+   const kind=counts.some(x=>x.severity==='fail')?'fail':counts.length?'warning':'missing';
+   const label=head?kind==='fail'?T('Check failed','存在未通过项'):kind==='warning'?T('Review required','需要复核'):T('Evidence missing','证据不足'):T('Limited scope','有限检查');
+   const summary=`<div>${state(kind,label)}</div><h2>${esc(guide.first())}</h2>`+
+      `<p class="note">${esc(head?.impact||r.scope)}</p>
+      <div class="dx-facts">${r.facts.slice(0,6).map(y=>`<div><small>${esc(y.label)}</small><b>${esc(y.value)}</b></div>`).join('')}</div>
+      <p class="next">${esc(head?.actions[0]||T('Verify full-case context and missing quantities before any engineering decision.','作出工程判断前，请核对适用范围及缺失量。'))}</p>`;
+   html('decision',summary);addPath();
+ }
+ function reviewBasisNote(){
+   if(a.foamLog)return T('Linear solver output is checked within its own run segment. A Time label alone does not establish physical time.',
+     '按独立运行段检查线性求解输出。仅凭 Time 标签不能确定物理时间。');
+   if(a.foam)return T('The saved flux screen uses the mean of external inflow and outflow as its denominator. Volume and mass fluxes retain their original units.',
+     '存档通量初筛以外部流入与流出量的均值为分母，保留体积与质量通量各自的量纲。');
+   if(a.replay)return T('The reader keeps recorded checkpoints and log endpoints separate. Unverified residual definitions are excluded from normalized checks.',
+     '保存步与日志末步分开记录。归一化依据不足的残差不参与定常方程判据。');
+   return null;
+ }
  function warning(err){
    const msg=T(...(errorText[err.message]||[ 'The file could not be read. Review the format and export again.','读取失败。请检查数据格式并重新导出。']));
    text('alert',T('Could not open data. ','无法打开数据。')+msg+' '+T('Check the label of the currently displayed record.','请留意当前显示的工况名称。'));
@@ -70,9 +144,9 @@
    text('installNote',T('Extract the whole ZIP to a writable folder and open CFDLens.exe. Select Open SIM / VTK. Requires WebView2 and .NET Framework 4.8. Unsigned build. Check SHA-256 before use.','请将 ZIP 完整解压到可写目录，双击 CFDLens.exe，点击左上角「导入 SIM / VTK」。需要 WebView2 和 .NET Framework 4.8。程序尚未数字签名，请核对 SHA-256。'));
    text('getExe',T('Download self-extractor (.exe)','下载自解压版 EXE'));
    text('manual',T('Desktop guide','桌面使用说明'));
-   text('simLink',T('Need to open a SIM? Download Desktop v0.2.1','要打开 SIM？下载桌面版 v0.2.1'));
+   text('simLink',T('Need to open a SIM? Download Desktop v0.3.0','要打开 SIM？下载桌面版 v0.3.0'));
 
-   document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.2.1 · Review CFD results','CFDLens Web 0.2.1 · 流场复核台');
+   document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.3.0 · Review CFD results','CFDLens Web 0.3.0 · 流场复核台');
    for(const [id,v] of Object.entries(strings))text(id,T(...v));
    text('lang',T('中文','English'));$('lang').lang=T('zh-CN','en');
    $('lang').title=T('Switch to Chinese','切换为英文');
@@ -91,9 +165,12 @@
    <h3>${T('Monitor CSV · up to 12 MiB','监视器 CSV · 上限 12 MiB')}</h3>
    <p>${T('Use consecutive iterations and dimensionless coefficients. Include one res: column per normalized equation. Omit these columns for a load-only check.','按连续步号给出无量纲升阻力系数。每个已归一化的方程加一列 res:。仅查载荷时可省略这些列。')}</p>
    <code>iteration,CL,CD,res:Continuity,res:X-momentum</code>
+   <p>${T('Column order is flexible. Optional signed splits are CLp, CLf, CDp, CDf and the pitching moment CM.','列顺序可变。可选带符号分项 CLp、CLf、CDp、CDf，以及俯仰力矩系数 CM。')}</p>
+   <h3>${T('OpenFOAM text log · up to 12 MiB','OpenFOAM 文本日志 · 上限 12 MiB')}</h3>
+   <p>${T('Choose a UTF-8 solver or checkMesh log. Drag log.* here if your file picker hides it.','选择 UTF-8 求解日志或 checkMesh 日志。若文件框未显示 log.*，可直接拖入网页。')}</p>
    <h3>${T('FoamLab 0.10.0 report · up to 96 MiB','FoamLab 0.10.0 报告 · 上限 96 MiB')}</h3>
-   <p>${T('Open a CFDLens Desktop 0.2.1 full JSON report or FoamLab export to inspect compatible saved fields and histories. For native SIM files use Desktop.','选择 CFDLens Desktop 0.2.1 或 FoamLab 导出的完整 JSON 报告，可查看兼容的封存场与曲线。原始 SIM 文件请用桌面版。')}</p>`);
-   text('scope',T('CFDLens 0.2.1   ·   Local analysis   ·   Engineering review required','CFDLens 0.2.1   ·   本地分析   ·   需工程师复核'));
+   <p>${T('Open a CFDLens Desktop full JSON report or FoamLab export to inspect compatible saved fields and histories. For native SIM files use Desktop.','选择 CFDLens Desktop 或 FoamLab 导出的完整 JSON 报告，可查看兼容的封存场与曲线。原始 SIM 文件请用桌面版。')}</p>`);
+   text('scope',T('CFDLens 0.3.0   ·   Local analysis   ·   Engineering review required','CFDLens 0.3.0   ·   本地分析   ·   需工程师复核'));
  }
  function showQuality(){
    const names={source:['Source and step','来源和保存步'],gas:['Fluid properties','流体物性'],scale:['Reference values','参考量'],axes:['Force axes','力轴'],mesh:['Mesh identity','网格一致性'],walls:['Force surfaces','受力面'],mach:['Mach number','马赫数'],speed:['Speed','速度'],plane:['Section','截面'],cl_sum:['Lift components','升力分项'],cd_sum:['Drag components','阻力分项'],parts:['Components','部件'],fields:['Field coverage','场值覆盖'],cl_window:['Lift stability','升力稳定性'],cd_window:['Drag stability','阻力稳定性'],equations:['Equation residuals','方程残差'],mass:['Mass balance','质量收支'],yplus:['Wall y⁺ coverage','壁面 y⁺ 覆盖'],pressure:['Pressure peak','压力峰'],window:['History window','历史窗口'],reference:['Matched experiment','同条件实测']};
@@ -122,8 +199,9 @@
    else if(Number.isFinite(a.speed))bits.push(fmt(a.speed)+' m/s');
    if(code==='custom'&&Number.isFinite(a.alpha))bits.push('α '+fmt(a.alpha)+'°');
    if(a.cells)bits.push(comma(a.cells)+T(' cells',' 个单元'));
+   if(a.foamLog)bits.push(comma(a.foamLog.lines)+T(' lines',' 行'));
    if(a.step!=null)bits.push(T('Step ','第 ')+a.step+T('',' 步'));
-   if(stats)bits.push(T('Screen ','检查 ')+stats.first+'–'+stats.end);else bits.push(T('Saved fields only','只含封存场'));
+   if(stats)bits.push(T('Screen ','检查 ')+stats.first+'–'+stats.end);else if(!a.foamLog&&!a.replay)bits.push(T('Saved fields only','只含封存场'));
    html('overviewFacts',bits.map(v=>`<span>${esc(v)}</span>`).join(''));
    $('case').value=code;
  }
@@ -131,12 +209,15 @@
    return `<button class="rule" data-act="${id}"><span class="dot ${status}">${({pass:'✓',fail:'!',missing:'?'})[status]}</span><span><strong>${esc(name)}</strong><small>${esc(note)}</small></span><b>›</b></button>`;
  }
  function verdict(){
+   reevaluate();
+   if(!stats){caseText();return}
    const s=stats,p=a.pressure,L=s?.loads||'missing',E=s?.res||'missing',
     P=p?p.above_gate>0?'fail':'pass':'missing',M=Number.isFinite(a.mass)?a.mass<=R.limits.mass?'pass':'fail':'missing';
    const stopped=[L,E,P,M].includes('fail'),incomplete=[L,E].includes('missing');
-   const result=stopped?T('Review required','有项目需复查'):incomplete?T('Missing data','缺少证据'):T('Monitor check only','仅监视器检查');
+   const result=stopped||guide.report.status==='fail'?T('Review required','有项目需复查'):incomplete?T('Missing data','缺少证据'):T('Monitor check only','仅监视器检查');
    let head;
-   if(L==='pass'&&E==='fail')head=T('Loads are stable. Residuals still exceed the limit.','升阻力已平稳，残差仍然超限。');
+   if(a.replay?.temperature?.stopped||a.replay?.interrupted||guide.report.issues[0]?.priority<10)head=esc(guide.first());
+   else if(L==='pass'&&E==='fail')head=T('Loads are stable. Residuals still exceed the limit.','升阻力已平稳，残差仍然超限。');
    else if(L==='fail')head=T('The force history is still changing.','升阻力仍在变化。');
    else if(E==='fail')head=T('At least one equation misses the residual limit.','部分方程的残差仍超限。');
    else if(P==='fail')head=T('Inspect the local pressure peak.','请复查局部压力峰。');
@@ -148,7 +229,7 @@
    const eqNote=E==='missing'?T('Need 50 steps and normalized equations','需 50 步及归一化方程列'):T(`${s.failed} of ${s.residuals.length} exceed 0.001`,`${s.residuals.length} 个方程中 ${s.failed} 个超过 0.001`);
    const note=p?T(`Cp ${fixed(p.maximum,3)}   ·   face ${p.face}`,`Cp ${fixed(p.maximum,3)}   ·   面 ${p.face}`):T('No pressure evidence in this record','该档未附压力证据');
    const next=compareDelta?T('Read the 4° checks and the difference map separately.','将 4° 基准的检查和场差值分开阅读。'):P==='fail'&&hasField(a,'wall')?T('Select the pressure peak to locate the original face.','点击压力峰，可查看原始壁面。'):T('Read the window details and check the inputs.','查看末窗明细并核实输入。');
-   html('decision',`<div>${state(stopped?'fail':'missing',result)}</div><h2>${head}</h2>
+   html('decision',`<div>${state(stopped||guide.report.status==='fail'?'fail':'missing',result)}</div><h2>${head}</h2>
    ${s?`<div class="metrics">${metric(T('Mean CL','平均 CL'),fixed(s.cl.mean,5))}${metric(T('Mean CD','平均 CD'),fixed(s.cd.mean,5))}</div>`:'<br>'}
    <div class="ruleList">${rule('loads',L,T('Force stability','载荷稳定性'),loadNote)}
    ${rule('eq',E,T('Normalized residuals','归一化残差'),eqNote)}
@@ -156,6 +237,7 @@
    ${rule('mass',M,T('Boundary mass balance','边界质量收支'),M==='missing'?T('No flux record','缺少通量记录'):T('Imbalance ','不平衡比 ')+value(a.mass,4))}
    ${rule('ref','missing',T('Experimental reference','实测对照'),code==='custom'?T('Not checked by this viewer','浏览器版未复核实验'):T('No matched test supplied','无匹配的实验数据'))}</div>
    <div class="next"><b>${T('Next step   ','下一步　')}</b> ${next}</div>`);
+   addPath();
    list('[data-act]').forEach(b=>b.onclick=()=>inspect(b.dataset.act));
  }
  function inspect(k){
@@ -177,7 +259,8 @@
       `${comma(p.faces)} 个原面中，${comma(p.above_gate)} 个高于 Cp 筛查线 ${fixed(p.gate,5)}。${location}。请核对压力基准、驻点附近的网格与离散格式。单个峰值无法确定原因。`));
    }
    if(Number.isFinite(a.mass))notes.push(T('The boundary imbalance is the absolute net flow divided by total inflow. Storage and sources need a separate check.','边界不平衡比使用净流量绝对值除以总流入量。体源和储存项须另查。'));
-   if(code==='custom')notes.push(a.identity?T('Archived field bytes are checked against their embedded digests. The source SIM, settings and measurements were not independently rechecked.','已按文件内摘要核对封存场。未独立核对 SIM 原件、物理设置或实测资料。'):T('The CSV defines which normalized equations are available. Check for missing equations, units, signs and coefficient references.','残差检查只覆盖 CSV 中声明的方程。请另查是否漏项、单位、符号与系数参考量。'));
+   if(reviewBasisNote())notes.push(reviewBasisNote());
+   else if(code==='custom')notes.push(a.identity?T('Archived field bytes are checked against their embedded digests. The source SIM, settings and measurements were not independently rechecked.','已按文件内摘要核对封存场。未独立核对 SIM 原件、物理设置或实测资料。'):T('The CSV defines which normalized equations are available. Check for missing equations, units, signs and coefficient references.','残差检查只覆盖 CSV 中声明的方程。请另查是否漏项、单位、符号与系数参考量。'));
    else notes.push(T('These are computed examples with no matched wind-tunnel reference. Use the trends to plan the next check. Do not sign off a design from these results.','本例为数值计算，缺少同条件风洞对照。可用于安排下一次复核，不宜据此签发设计性能。'));
    html('insight',`<div class="row"><h2>${T('What to verify next','接下来查什么')}</h2><button id="how" class="plain">${T('All screening rules','查看全部判据')}</button></div>`+
      notes.map(x=>'<p>'+esc(x)+'</p>').join('')+(a.identity?`<details><summary>${T('Reported source SHA-256','报告所列源文件摘要')}</summary><p class="code">${esc(a.identity)}</p></details>`:''));
@@ -252,7 +335,7 @@
    const integral=view==='wall'&&['drag_density','lift_density'].includes(field)?I.integrate(v,field,fieldView.lo,fieldView.hi):null;
    const unitLoad=integral!=null?'   ·   ∫ '+integral.toLocaleString('en-US',{maximumSignificantDigits:7})+' N':'';
    text('geometry',n+(view==='wall'?T(' faces',' 个面'):T(' pieces',' 个片段'))+unitLoad);
-   text('overlay',(compareDelta?T('6° − 4°  /  field only','6° − 4°  /  仅场值'):(code==='custom'?a.family:sampleName(a)))+'\n'+(view==='wall'?
+   text('overlay',(compareDelta?T('6° − 4°  /  field only','6° − 4°  /  仅场值'):(code==='custom'?a.family:sampleName(a)))+(a.partialWall&&view==='wall'&&field==='cp'?T(' · derived Cp',' · 复算 Cp'):'')+'\n'+(view==='wall'?
      (group>=0?groupName(v.groups[group][0]):T('Force surfaces','受力面')):v.axis.toUpperCase()+' = '+value(v.pos,6)+' m'));
    setPressed($('grid'),fieldView.grid);
  }
@@ -264,7 +347,9 @@
    const epoch=++token;drawing=true;fieldView.clear();
    const isWall=view==='wall',record=a,customFile=code==='custom';
    $('fields').hidden=!(hasField(a,'wall')||hasField(a,'cut'));$('noField').hidden=!$('fields').hidden;
+   $('noField').classList.remove('dx-log');
    if($('fields').hidden){
+     if(a.foamLog||a.replay){evidenceOnly();drawing=false;return}
      const isCase=!customFile;
      html('noField',`<div class="overline">${T('Monitor evidence','监视器证据')}</div><h2>${T('This record contains histories only.','本记录只包含监视器曲线。')}</h2><p>${isCase?T('This viewer includes full field examples for 4° and 6° at Mach 0.20 and the fastback. The other runs retain their measured histories.','浏览器版随附 Ma 0.20 的 4°、6° 和车辆的场值。其他工况保留真实曲线。'):T('Coordinates and connectivity are required for a contour plot. Check the force and residual windows below.','画云图需要坐标和拓扑。请查看下方载荷与残差窗口。')}</p><button id="loadExample">${T('View the 4° field example','查看 4° 场值示例')}</button>`);
      $('loadExample').onclick=()=>choose('a40m20');drawing=false;return;
@@ -275,6 +360,10 @@
    try{
      let v=customFile?record.cache[view]:await I.sample(record,view);
      if(epoch!==token)return;
+     if(isWall&&!customFile){
+       CFDObservations.peakEvidence(record,v);
+       reevaluate();
+     }
      if(compareDelta){
        const b=await I.sample(samples.a60m20,view);
        if(epoch!==token)return;
@@ -298,7 +387,9 @@
  }
  function choose(id,delta=false,type='wall'){
    if(id!=='custom'&&!Object.hasOwn(samples,id))return;
+   ++fileEpoch;
    $('alert').hidden=true;code=id;a=id==='custom'?custom:samples[id];if(!a)return;
+   document.dispatchEvent(new CustomEvent('cfdlens:selection',{detail:id}));
    compareDelta=delta;stats=a.values?R.summarize(a):null;tail=false;group=-1;
    view=hasField(a,type)?type:hasField(a,'cut')?'cut':'wall';field=view==='wall'?(a.family==='V1'?'cp':'lift_density'):'mach';
    fieldView.family=a.family;fieldView.all=false;fieldView.grid=false;
@@ -392,6 +483,11 @@
  }
  function method(){
    const lines=[
+    [T('Automatic diagnosis','自动诊断'),
+     T('The reviewer separates observation, impact, possible explanations and recheck steps. Inspection order is based on this record. No probability, repair or solver run is implied.','每条诊断分列观测事实、影响、可能原因及复验方法。排查顺序依据本次记录，未给出概率，也未执行修改或求解。'),
+     T('Check input provenance first. Force drift, isolated peaks and repeated patterns are classified using the saved samples. Repetition is measured in iterations. It cannot establish a physical frequency.','先核实数据来源，再按实际样本区分漂移、孤立尖峰及反复振荡。迭代间隔不能证明物理频率。'),
+     T('Connected patches share an edge between original vertex indices. The temperature screen compares static wall values with 1.01 times the perfect-gas free-stream total temperature when the reference state is verified. Heat input and work must be checked separately.','相连区域按原始顶点号共边判定。来流参数可核实时，壁面静温用定比热理想气体来流总温的 1.01 倍作筛查线。外加热和功需另行核对。'),
+     T('OpenFOAM initial and final linear residuals are reviewed within their run segments. They are not the normalized steady-flow columns used by the CSV screen. A saved phi field uses the mean incoming and outgoing rate as denominator.','OpenFOAM 初始与最终线性残差按运行段复核，不套用 CSV 定常归一化阈值。归档 phi 使用进出流量均值作为相对差分母。')],
     [T('What this viewer reads','浏览器版读取什么'),
       T('The included T17 study uses a simplified transport half-model, 403,945 cells, a steady ideal gas calculation and Spalart–Allmaras turbulence. The V1 fastback uses a different 287,304-cell grid. The examples preserve selected computed fields and coefficient histories from STAR-CCM+ 2510. These are numerical exercises without matched tests. No grid independence claim is made.','T17 算例采用简化的运输机半模、403,945 个网格单元、定常理想气体和 Spalart–Allmaras 湍流模型。V1 溜背车采用独立的 287,304 单元网格。示例来自 STAR-CCM+ 2510 实算的选定字段和系数历史。未做对应试验标定，未证明网格无关。'),
       T('Use Open data for CSV histories or compatible FoamLab 0.10.0 JSON exports. Direct SIM access, new section extraction, solver execution, archived workflows and detailed engineering diagnostics stay in the separate desktop workbench.','用“打开数据”选择 CSV 或兼容的 FoamLab 0.10.0 JSON 导出。直接读 SIM、新切面、求解、历史库和详细工程诊断保留在独立的桌面工作台。')],
@@ -406,24 +502,27 @@
       T('The built-in sweep was checked on one grid with common geometry and model settings. Only pairs varying one control are compared. General CSV files have no matching proof. A stored difference requires exactly matching topology, original IDs, coordinates and section metadata for the 4° and 6° examples.','内置扫描使用同一网格，几何与物理设置已核对。只展示单个控制量改变的工况差异。普通 CSV 缺少配对证明。4° 与 6° 的封存场必须通过拓扑、原号、坐标及截面元数据逐项核对，才显示差值。'),
       T('This tool applies explicit arithmetic checks. No model or remote service decides whether a result is acceptable. Review the source archive and a matched experimental reference before relying on a design conclusion.','本工具按明确规则计算，不由大模型或远程服务决定结果是否可用。工程判断仍要核查原始归档和同条件实验依据。')]
    ];
-   html('method',`<div class="titleRow"><div><div class="overline">CFDLens  /  0.2.1</div><h1>${T('How to read the checks','怎样理解这些检查')}</h1></div></div>`+
+   html('method',`<div class="titleRow"><div><div class="overline">CFDLens  /  0.3.0</div><h1>${T('How to read the checks','怎样理解这些检查')}</h1></div></div>`+
     lines.map(([head,...ps])=>`<section class="panel methods"><h2>${head}</h2>${ps.map(p=>'<p>'+p+'</p>').join('')}</section>`).join(''));
  }
  function go(page,scroll=true){
    mode=page;
-   for(const id of ['overview','compare','method'])$(id).hidden=id!==page;
+   document.body.dataset.route=page;
+   for(const id of ['overview','diagnosis','compare','method'])$(id).hidden=id!==page;
    for(const el of list('[data-page]')){if(el.dataset.page===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}
+   if(page==='diagnosis')guide.render();
    if(page==='compare')cmp();if(page==='method')method();
    if(page==='overview')fieldView.update();
-   $('saveHTML').hidden=$('saveReport').hidden=page!=='overview';
+   $('saveHTML').hidden=$('saveReport').hidden=!['overview','diagnosis'].includes(page);
+   $('dxExport').hidden=!['diagnosis','overview'].includes(page)||!guide.report?.issues.length;
    if(scroll)scrollTo(0,0);
  }
- function portableReview(){
+ function portableReview(asText=false){
    const title=T('CFD case review','流场复核记录');
    const canvas=$('model'),active=fieldView.a&&!$('fields').hidden&&!drawing;
    if(active)fieldView.paint();
    const snapshot=active?canvas.toDataURL('image/png'):'';
-   const sourceTitle=code==='custom'?T('Local input','本地导入'):sampleName(a);
+   const sourceTitle=code==='custom'?T('Local input','本地导入')+' · '+a.name:sampleName(a);
    const submitted=stats?R.csv(a):'';
    const saveSeries=stats?`<a download="CFDLens-monitors.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(submitted)}">${T('Source history CSV','查看原始曲线 CSV')}</a>`:'';
    const clone=(id)=>{
@@ -443,18 +542,20 @@
    const page=`<!doctype html><html lang="${zh?'zh-CN':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
    <title>CFDLens · ${title}</title>
-   <style>*{box-sizing:border-box}body{max-width:980px;margin:auto;color:#133246;font:15px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;padding:26px 5%}header{font-weight:650;color:#00685e;letter-spacing:1px}h1{font-size:28px}h2{font-size:20px}section{border-top:1px solid #ccdae2;padding:16px 0;break-inside:avoid}p{margin:8px 0;overflow-wrap:anywhere}.metrics,.row{display:flex;gap:18px;justify-content:space-between}.metrics{justify-content:start}.metric strong{display:block;font-size:22px}img,svg{display:block;width:100%;height:auto}img{background:#f0f6f7}.state{font-weight:bold;color:#915000}.state.pass,a{color:#007468}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid #dfebef}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}.tip{margin:8px 0;color:#975300}a{display:inline-block;margin-top:12px}@media print{body{padding:0}*{print-color-adjust:exact}a{display:none}}</style>
-   <header>CFDLens   /   ${title}   /   0.2.1</header><h1>${esc(sourceTitle)}</h1>
+   <style>*{box-sizing:border-box}body{max-width:980px;margin:auto;color:#133246;font:15px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;padding:26px 5%}header{font-weight:650;color:#00685e;letter-spacing:1px}h1{font-size:28px}h2{font-size:20px}section{border-top:1px solid #ccdae2;padding:16px 0;break-inside:avoid}p{margin:8px 0;overflow-wrap:anywhere}.metrics,.row{display:flex;gap:18px;justify-content:space-between}.metrics{justify-content:start}.metric strong{display:block;font-size:22px}img,svg{display:block;width:100%;height:auto}img{background:#f0f6f7}.state{font-weight:bold;color:#915000}.state.pass,a{color:#007468}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid #dfebef}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}.tip{margin:8px 0;color:#975300}a{display:inline-block;margin-top:12px}@media print{body{padding:0}*{print-color-adjust:exact}a{display:none}}.dx-export{break-inside:auto}.dx-export .dx-proof,.dx-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:10px 0}.dx-cell,.dx-facts>div{padding:9px;background:#f1f6f8;overflow-wrap:anywhere}.dx-cell>*,.dx-facts b{display:block}.dx-tag,.dx-head code{padding-right:8px;font-weight:bold}.dx-tag{color:#8b4305}.dx-head{font-size:13px}.dx-origin code{overflow-wrap:anywhere}.dx-export section{border:0;padding:4px 0}.dx-export h2{font-size:18px}.dx-export h3{font-size:16px;margin:10px 0}.dx-export ol{margin:5px 0}.dx-retest{padding:10px;background:#e8f5ed}.dx-export p{margin:3px 0}.dx-export h2,.dx-export h3{break-after:avoid}.dx-cell,.dx-export li,.dx-retest{break-inside:avoid}#checkItems div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #d9e6e9;padding:4px}#checkItems{columns:2}.dx-export small{font-size:13px}</style>
+   <header>CFDLens   /   ${title}   /   0.3.0</header><h1>${esc(sourceTitle)}</h1>
    <p>${esc([...$('overviewFacts').children].map(el=>el.textContent).join('   ·   '))}</p>
    ${compareDelta?`<p class="tip">${esc($('deltaBar').firstElementChild.textContent)}</p>`:''}
    ${$('screenCard').hidden?'':'<section>'+clone('screenCard')+'</section>'}<section>${clone('decision').split('<div class="next">')[0]}</section>
    ${active?`<section>${legend}${marked}</section>`:''}
    ${stats?`<section><h2>${esc($('chartTitle').textContent)}</h2>${clone('trends')}<p>${esc($('seriesKey').textContent)}</p>${saveSeries}</section><section>${clone('resid')}</section>`:''}
-   <section>${clone('insight')}<p>${T('Force limits for the final 50 of at least 150 steps. Range CL ≤ 0.002, CD ≤ 0.0005. Half-window drift CL ≤ 0.0005, CD ≤ 0.00015. Normalized equation peak ≤ 0.001. For engineering review only.','至少 150 步，末 50 步极差 CL ≤ 0.002、CD ≤ 0.0005。半窗漂移 CL ≤ 0.0005、CD ≤ 0.00015。归一化方程峰值 ≤ 0.001。仅供初筛复核。')}</p></section></html>`;
+   ${guide.exportHtml()}
+   <section>${clone('insight')}<p>${!stats?'':T('Force limits for the final 50 of at least 150 steps. Range CL ≤ 0.002, CD ≤ 0.0005. Half-window drift CL ≤ 0.0005, CD ≤ 0.00015. Normalized equation peak ≤ 0.001. For engineering review only.','至少 150 步，末 50 步极差 CL ≤ 0.002、CD ≤ 0.0005。半窗漂移 CL ≤ 0.0005、CD ≤ 0.00015。归一化方程峰值 ≤ 0.001。仅供初筛复核。')}</p></section></html>`;
+   if(asText===true)return page;
    save(page,'CFDLens-'+code+'-review.html','text/html');
  }
  function saveSummary(){
-   const d={schema:'CFDLens.Review/1',release:'0.2.1',selection:code,archived_checks:a.checks||null,monitor_scope:'supplied normalized series',
+   const d={schema:'CFDLens.Review/1',release:'0.3.0',selection:code,archived_checks:a.checks||null,monitor_scope:guide.report.scope,diagnosis:guide.report,input_sha256:a.fileDigest||null,record_id:a.run||null,source_label:code==='custom'?a.name:sampleName(a),field_extrema:a.extrema||[],
      experiment:'unverified',design_approval:false,alpha_deg:a.alpha??null,mach:a.mach??null,step:a.step??null,cells:a.cells??null,
      limits:R.limits,statistics:stats,pressure:a.pressure??null,boundary_imbalance:a.mass??null,
      claimed_source_sha256:a.identity??null,read_scope:code==='custom'?'user data':'bundled example',
@@ -463,7 +564,7 @@
  }
  list('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
  document.querySelector('.brand').onclick=e=>{e.preventDefault();go('overview')};
- $('case').onchange=()=>{++fileEpoch;choose($('case').value)};
+ $('case').onchange=()=>{choose($('case').value)};
  $('lang').onclick=()=>{
    zh=!zh;translations();heading();verdict();statusNote();trends();go(mode,false);
    const prev=fieldView.selected;draw(false).then(()=>{if(prev!=null&&fieldView.a)fieldView.select(prev)});
@@ -482,7 +583,8 @@
  $('reset').onclick=()=>{fieldView.fit();legend()};
  $('saveField').onclick=downloadField;
  $('saveSeries').onclick=()=>save(R.csv(a),'CFDLens-'+code+'.csv','text/csv');
- $('saveReport').onclick=saveSummary;$('saveHTML').onclick=portableReview;
+ $('dxExport').onclick=guide.saveEvidence;
+ $('saveReport').onclick=saveSummary;$('saveHTML').onclick=()=>portableReview();
  $('full').onclick=()=>{tail=false;trends()};$('tail').onclick=()=>{tail=true;trends()};
  $('pickA').onchange=()=>{A=$('pickA').value;cmp()};$('pickB').onchange=()=>{B=$('pickB').value;cmp()};
  $('swap').onclick=()=>{[A,B]=[B,A];cmp()};
@@ -490,12 +592,14 @@
  $('example').onclick=()=>save(R.csv(samples.a40m20),'CFDLens-example.csv','text/csv');
  $('browse').onclick=()=>$('file').click();
  async function open(f){
+   if(document.body.classList.contains('awaiting-desktop'))return;
    const stage=++fileEpoch;$('alert').hidden=true;$('openDialog').close();
    $('import').disabled=true;
    try{
      const data=await I.open(f);if(stage!==fileEpoch)return;
+     CFDDiagnostics.diagnose(data,zh?'zh':'en');
      custom=data;translations();choose('custom');go('overview');
-   }catch(e){if(stage===fileEpoch){warning(e);scrollTo(0,0)}}
+   }catch(e){if(stage===fileEpoch){guide.rejection(e,f.name,zh?'zh':'en');scrollTo(0,0)}}
    finally{$('import').disabled=false}
  }
  $('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)open(f)};
@@ -506,6 +610,6 @@
  translations();
  const initial=selected.get('case');
  choose(Object.hasOwn(samples,initial)?initial:'a40m20',false,selected.get('view')==='cut'?'cut':'wall');
- go(['compare','method'].includes(selected.get('page'))?selected.get('page'):'overview',false);
+ go(['compare','method','diagnosis'].includes(selected.get('page'))?selected.get('page'):'overview',false);
 })();
 
