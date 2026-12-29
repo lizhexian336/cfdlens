@@ -2,6 +2,7 @@
 'use strict';
 (function(root){
   const {history,parseCSV,check,summarize}=root.CFDReview;
+  const obs=typeof module!=='undefined'&&module.exports?require('./observations.js'):root.CFDObservations;
   const number=v=>Number.isFinite(v)&&Math.abs(v)<1e60;
   const index=v=>Number.isSafeInteger(v)&&v>=0;
   const hex=(v,n=64)=>typeof v==='string'&&v.length===n&&/^[a-f0-9]+$/.test(v);
@@ -96,7 +97,7 @@
       if(!x.loading)x.loading=new Promise((ok,no)=>{
         const script=document.createElement('script');
         script.onload=()=>ok();script.onerror=()=>{x.loading=null;no(Error('offline'))};
-        script.src=x.file+'?v=021';document.head.append(script);
+        script.src=x.file+'?v=030';document.head.append(script);
       });
       await x.loading;
     }
@@ -117,11 +118,12 @@
     return validate(data,wall);
   }
   function signals(d,r){
-    if(!r||!r.cl?.series||!r.cd?.series)return null;
+    if(!r)return null;
+    check(typeof r.cl?.series==='string'&&r.cl.series&&typeof r.cd?.series==='string'&&r.cd.series,'history');
     check(Array.isArray(r.residuals)&&r.residuals.length<=24&&Array.isArray(d.curves)&&d.curves.length<=4096,'history');
     const curves=[r.cl.series,r.cd.series,...r.residuals.map(v=>v.key)].map(key=>{
       const c=d.curves.filter(v=>v.key===key);
-      check(c.length===1&&Array.isArray(c[0].points),'history');return c[0].points;
+      check(c.length===1&&c[0].unit===''&&Array.isArray(c[0].points),'history');return c[0].points;
     });
     check(curves[0].length<=100000&&curves.every(c=>c.length===curves[0].length)&&new Set(curves).size===curves.length,'history');
     const rows=curves[0].map((p,i)=>{
@@ -135,25 +137,30 @@
     return h;
   }
   async function report(d){
-    check(d?.version==='0.10.0'&&hex(d.run_id,32)&&hex(d.project_id,32)&&hex(d.build,16),'report');
+    check(d?.schema==='FoamLab.Result/1'&&d.version==='0.10.0'&&hex(d.run_id,32)&&hex(d.project_id,32)&&hex(d.build,16),'report');
+    if(d.first_review)check(d.first_review.run_id===d.run_id&&d.first_review.project_id===d.project_id,'source');
     const surf=d.surface?.available===true,rc=d.volume_frame?.receipt,ar=d.aero_review;
+    const provider={'STAR-CCM+':'star','OpenFOAM':'foam','VTK 体网格':'vtk'}[d.kind];
+    check(typeof provider==='string'&&(!ar||provider==='star'&&ar.schema==='FoamLab.ExternalFlow/2'),'report');
     const id=rc?.source??d.surface?.sha256??ar?.source,step=rc?.step??d.surface?.step??ar?.step;
-    check(hex(id)&&(!ar||(ar.source===id&&ar.step===step))&&(!d.scene_source_sha256||id===d.scene_source_sha256),'source');
+    const evidenceOnly=!surf&&!rc&&!ar&&d.kind==='STAR-CCM+'&&d.schema==='FoamLab.Result/1'&&Array.isArray(d.evidence);
+    check(evidenceOnly||hex(id)&&(!ar||(ar.source===id&&ar.step===step))&&(!d.scene_source_sha256||id===d.scene_source_sha256),'source');
     const doc={family:'JSON',name:String(d.name||'FoamLab').slice(0,105),step,identity:id,
       alpha:number(ar?.alpha_deg)?ar.alpha_deg:null,mach:number(ar?.mach)?ar.mach:null,speed:number(ar?.speed)?ar.speed:null,
       cells:index(ar?.cells)?ar.cells:null,matched:null,mass:number(ar?.mass_fraction)&&ar.mass_fraction>=0?ar.mass_fraction:null,cache:{}};
+    let verifiedPlane=null,verifiedWall=null;
     const h=signals(d,ar);if(h)Object.assign(doc,h);
     if(rc){
       const fr=d.volume_frame;
       const m=d.volume?.sets?.find(x=>x.id===rc.selection);
-      check(rc.source===m?.sha256&&rc.source===id&&fr.run_id===d.run_id&&fr.project_id===d.project_id&&
+      check(m&&m.region===rc.region&&(m.step??null)===(rc.step??null)&&provider===d.volume.provider&&provider===rc.provider&&rc.source===m.sha256&&rc.source===id&&fr.run_id===d.run_id&&fr.project_id===d.project_id&&
         index(rc.plane_bytes)&&index(rc.skin_bytes)&&hex(fr.packed_sha256),'source');
       const raw=await inflate(d.volume_frame_blob,rc.plane_bytes+rc.skin_bytes,fr.packed_sha256);
       const section=raw.subarray(0,rc.plane_bytes);
       check(await hash(section)===rc.plane_sha256&&(!rc.skin_bytes||await hash(raw.subarray(rc.plane_bytes))===rc.skin_sha256),'digest');
       const p=parse(section);
-      check(p.sha256===id&&p.step===rc.step&&p.axis===rc.axis&&p.coord_m===rc.coord&&p.region===m.region&&p.selection===rc.selection,'source');
-      doc.cache.cut=adapt(p,false);if(!doc.cells&&index(p.volume_cell_count))doc.cells=p.volume_cell_count;
+      check(p.volume_cell_count===m.volume_cell_count&&p.source_cell_count===fr.original_cells&&p.sha256===id&&p.step===rc.step&&p.axis===rc.axis&&p.coord_m===rc.coord&&p.region===m.region&&p.selection===rc.selection,'source');
+      verifiedPlane=p;doc.cache.cut=adapt(p,false);if(!doc.cells&&index(p.volume_cell_count))doc.cells=p.volume_cell_count;
     }
     if(surf){
       const m=d.surface;
@@ -162,7 +169,8 @@
       check(await hash(raw)===m.content_sha256,'digest');
       const s=parse(raw);
       check(s.sha256===id&&s.step===step&&s.face_count===m.face_count,'source');
-      doc.cache.wall=adapt(s,true);
+      check(s.face_id_kind===m.face_id_kind,'source');
+      verifiedWall=s;doc.cache.wall=adapt(s,true);
       const t=ar?.pressure_screen;
       if(t&&s.fields.cp&&number(t.gate)&&t.gate>0){
         const cp=s.fields.cp.values,peak=cp.reduce((a,b)=>Math.max(a,b),-Infinity),i=cp.indexOf(peak);
@@ -172,21 +180,40 @@
         doc.pressure={maximum:peak,gate:t.gate,above_gate:t.above_gate,faces:cp.length,face:s.face_ids[i],owner:index(point?.owner?.cell)?point.owner.cell:null};
       }
     }
-    check(h||doc.cache.cut||doc.cache.wall,'report');
+    check(evidenceOnly||h||doc.cache.cut||doc.cache.wall,'report');
     if(Array.isArray(ar?.items)&&ar.items.length===20&&ar.items.every(t=>t&&typeof t.id==='string'&&['PASS','FAIL','MISSING'].includes(t.status))&&new Set(ar.items.map(t=>t.id)).size===20)
       doc.checks=Object.fromEntries(ar.items.map(t=>[t.id,t.status]));
-    return doc;
+    let profileOk=false;
+    if(d.wall_profiles&&typeof d.wall_profile_wire==='string'&&d.wall_profile_wire.length<=2097152&&
+       hex(d.wall_profile_status?.sha256)&&await hash(new TextEncoder().encode(d.wall_profile_wire))===d.wall_profile_status.sha256){
+      const same=(x,y,n=0)=>n<32&&(x===y||!!x&&!!y&&typeof x==='object'&&typeof y==='object'&&
+        Array.isArray(x)===Array.isArray(y)&&Object.keys(x).length===Object.keys(y).length&&
+        Object.keys(x).every(k=>Object.hasOwn(y,k)&&same(x[k],y[k],n+1)));
+      try{profileOk=same(JSON.parse(d.wall_profile_wire),d.wall_profiles)}catch{}
+    }
+    const verified=obs.audit(d,ar,doc,verifiedPlane,verifiedWall,integrate);
+    if(!profileOk&&d.wall_profiles&&verified.pressure){
+      delete verified.pressure.local;verified.probeIncomplete=true;
+    }
+    return verified;
   }
   async function open(file){
     check(file&&file.size>0&&file.size<=96*1048576,'size');
+    if(!/\.(?:csv|json)$/i.test(file.name)&&/^(?:log|log\..+|.+\.(?:log|txt))$/i.test(file.name)){
+      check(file.size<=12*1048576,'size');
+      const logData=new Uint8Array(await file.arrayBuffer());
+      const parser=typeof module!=='undefined'&&module.exports?require('./foam-log.js'):root.CFDFoamLog;
+      return {name:file.name.slice(0,105),family:'OpenFOAM',fileDigest:await hash(logData),foamLog:parser.parse(new TextDecoder('utf-8',{fatal:true}).decode(logData))};
+    }
     const isCSV=/\.csv$/i.test(file.name);
     check(isCSV||/\.json$/i.test(file.name),'format');
     if(isCSV){
       check(file.size<=12*1048576,'size');
-      const h=parseCSV(await file.text());
-      return {...h,family:'CSV',name:file.name.slice(0,105),matched:null,step:h.values.at(-1)[0]};
+      const buf=new Uint8Array(await file.arrayBuffer()),h=parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(buf));
+      return {...h,fileDigest:await hash(buf),family:'CSV',name:file.name.slice(0,105),matched:null,step:h.values.at(-1)[0]};
     }
-    return report(parse(new Uint8Array(await file.arrayBuffer())));
+    const buf=new Uint8Array(await file.arrayBuffer()),fileDigest=await hash(buf);
+    const data=await report(parse(buf));data.fileDigest=fileDigest;return data;
   }
   root.CFDInput=Object.freeze({sample,open,report,pairGeometry,unit,validate,integrate});
 })(globalThis);
