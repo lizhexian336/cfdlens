@@ -1,5 +1,12 @@
 # Release notes
 
+## Web and Desktop 0.3.0
+
+- Added offline flow-state calculations, first-cell sizing, geometric inversion, four-plan comparison and six linked plots. Layer CSV, reusable JSON and HTML reports share the same SI results.
+- Linked eligible STAR 2510 mesh defaults to the current case and selected solved Wall Y⁺ distribution. Stored controls and measured wall fields are labeled separately.
+- Added local diagnosis with step and face references, hypotheses, recommended checks and verification steps. Read OpenFOAM logs, signed force components and selected STAR solver packages.
+- Kept local history and existing engineering checks. The Windows app binds full exports to a matching diagnostic receipt.
+
 ## Web and Desktop 0.2.1
 
 Engineering review now presents individual findings and missing evidence. Previous reports remain readable. Historical source records are preserved.

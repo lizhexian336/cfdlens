@@ -1,14 +1,9 @@
-# CFDLens Desktop 0.2.1
+## 网格设计与自动诊断 / Mesh design and local diagnosis
 
-**Windows x64** · [中文与英文使用说明](https://github.com/lizhexian336/cfdlens/blob/main/desktop/Desktop.md) · [Try the browser edition](https://cfdlens.lizhexian336.chatgpt.site/)
+- 同一个程序内完成来流换算、首层与边界层估算、四套棱柱层方案对照和仿真结果复核。六种交互图随输入更新。
+- 已识别的 STAR-CCM+ 2510 存档可显示原生设置和求解后 Wall Y⁺ 分布。缺失和待更新项分别提示。支持的 OpenFOAM 日志和既有结果可在本地核查。
+- 桌面版默认中文，可切换英文。请完整解压 Windows x64 ZIP，双击 **CFDLens.exe**。使用新文件夹保留上版及历史。
+- **Download the Windows x64 ZIP** and extract it to a writable directory. The optional Extract.exe unpacks the same payload. Both downloads are unsigned. Verify SHA256SUMS.txt before use. Requires WebView2 Runtime and .NET Framework 4.8.
+- Review first-cell sizing, geometric stacks and saved fields. Investigate abnormal monitor windows with original values and recheck instructions. This is a local read-only workflow. It does not run STAR-CCM+ or any other solver.
 
-Download **CFDLens-Desktop-0.2.1-win-x64.zip**, extract the entire folder to a writable location and launch **CFDLens.exe**. Alternatively choose the self-extractor. Both contain the same application. A separate Python installation is unnecessary. The automatic GitHub source archives are for developers.
-
-- Select a stationary SIM, VTK or VTU file, or an OpenFOAM case folder. Files are analyzed locally and saved to a separate history. Select up to 12 files in a batch.
-- Inspect saved fields and request new axis-aligned or oblique sections when volume data are available.
-- Inspect failed checks and missing evidence separately, including when reopening older reports. Force and residual criteria remain unchanged.
-- This read-only edition does not perform GPU solves or execute solver macros. Native SIM testing covered STAR-CCM+ 2510. The UI is bilingual with original diagnostic details in Chinese.
-
-Requires Microsoft Edge WebView2 Runtime and .NET Framework 4.8. Unsigned builds. Check the SHA-256 list and your local installation policy.
-
-**中文快速上手**　下载带 win-x64 的 ZIP，完整解压后双击 CFDLens.exe。右上角点中文，左上角点导入 SIM / VTK。确认显示你的文件名后，展开工程检查明细，选择 X、Y、Z 或斜切，再点重新取面。历史保存在 LocalData。不要分享个人工程库。
+[Desktop guide](https://github.com/lizhexian336/cfdlens/blob/main/desktop/Desktop.md) · [Mesh calculation](https://github.com/lizhexian336/cfdlens/blob/main/MESH.md) · [Try in your browser](https://lizhexian336.github.io/cfdlens/?page=mesh)

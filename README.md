@@ -1,8 +1,8 @@
 # CFDLens
 
-**CFDLens is a local CFD results review tool for students and engineers.** It brings force histories, equation residuals and flow fields together so you can check whether a run has settled, locate anomalies on the mesh and decide which cases you can compare.
+**CFDLens helps CFD engineers size a near-wall mesh before a run and investigate the result afterwards.** Review flow conditions, prism layers, force histories, equation residuals and selected fields on your own machine. The Windows app can open supported STAR-CCM+ archives directly.
 
-In the built-in transport half-model at 4° angle of attack, lift and drag have leveled off. Yet all six normalized residuals exceed the example’s screening limit at least once in the last 50 iterations. Select **Pressure peak** to locate the original face and adjacent cell, then export the readings and plots for a colleague to review offline.
+Which number belongs in the first layer setting? In the [DLR-F6 worksheet](https://lizhexian336.github.io/cfdlens/?lang=en&page=mesh), the target cell-centre distance is about 1.216 μm. With a midpoint assumption, the full layer is 2.431 μm. Change the full height to 2 μm to predict Y⁺, then compare against a solved wall field when available.
 
 **[Try the live demo](https://lizhexian336.github.io/cfdlens/)** · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md)
 
@@ -10,21 +10,33 @@ In the built-in transport half-model at 4° angle of attack, lift and drag have 
 
 | What you have | Where to start | What you can review |
 | --- | --- | --- |
+| Planning a mesh | [Mesh design](MESH.md#english-quick-start) | Estimate local shear, first-cell distance and boundary-layer thickness. Solve layer parameters and compare four plans. |
 | No case yet | [Browser demo](https://lizhexian336.github.io/cfdlens/) | Explore 11 aircraft conditions and one fastback case. Three runs include 2D cuts and 3D surfaces. |
-| Monitor CSV or full Desktop JSON report | [Web v0.2.1](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.2.1) | Recalculate force and residual windows. Compatible reports also include saved fields and 20 engineering checks. |
-| STAR-CCM+ 2510 `.sim` | [Download Desktop v0.2.1 for Windows x64](https://github.com/lizhexian336/cfdlens/releases/download/v0.2.1/CFDLens-Desktop-0.2.1-win-x64.zip) | Read saved cases locally. Inspect force stability, residuals, mass balance and original field values on compatible external-flow cases. |
+| Monitor CSV or full Desktop JSON report | [Web v0.3.0](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.3.0) | Recalculate force and residual windows. Compatible reports also include saved fields and 20 engineering checks. |
+| STAR-CCM+ 2510 `.sim` | [Download Desktop v0.3.0 for Windows x64](https://github.com/lizhexian336/cfdlens/releases/download/v0.3.0/CFDLens-Desktop-0.3.0-win-x64.zip) | Read saved cases locally. Inspect force stability, residuals, mass balance and original field values on compatible external-flow cases. |
 | OpenFOAM case directory | [Desktop import guide](#openfoam) | Inspect a static mesh, cut saved volume fields and review existing logs and force histories. |
 | VTK / VTU volume mesh | [Desktop guide](desktop/Desktop.md) | Cut compatible cell fields and click a piece to inspect its original value. |
 
 Both editions process your files locally. Review failed checks and missing evidence separately. Meeting a numerical threshold alone does not establish physical accuracy.
 
-[Desktop guide](desktop/Desktop.md) · [Offline HTML](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.2.1/CFDLens-Web-0.2.1.html) · [Methods](METHODS.md) · [Example data](DATA.md) · [All releases](https://github.com/lizhexian336/cfdlens/releases)
+[Desktop guide](desktop/Desktop.md) · [Offline HTML](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.3.0/CFDLens-Web-0.3.0.html) · [Methods](METHODS.md) · [Example data](DATA.md) · [All releases](https://github.com/lizhexian336/cfdlens/releases)
 
 ![CFDLens reviewing an aircraft half-model. Lift and drag have settled but all six residuals exceed the selected limit.](assets/review.png)
 
+## In v0.3.0
+
+- **Plan by wall region.** Reuse verified surface groups and override local length, wall shear or Y⁺ target while sharing the material state. Locate a solved Wall Y⁺ peak in each eligible group. The workflow supports automated core meshing with local prism controls. Generate the cells in your meshing software.
+
+- **Plan the wall mesh.** With a 2 μm first height, a 2.65 mm total and a maximum growth of 1.2, the smallest count is 31. The adjusted geometric ratio is 1.196715. Inspect individual layers or export the calculation as CSV, JSON and self-contained HTML.
+- **Read saved controls.** On Windows, choose **Analyze CFD case**. Inspect eligible STAR 2510 operation defaults and their record numbers. Geometric progression, hyperbolic stretching, surface and volume growth stay separate. Missing solved Wall Y⁺ stays missing.
+- **Investigate anomalies.** A diagnostic finding links observations to the relevant steps, threshold, potential effects, ranked hypotheses and recheck instructions. In the transport example at 4°, lift and drag have settled while all six supplied equations exceed the limit in the last 50 steps.
+- **Keep the workflow local.** Both editions run the same numerical checks without accounts, tokens or external language models. All transfers to meshing tools are manual. CFDLens leaves source files unchanged and never runs the solver.
+
+![A local mesh design calculation with an editable prism stack.](assets/mesh-en.png)
+
 ## Try it in a minute
 
-1. Start with the [live example](https://lizhexian336.github.io/cfdlens/) or download and extract the repository. Open [index.html](index.html) in a recent Edge or Chrome browser. If you have the single-file release, double-click `CFDLens-Web-0.2.1.html` instead. No package installation is required.
+1. Start with the [live example](https://lizhexian336.github.io/cfdlens/) or download and extract the repository. Open [index.html](index.html) in a recent Edge or Chrome browser. If you have the single-file release, double-click `CFDLens-Web-0.3.0.html` instead. No package installation is required.
 2. The first example is a computed transport half-model at Mach 0.20 and 4°. The lift and drag curves have flattened. **All six normalized equations still exceed the screening limit** in steps 311–360.
 3. Click **Pressure peak**. Read Cp on face `421792` and note the neighboring volume cell `97938`. The two identifiers use different numbering systems.
 4. Select **2D cut** and click the flow near the wing to read the original cell value. **Field CSV** saves the entire selected field or wall group, including values outside the color scale.
@@ -53,7 +65,9 @@ Select **Open data** or drop one file onto the page. Start with the [aircraft CS
 | Input | What the viewer checks |
 | --- | --- |
 | Monitor CSV, up to 12 MiB | Step order, window length, CL and CD ranges, half-window drift and each supplied normalized residual |
-| CFDLens Desktop 0.2.1 full JSON or compatible FoamLab 0.10.0 report JSON, up to 96 MiB | Stored 2D cell cuts and 3D wall fields with internal digest and identity checks where available. Compatible force and residual histories are recalculated. |
+| OpenFOAM solver or checkMesh log | Review source lines, segments, inner iterations and mesh warnings. UTF-8 or gzip up to 12 MiB after decompression. |
+| Mesh worksheet JSON | Recalculate from entered values. Reopen a matching case separately to confirm native controls or solved fields. |
+| CFDLens Desktop 0.3.0 full JSON or compatible FoamLab 0.10.0 report JSON, up to 96 MiB | Stored 2D cell cuts and 3D wall fields with internal digest and identity checks where available. Compatible force and residual histories are recalculated. |
 | Built-in study | 11 aircraft conditions on one grid, one independent car example, three field records and two exact-grid difference maps |
 
 Use this CSV header pattern. All monitoring data must be numeric. Replace the equation names with your own. Omit residual columns for a load-only review.
@@ -62,7 +76,7 @@ Use this CSV header pattern. All monitoring data must be numeric. Replace the eq
 iteration,CL,CD,res:Continuity,res:X-momentum,res:Y-momentum
 ```
 
-Each `res:` column must already use the intended normalization. Missing equations cannot be inferred from a CSV. A generic solver log, arbitrary JSON and native `.sim` files are outside this release's input contract.
+Each `res:` column must already use the intended normalization. Missing equations cannot be inferred from a CSV. Add signed CLp, CLf, CDp, CDf and CM columns if available. To read a saved SIM, use the desktop application. Arbitrary JSON and unrelated solver logs are rejected.
 
 ## What you can check
 
@@ -86,16 +100,16 @@ Select **V1 · Fastback**. The recorded loads still vary. Select the front wheel
 The optional scripts use Node.js 24 and built-in modules. Run these commands from the extracted directory.
 
 ```sh
-node tests/check.cjs
+node tests/run.cjs
 node cli.cjs examples/a40m20.csv
 node tools/bundle.cjs CFDLens.html
 ```
 
-The example command intentionally exits with code `2` because the saved equations miss the threshold. CLI output is JSON. Codes are `0` for supplied windows within limits, `1` for an input error, `2` for an exceeded limit and `3` for incomplete evidence. A missed limit takes precedence over missing data. The bundler writes a new file and refuses to overwrite an existing one.
+The example command intentionally exits with code `2` because the saved equations miss the threshold. CLI output is JSON. Codes are `0` for supplied windows within limits, `1` for an input error, `2` for an exceeded limit and `3` for incomplete evidence or additional review. A missed limit takes precedence over missing data. The bundler writes a new file and refuses to overwrite an existing one.
 
 ## Scope and trust
 
-CFDLens grew out of the FoamLab CFD Workbench project. The Desktop 0.2.1 download adds native archive extraction, new cuts, history and engineering checks. GPU jobs remain outside both releases.
+CFDLens grew out of the FoamLab CFD Workbench project. The Desktop 0.3.0 download adds native archive extraction, new cuts, history and engineering checks. GPU jobs remain outside both releases.
 
 The included calculations are simplified numerical studies. They have no matched wind-tunnel reference. Default limits describe one screening policy. Reading a file successfully or meeting these limits does not establish physical accuracy, mesh independence or design approval.
 

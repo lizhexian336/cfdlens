@@ -59,6 +59,18 @@ STAR-CCM+ 使用 Geometric Progression、Hyperbolic Tangent 等不同分布。�
 
 求解后的 Wall Y⁺ 分布只统计已核实的选定壁面。分位数采用按面数的最近秩，均值按面积加权。分箱用于展示。检查最大值时可返回原面定位。缺失的实际场不会被估计值替代。
 
+## 复杂几何与壁面分区
+
+使用自动表面网格、核心体网格和局部棱柱层控制时，可以从已有面组进行分区设计。这里不要求逐件搭建 O 型或 C 型拓扑。网格实际生成仍在前处理软件中完成。
+
+1. 进入 **壁面分区设计**。支持的原档会列出已核实壁面，例如车身、前轮和后轮。原始数据只有一个壁面组时，软件只显示这一组。整机、车辆和内流道模板只添加区名。
+2. 输入共享物性和目标 Y⁺。逐区填写局部发展长度 x，或者明确勾选共用 x。分区可以另填局部速度、剪应力大小、目标 Y⁺、完整首层、总厚度、最大增长率、核心尺寸及面数。局部速度只改变本区的参考速度，密度和黏度仍共用。温差或密度变化较大时请另建工况。
+3. 保持几何级数设计。已知首层时可以直接采用，否则从目标估算。未指定总厚度时使用区内 δ₉₉ 与可调设计比例相乘。初始比例 1 和增长率上限 1.2 是可编辑的设计假设。原生分布无法确认或为双曲正切时，应另选一个独立的几何设计方案。
+4. 比对每个面组的实算 Wall Y⁺ 分位数和最大值。若存在尖峰，先点 **定位该区实算 Y⁺ 峰值**，再查铺层削减、拐角、间隙和局部加密。平板初估值只能作参照，不能充当该区域实测值。
+5. 手动增加的面区可能与已选壁面重叠。仅在所有参与的面组来自同一已核实壁面、范围互不重叠、面数未改、每组层数可算时才自动合计。层数不同的邻区仍需检查过渡。
+
+上述工作流参考 Siemens Simcenter STAR-CCM+ 2510 **Prism Layer Mesher**（GUID-4B9B4787-0BEF-4DC6-834D-59346F0C8316），它说明了自动网格操作中的核心网格、近壁棱柱层和局部控制。表面拓扑、间隙与几何可用性需在原软件中复核。
+
 ## 可复算例
 
 给定 Ma = 0.75、Re = 3,000,000、L = x = 0.1412 m、静温 300 K、常 μ = 1.85508 × 10⁻⁵ Pa·s、R = 287.05 J/(kg·K)、γ = 1.4、湍流平板、Y⁺ = 1、f = 0.5。理论结果为 V = 260.41421 m/s，ρ = 1.5135073 kg/m³，P = 130335.6803 Pa，q = 51319.6741 Pa，Cf = 0.00299845445，uτ = 10.08320 m/s，y = 1.215569 μm，h₁ = 2.431139 μm，δ₉₉ = 2.646136 mm。
@@ -73,6 +85,8 @@ C | H = 2.65 mm，rmax = 1.2 | N = 31，r = 1.196715
 D | N = 20，r = 1.2 | H = 0.373376 mm
 
 ## English quick start
+
+For complex geometry, open **Wall regions**. Reuse the available wall groups, share the material state and override only local quantities. Templates provide names without fabricated sizes. Set x per group or explicitly share the worksheet value. Group-level Wall Y⁺ statistics come only from the solved surface. Compare local peaks before changing controls in the meshing application. CFDLens does not require manual O- or C-grid construction and does not create cells.
 
 Open **Mesh design** for an editable DLR-F6 reference case or choose **New worksheet**. Specify the independent flow inputs. Set a local development length and wall-distance target, select a flat-plate correlation or supply Cf or wall shear. Verify that the computed centre distance and full first height refer to the intended wall. The default fraction is 0.5. The incompressible flat-plate equations are initial estimates. Validate near-wall resolution against the solved field and selected wall treatment.
 

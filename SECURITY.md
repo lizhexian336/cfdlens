@@ -11,4 +11,6 @@
 
 本工作台在本机标签页中处理输入。导出的 HTML、CSV 或 JSON 可能包含曲线、空间位置和原始摘要。分享前请自行检查。文件内部摘要用于核对字节一致性，不能单凭它判断数据来源和真实性。
 
+The Windows app keeps its history, temporary files and WebView profile under LocalData in its writable installation. Keep those files private. Mesh JSON can contain native input metadata, filenames, hashes and solved field summaries. Reopening a worksheet restores only editable inputs. Read the matching source separately to display verified native controls or solved fields. Copying suggested settings is a local clipboard action. No solver, remote inference service or SIM editing is involved.
+
 
