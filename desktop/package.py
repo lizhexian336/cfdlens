@@ -20,9 +20,14 @@ check('"private":true'not in (src/'ui/knowledge-pack.js').read_text('utf8'),'Pri
 static=json.loads((here.parent/'release/web-files.json').read_text('utf8'))
 check({p.relative_to(src/'ui').as_posix()for p in (src/'ui').rglob('*')if p.is_file()}==set(static),'Unexpected UI payload')
 check(not any(p.name.lower()=='localdata' for p in src.rglob('*')),'Private history detected')
+files=[p for p in files if p != src/'SHA256SUMS.txt']
 items={p.relative_to(src).as_posix():sha(p) for p in files}
 manifest=src/'SHA256SUMS.txt';manifest.write_bytes(''.join(v+'  '+k+'\n'for k,v in sorted(items.items())).encode())
-prefix='CFDLens-Desktop-0.4.0-win-x64'
+version=(here/'VERSION').read_text('utf8').strip()
+check(len(version.split('.'))==3 and all(s.isascii() and s.isdigit() for s in version.split('.')), 'Invalid VERSION')
+check(('AssemblyVersion("'+version+'.0")') in (here/'Desktop.cs').read_text('utf8'), 'Desktop assembly and VERSION disagree')
+check(('Desktop '+version+' · Aero') in (src/'ui/index.html').read_text('utf8'), 'Desktop UI and VERSION disagree')
+prefix=f'CFDLens-Desktop-{version}-win-x64'
 target=out/(prefix+'.zip');exe=out/(prefix+'-Extract.exe')
 with zipfile.ZipFile(target,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=6)as z:
  for p in sorted(files+[manifest]):z.write(p,p.relative_to(src).as_posix())
