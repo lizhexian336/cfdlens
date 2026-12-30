@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-SHOCK-032-E-MISSING",
+  "version": "1.0.0",
+  "title": "下游仍超声速的压升候选 · 缺证",
+  "category": "SHOCK",
+  "domain": "可压缩外流",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-shock",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-shock",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 32",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-SHOCK-032-E-MISSING.json",
+      "sha256": "ad653b0a558970656a987323c02ad980887920b9a48b4d0a778d5e44ef208de4",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "移除判断所需的证据，其他信息不得代替。"
+  ],
+  "expected_behavior": "保留证据缺口，禁止作肯定或否定判断",
+  "actual_behavior": "移除判断所需的证据，其他信息不得代替。",
+  "possible_causes": [
+    "局部可压缩效应或压力恢复"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "总马赫数无跨越不作为排除条件",
+    "离散振荡、驻点、采样稀疏或其他非连续信号"
+  ],
+  "corrective_actions": [
+    "对照同站上下游状态、密度与速度，核对原始剖面。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "signals"
+  ],
+  "diagnostic_rules": [
+    "SHOCK.OBLIQUE"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "SHOCK.OBLIQUE"
+  ],
+  "applicable_scope": "可压缩外流 · 下游仍超声速的压升候选",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "ad653b0a558970656a987323c02ad980887920b9a48b4d0a778d5e44ef208de4",
+  "regression_test_id": "REG-SHOCK-032-E-MISSING",
+  "family": "analytic-shock",
+  "group": "dev-SHOCK-constructed",
+  "partition": "development",
+  "role": "missing",
+  "target": "SHOCK.OBLIQUE",
+  "label": "abstain",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "pattern"
+}

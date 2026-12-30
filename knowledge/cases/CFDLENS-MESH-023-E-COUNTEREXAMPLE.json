@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-MESH-023-E-COUNTEREXAMPLE",
+  "version": "1.0.0",
+  "title": "棱柱层覆盖不足风险 · 反例",
+  "category": "MESH",
+  "domain": "网格设计与质量",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-mesh",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-mesh",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 23",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-MESH-023-E-COUNTEREXAMPLE.json",
+      "sha256": "e6036cda56b8830f8101987f32845cf964d6113b000c1bc66a78b8a09ce8a1d5",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "强分离下的平板估算不能当作实测"
+  ],
+  "expected_behavior": "当前假设不适用",
+  "actual_behavior": "强分离下的平板估算不能当作实测",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "强分离下的平板估算不能当作实测",
+    "局部截断、不同网格族或目标范围改变"
+  ],
+  "corrective_actions": [
+    "核实实际网格和局部模型，在保持其他条件相同时比较。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "mesh.prism.height",
+    "mesh.prism.delta",
+    "mesh.prism.minCoverage"
+  ],
+  "diagnostic_rules": [
+    "MESH.COVERAGE"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "MESH.COVERAGE"
+  ],
+  "applicable_scope": "网格设计与质量 · 棱柱层覆盖不足风险",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "e6036cda56b8830f8101987f32845cf964d6113b000c1bc66a78b8a09ce8a1d5",
+  "regression_test_id": "REG-MESH-023-E-COUNTEREXAMPLE",
+  "family": "analytic-mesh",
+  "group": "dev-MESH-constructed",
+  "partition": "development",
+  "role": "counterexample",
+  "target": "MESH.COVERAGE",
+  "label": "inapplicable",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

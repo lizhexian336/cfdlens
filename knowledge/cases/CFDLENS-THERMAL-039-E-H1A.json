@@ -1,0 +1,83 @@
+{
+  "case_id": "CFDLENS-THERMAL-039-E-H1A",
+  "version": "1.0.0",
+  "title": "异常局部高温 · 故障",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-compressor",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "H1-compressor-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-039-E-H1A.json",
+      "sha256": "f2c43cdbc3baec55c74cf4256ef0cb5e56b7b7f03bce23bf40823102017b4e8b",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立解析输入中有预先指定的特征。"
+  ],
+  "expected_behavior": "局部静温超过独立给定的上限",
+  "actual_behavior": "独立解析输入中有预先指定的特征。",
+  "possible_causes": [
+    "参考状态、边界通量或热源遗漏"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "没有能源假设时不使用绝热上限",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "thermal.maximum",
+    "thermal.limit"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.HOT"
+  ],
+  "expected_findings": [
+    "THERMAL.HOT"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "热力学与控制体 · 异常局部高温",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "f2c43cdbc3baec55c74cf4256ef0cb5e56b7b7f03bce23bf40823102017b4e8b",
+  "regression_test_id": "REG-THERMAL-039-E-H1A",
+  "family": "reserve-compressor",
+  "group": "holdout-compressor",
+  "partition": "holdout",
+  "role": "fault",
+  "target": "THERMAL.HOT",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

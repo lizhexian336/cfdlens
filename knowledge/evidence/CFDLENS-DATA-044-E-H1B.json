@@ -1,0 +1,39 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "id": "H1-replay-44-0",
+    "kind": "synthetic",
+    "solver": "Manufactured profiles H1",
+    "version": null
+  },
+  "geometry": {
+    "id": "H1-replay",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {
+    "speed": {
+      "value": 0,
+      "unit": "m/s",
+      "from": "Reserved analytical specification H1"
+    }
+  },
+  "mesh": {
+    "id": "H1-replay-coarse",
+    "dimension": 3
+  },
+  "review": {
+    "requiredFields": [
+      "quantities.speed"
+    ]
+  },
+  "boundaries": [],
+  "trace": [
+    "Analytical reserved group H1"
+  ]
+}

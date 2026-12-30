@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-MESH-022-E-FAULT",
+  "version": "1.0.0",
+  "title": "首层中心距和完整高度混用 · 故障",
+  "category": "MESH",
+  "domain": "网格设计与质量",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-mesh",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-mesh",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 22",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-MESH-022-E-FAULT.json",
+      "sha256": "896277ccf68ea7f7e317f28fc35af1e59021a9edd9b2bb75fa2e89f8e394d366",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "实填高度与目标中心距误作同一量"
+  ],
+  "expected_behavior": "实填高度与目标中心距误作同一量",
+  "actual_behavior": "实填高度与目标中心距误作同一量",
+  "possible_causes": [
+    "局部尺度或壁面控制和工况不匹配"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "非 0.5 中心比例需按声明处理",
+    "局部截断、不同网格族或目标范围改变"
+  ],
+  "corrective_actions": [
+    "核实实际网格和局部模型，在保持其他条件相同时比较。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "mesh.firstLayer"
+  ],
+  "diagnostic_rules": [
+    "MESH.HEIGHT"
+  ],
+  "expected_findings": [
+    "MESH.HEIGHT"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "网格设计与质量 · 首层中心距和完整高度混用",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "896277ccf68ea7f7e317f28fc35af1e59021a9edd9b2bb75fa2e89f8e394d366",
+  "regression_test_id": "REG-MESH-022-E-FAULT",
+  "family": "analytic-mesh",
+  "group": "dev-MESH-constructed",
+  "partition": "development",
+  "role": "fault",
+  "target": "MESH.HEIGHT",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-THERMAL-041-E-H1A",
+  "version": "1.0.0",
+  "title": "能量控制体不平衡 · 故障",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-compressor",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "H1-compressor-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-041-E-H1A.json",
+      "sha256": "01b9577eff4b32e8af1ac1eced6bd81d5ec788db71f788cd6351ebbd0405348e",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立解析输入中有预先指定的特征。"
+  ],
+  "expected_behavior": "边界能量通量与热功源和储存不闭合",
+  "actual_behavior": "独立解析输入中有预先指定的特征。",
+  "possible_causes": [
+    "参考状态、边界通量或热源遗漏"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "缺热流或功项时不得假定为零",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "balance.energy"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.ENERGY"
+  ],
+  "expected_findings": [
+    "THERMAL.ENERGY"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "热力学与控制体 · 能量控制体不平衡",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "01b9577eff4b32e8af1ac1eced6bd81d5ec788db71f788cd6351ebbd0405348e",
+  "regression_test_id": "REG-THERMAL-041-E-H1A",
+  "family": "reserve-compressor",
+  "group": "holdout-compressor",
+  "partition": "holdout",
+  "role": "fault",
+  "target": "THERMAL.ENERGY",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

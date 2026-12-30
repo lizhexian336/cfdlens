@@ -1,0 +1,85 @@
+{
+  "case_id": "CFDLENS-CONV-001-E-MISSING",
+  "version": "1.0.0",
+  "title": "载荷平稳而归一化残差超限 · 缺证",
+  "category": "CONV",
+  "domain": "外流载荷与方程",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-conv",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-conv",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-CONV-001-E-MISSING.json",
+      "sha256": "7f63de11a28b420fe3fa920e5311c047366eda7c38d9cba15f603c901ed486a4",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "移除判断所需的证据，其他信息不得代替。"
+  ],
+  "expected_behavior": "保留证据缺口，禁止作肯定或否定判断",
+  "actual_behavior": "移除判断所需的证据，其他信息不得代替。",
+  "possible_causes": [
+    "迭代窗口尚有未衰减分量"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "仅有未归一化原值不能套用相对残差限值",
+    "采样间隔、起始段或残差尺度不同"
+  ],
+  "corrective_actions": [
+    "逐段核对监视器，分开比较载荷和方程。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.cl",
+    "history.cd",
+    "history.equations",
+    "review.residualLimit"
+  ],
+  "diagnostic_rules": [
+    "CONV.LOADS_FLAT_RESIDUAL_HIGH"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "CONV.LOADS_FLAT_RESIDUAL_HIGH"
+  ],
+  "applicable_scope": "外流载荷与方程 · 载荷平稳而归一化残差超限",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "7f63de11a28b420fe3fa920e5311c047366eda7c38d9cba15f603c901ed486a4",
+  "regression_test_id": "REG-CONV-001-E-MISSING",
+  "family": "analytic-conv",
+  "group": "dev-CONV-constructed",
+  "partition": "development",
+  "role": "missing",
+  "target": "CONV.LOADS_FLAT_RESIDUAL_HIGH",
+  "label": "abstain",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

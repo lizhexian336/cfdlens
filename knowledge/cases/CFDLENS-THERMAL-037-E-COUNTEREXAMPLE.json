@@ -1,0 +1,86 @@
+{
+  "case_id": "CFDLENS-THERMAL-037-E-COUNTEREXAMPLE",
+  "version": "1.0.0",
+  "title": "非正绝对温度 · 反例",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "temperature": {
+      "value": -35,
+      "unit": "℃",
+      "from": "specified fixture"
+    }
+  },
+  "mesh_information": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 37",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-037-E-COUNTEREXAMPLE.json",
+      "sha256": "5def6dcdcd93f668c2fcc47c6fab978deeadf09344feec0cf375a9c35a3a1cbe",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "低于摄氏零度可以是正绝对温度"
+  ],
+  "expected_behavior": "不应触发「非正绝对温度」",
+  "actual_behavior": "低于摄氏零度可以是正绝对温度",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "低于摄氏零度可以是正绝对温度",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities.temperature"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.T"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "THERMAL.T"
+  ],
+  "applicable_scope": "热力学与控制体 · 非正绝对温度",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "5def6dcdcd93f668c2fcc47c6fab978deeadf09344feec0cf375a9c35a3a1cbe",
+  "regression_test_id": "REG-THERMAL-037-E-COUNTEREXAMPLE",
+  "family": "analytic-thermal",
+  "group": "dev-THERMAL-constructed",
+  "partition": "development",
+  "role": "counterexample",
+  "target": "THERMAL.T",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

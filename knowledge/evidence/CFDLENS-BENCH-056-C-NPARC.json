@@ -1,0 +1,70 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "kind": "published",
+    "solver": "NPARC reference",
+    "version": null,
+    "id": "NPARC-ramp"
+  },
+  "geometry": {
+    "id": "published ramp",
+    "extent": "unknown",
+    "frame": null
+  },
+  "model": {
+    "id": "published worked example",
+    "regime": "steady",
+    "compressible": null
+  },
+  "quantities": {},
+  "mesh": {
+    "id": null
+  },
+  "boundaries": [],
+  "review": {},
+  "trace": [
+    "NASA Glenn, Examining Spatial (Grid) Convergence, pressure recovery example. Relative grid sizes."
+  ],
+  "gridStudy": {
+    "required": true,
+    "dimension": 2,
+    "systematic": true,
+    "observable": "pressure_recovery",
+    "published_example": true,
+    "levels": [
+      {
+        "id": "relative-4",
+        "h": 4,
+        "family": "NPARC",
+        "geometry": "ramp",
+        "model": "published",
+        "caseKey": "same worked example",
+        "converged": true,
+        "value": 0.96178,
+        "global": true
+      },
+      {
+        "id": "relative-2",
+        "h": 2,
+        "family": "NPARC",
+        "geometry": "ramp",
+        "model": "published",
+        "caseKey": "same worked example",
+        "converged": true,
+        "value": 0.96854,
+        "global": true
+      },
+      {
+        "id": "relative-1",
+        "h": 1,
+        "family": "NPARC",
+        "geometry": "ramp",
+        "model": "published",
+        "caseKey": "same worked example",
+        "converged": true,
+        "value": 0.9705,
+        "global": true
+      }
+    ]
+  }
+}

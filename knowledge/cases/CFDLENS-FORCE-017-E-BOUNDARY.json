@@ -1,0 +1,102 @@
+{
+  "case_id": "CFDLENS-FORCE-017-E-BOUNDARY",
+  "version": "1.0.0",
+  "title": "选面范围与半全模型口径不符 · 边界",
+  "category": "FORCE",
+  "domain": "气动力与报告定义",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-force",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "alpha": {
+      "value": 0,
+      "unit": "deg",
+      "from": "specified fixture"
+    },
+    "area": {
+      "value": 0.5,
+      "unit": "m²",
+      "from": "specified fixture"
+    },
+    "speed": {
+      "value": 50,
+      "unit": "m/s",
+      "from": "specified fixture"
+    },
+    "rho": {
+      "value": 1.25,
+      "unit": "kg/m³",
+      "from": "specified fixture"
+    }
+  },
+  "mesh_information": {
+    "id": "illustrative-force",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 17",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-FORCE-017-E-BOUNDARY.json",
+      "sha256": "5898fc563ff65fb5c9b3c35faba54bf8496efb8850de84c82e56bd76c5a95afd",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "阈值等号或低幅静态边界条件。"
+  ],
+  "expected_behavior": "不应触发「选面范围与半全模型口径不符」",
+  "actual_behavior": "阈值等号或低幅静态边界条件。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "显式精确的面积或载荷补偿",
+    "附加力项、单位或采样时间不同"
+  ],
+  "corrective_actions": [
+    "检查报告对象与受力方向，同一时间重算各分量。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "geometry.extent",
+    "reference.basis"
+  ],
+  "diagnostic_rules": [
+    "FORCE.EXTENT"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "FORCE.EXTENT"
+  ],
+  "applicable_scope": "气动力与报告定义 · 选面范围与半全模型口径不符",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "5898fc563ff65fb5c9b3c35faba54bf8496efb8850de84c82e56bd76c5a95afd",
+  "regression_test_id": "REG-FORCE-017-E-BOUNDARY",
+  "family": "analytic-force",
+  "group": "dev-FORCE-constructed",
+  "partition": "development",
+  "role": "boundary",
+  "target": "FORCE.EXTENT",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

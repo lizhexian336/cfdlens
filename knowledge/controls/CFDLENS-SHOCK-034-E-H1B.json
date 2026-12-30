@@ -1,0 +1,80 @@
+{
+  "case_id": "CFDLENS-SHOCK-034-E-H1B",
+  "version": "1.0.0",
+  "title": "多保存步候选位置变化 · 正常对照",
+  "category": "SHOCK",
+  "domain": "可压缩外流",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-swept-span",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "H1-swept-span-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-SHOCK-034-E-H1B.json",
+      "sha256": "b45aa2a9d3eaa958de1316c1b58c05219c860c55a9005763d4c2faece7b30dfd",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立对照输入中无指定特征。"
+  ],
+  "expected_behavior": "不应触发「多保存步候选位置变化」",
+  "actual_behavior": "独立对照输入中无指定特征。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "单个保存步无法判断位置变化",
+    "离散振荡、驻点、采样稀疏或其他非连续信号"
+  ],
+  "corrective_actions": [
+    "对照同站上下游状态、密度与速度，核对原始剖面。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "snapshots"
+  ],
+  "diagnostic_rules": [
+    "SHOCK.MOTION"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "SHOCK.MOTION"
+  ],
+  "applicable_scope": "可压缩外流 · 多保存步候选位置变化",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "b45aa2a9d3eaa958de1316c1b58c05219c860c55a9005763d4c2faece7b30dfd",
+  "regression_test_id": "REG-SHOCK-034-E-H1B",
+  "family": "reserve-swept-span",
+  "group": "holdout-swept-span",
+  "partition": "holdout",
+  "role": "control",
+  "target": "SHOCK.MOTION",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "pattern"
+}

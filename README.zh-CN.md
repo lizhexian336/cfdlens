@@ -1,3 +1,27 @@
+# CFDLens 0.4.0 Aero
+
+在本机复核 CFD 结果，检查收敛性、阻力分量、近壁网格和流场。支持 Windows 桌面和离线浏览器。
+
+[English](README.md) · [桌面入门](desktop/START-AERO.md) · [计算方法](docs/ARCHITECTURE.md) · [使用边界](docs/VALIDATION_LIMITS.md)
+
+## 快速体验
+
+直接打开本分支的 index.html 选择中文。试用「云图 · 后处理」旋转已保存的飞机，再打开「工程验证 → 案例库」，搜索 FORCE-013-E-FAULT，回放压差与摩擦阻力抵消案例。
+
+本分支提供 362 条构造测试和 1 个公开数值例题。没有包含私人 SIM、原始场归档、实验资料和用户历史。内流通道、体场流线、等值面等功能需要具有相应证据的原始记录。
+
+## 复现与构建
+
+    node tests/run.cjs
+    node tests/flight.cjs
+    node tools/verify.cjs --cases-only
+    node tools/bundle.cjs CFDLens-Aero.html
+    py -3.12 -B -X utf8 desktop/build.py . ../CFDLens-Aero-desktop
+
+Node.js 24 可运行公开回归。Windows 桌面构建需 Python 3.12、.NET Framework 及 WebView2，首次构建会获取带摘要校验的依赖。完整私有验证另需本机证据。0.4.0 为分支预览，旧下载与网站仍对应此前版本。
+
+## 先前版本说明
+
 # CFDLens · 网格设计与流场复核
 
 **CFDLens 帮助 CFD 工程师在计算前确定首层网格尺寸，在计算后定位异常并复核证据。** 工况、近壁层、升阻力、残差和云图都可以在本机查看。桌面版可直接读符合条件的 STAR-CCM+ 存档。

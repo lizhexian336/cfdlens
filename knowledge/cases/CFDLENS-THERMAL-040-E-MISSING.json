@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-THERMAL-040-E-MISSING",
+  "version": "1.0.0",
+  "title": "质量控制体不平衡 · 缺证",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 40",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-040-E-MISSING.json",
+      "sha256": "aec84990df53c25cff1ce5242b864c8e8e524d7488f26a1253f3edb4b6abd24c",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "移除判断所需的证据，其他信息不得代替。"
+  ],
+  "expected_behavior": "保留证据缺口，禁止作肯定或否定判断",
+  "actual_behavior": "移除判断所需的证据，其他信息不得代替。",
+  "possible_causes": [
+    "参考状态、边界通量或热源遗漏"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "可由储存或质量源解释的通量差",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "balance.mass"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.MASS"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "THERMAL.MASS"
+  ],
+  "applicable_scope": "热力学与控制体 · 质量控制体不平衡",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "aec84990df53c25cff1ce5242b864c8e8e524d7488f26a1253f3edb4b6abd24c",
+  "regression_test_id": "REG-THERMAL-040-E-MISSING",
+  "family": "analytic-thermal",
+  "group": "dev-THERMAL-constructed",
+  "partition": "development",
+  "role": "missing",
+  "target": "THERMAL.MASS",
+  "label": "abstain",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

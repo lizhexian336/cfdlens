@@ -6,7 +6,7 @@
 (function(root){
  const node=typeof module!=='undefined'&&module.exports;
  const review=node?require('./review.js'):root.CFDReview;
- const L=review.limits,version='0.3.0',policy='steady-external/1';
+ const L=review.limits,version='0.4.0',policy='steady-external/1';
  const finite=Number.isFinite;
  const maxAbs=v=>Math.max(...v.map(Math.abs));
  const mean=v=>v[0]+v.reduce((s,x)=>s+(x-v[0]),0)/v.length;
@@ -926,7 +926,7 @@
  function invalid(err,lang='en'){
    const c=context(lang),{T,ev,add}=c;
    const reason=err?.message,detail=err?.detail;
-   const keys={steps:'STEPS',header:'HEADER',number:'NUMBER',format:'FORMAT',history:'HISTORY',digest:'DIGEST',size:'LIMIT',length:'LENGTH',source:'SOURCE',mesh:'MESH',report:'REPORT',foamFormat:'LOG',foamLimit:'LIMIT',input:'READ',browser:'BROWSER',pair:'PAIR'};
+   const keys={steps:'STEPS',header:'HEADER',number:'NUMBER',format:'FORMAT',history:'HISTORY',digest:'DIGEST',size:'LIMIT',wallMode:'WALL_MODE',length:'LENGTH',source:'SOURCE',mesh:'MESH',report:'REPORT',foamFormat:'LOG',foamLimit:'LIMIT',input:'READ',browser:'BROWSER',pair:'PAIR'};
    const code=Object.hasOwn(keys,reason)?keys[reason]:'UNREADABLE';
    const badStep=reason==='steps';
    const evidence=[];
@@ -938,7 +938,7 @@
    if(finite(err?.found))evidence.push(ev(reason==='format'?T('Number of fields','本行字段数'):T('Recorded value','记录值'),err.found,
      err.at!=null?T('Record ','记录位置 ')+err.at:'',finite(err.expected)?String(err.expected):null));
    evidence.push(ev(T('Input check','输入检查'),code));
-   const titles={steps:detail==='repeat'?T('Duplicate iteration','存在重复迭代步'):detail==='restart'?T('Iteration order reversed or restarted','步号回退，可能存在重启段'):
+   const titles={wallMode:T('Use geometric, tanh or unknown for the wall stretching law.','壁面增长模式仅识别 geometric、tanh 或 unknown。'),steps:detail==='repeat'?T('Duplicate iteration','存在重复迭代步'):detail==='restart'?T('Iteration order reversed or restarted','步号回退，可能存在重启段'):
       detail==='gap'?T('Iteration gap','迭代步号不连续'):T('Invalid iteration index','步号不是有效的非负整数'),
      number:T('Invalid or nonfinite value','数值非法、非有限或超出可读量级'),
      header:detail==='duplicate'?T('Duplicate column name','列名重复'):detail==='required'?T('Required columns are missing','缺少必要列'):T('Unsupported column definition','列定义不受支持'),
@@ -957,7 +957,88 @@
      T('Check the original file and import a new copy.','回查原件，重新导入有效副本。'),{level:'L1',priority:0});
    return finish(c,T('Input validation','输入校验'),{invalid:true});
  }
- function diagnose(record,lang='en'){
+ function wallReview(record,c,lang,settings){
+   const engine=node?require('./wall-feedback.js'):root.CFDWallFeedback;
+   const view=engine?.evaluate(record,settings);
+   if(!view)return null;
+   const {ev,T,hyp,add}=c;
+   if(view.invalid)return {invalid:view.invalid};
+   const summary=engine.summary(view),x=summary.selected;
+   if(!x)return summary;
+   const cfg=view.c,regular=x.solved.local,tr=x.trial,loc=x.name+' · '+T('Face ','面 ')+x.face;
+   const details=[
+     ev(T('Trial target Y⁺','试算目标 Y⁺'),cfg.target,T('Editable design input','可编辑设计输入')),
+     ev(T('Screened faces','范围外面数'),summary.flagged+' / '+summary.count,T('Trial range ','试算区间 ')+cfg.lower+' – '+cfg.upper),
+     ev(T('Wall Y⁺','壁面 Y⁺'),x.yplus,loc,null,'',summary.method==='owner_cells'?'ρowner · Ustar · WallDistance / μ':'Wall Y+')
+   ];
+   if(summary.areaFraction!=null)details.push(ev(T('Selected wall area outside band','范围外壁面面积占比'),100*summary.areaFraction,T('Selected walls','已选壁面'),null,'%'));
+   if(x.owner!=null)details.push(ev(T('Owner cell','相邻体单元'),x.owner,loc));
+   if(x.distance)details.push(ev(T('Stored wall distance','原档壁距'),x.distance*1000,loc,null,'mm','WallDistance'));
+   if(x.patchCount)details.push(ev(T('Faces in connected patch','所在连通片面数'),x.patchCount,loc));
+   if(regular){
+     details.push(ev(T('Target centre distance','目标中心距'),regular.centre*1e6,loc,null,'μm'),
+       ev(T('Pointwise full height','单点完整首层'),regular.h1*1e6,loc,null,'μm'));
+     if(regular.ratio)details.push(ev(T('Effective / nominal centre distance','等效与名义中心距之比'),regular.ratio,loc));
+     if(x.patchLimit)details.push(ev(T('Limiting face in patch','片内限制面'),x.patchLimit.face,x.name));
+     if(tr?.N)details.push(ev(T('Trial first layer','试算完整首层'),tr.h1*1e6,x.name,null,'μm'),ev(T('Trial total','试算总厚度'),tr.H*1000,x.name,null,'mm'),
+       ev(T('Minimum layer count','最少层数'),tr.N,x.name),ev(T('Adjacent ratio','相邻层增长率'),tr.r??T('N/A','不适用'),x.name,cfg.rMax));
+   }
+   const explanation=engine.describe(x,cfg,lang),acts=[explanation.action,...explanation.tasks];
+   const causes=regular?[
+     hyp(T('Local interruption, compression or stretching of the wall layers','局部铺层中断、压缩或拉伸'),
+       x.geometry?.shape==='transition'?T('The saved owner has no verified opposite face. Inspect the actual stack locally.','相邻单元没有可核实的唯一对面，需检查该区的实际铺层。'):
+       T('Y⁺ changes with the first distance even if global controls stay fixed.','即便全局控制固定，局部首个相邻单元的实际壁距仍可能改变。')),
+     hyp(T('Wall shear or the definition of friction velocity','局部剪应力或摩擦速度的定义'),
+       T('Check the local wall treatment and fluid properties before treating a scale difference as a mesh error.',
+         '近壁处理和物性会影响尺度。需对照 Ustar、壁面剪应力与密度来源。'))
+   ]:[];
+   add('WALL_Y_REDESIGN',regular?'warning':'missing',regular?
+     T('Local Y⁺ needs a wall-layer review','局部 Y⁺ 超出试算范围，已反算近壁尺寸'):
+     T('Local Y⁺ needs matching inputs','局部 Y⁺ 超出试算范围，反算依据待补'),
+     T('This adjustable band is a design scenario. Confirm the intended wall treatment. Applying the maximum to the whole surface can over-refine it.',
+       '试算区间须与实际近壁模型匹配。把一个峰值应用于整组壁面可能造成过度加密。'),
+     details,causes,acts.slice(0,-1),acts.at(-1),
+     {level:regular?'L3':'L2',priority:regular?18:32,face:x.face,index:x.index,target:'feedback',map:'wall',field:'yplus'});
+   return summary;
+ }
+ function historyScope(m,c,facts){
+   const {T,ev,add}=c;
+   const paired=m.state==='paired';
+   const excluded=m.inventory.filter(x=>['excluded','representation_unverified','unpaired'].includes(x.status));
+   const pairCount=T('Paired CL / CD steps','升阻力配对步数');
+   const longest=T('Longest saved coefficient history read','已读系数历史最长步数');
+   const unknown=T('Unknown','待核实');
+   facts.push({label:pairCount,value:m.paired},{label:longest,value:m.maxSamples??unknown});
+   const retry=T('Match the original SIM, active region, reference quantities, axes and iteration indices.',
+     '用同一保存步核对 SIM、活动区域、参考量、受力方向及迭代索引。');
+   if(paired){
+     if(excluded.length){
+       add('MONITOR_PARTIAL_EXCLUSION','warning',T('Other reports were kept out of the combined check','部分报告单独隔离，升阻力历史已保留'),
+         T('Independent selections cannot be counted twice. The validated lift and drag window is still available.',
+           '分区或不一致的报告不能混入总量。已核实的升阻力仍可用于末窗检查。'),
+         [ev(pairCount,m.paired,c.windowName(m.start,m.end)),...excluded.map(x=>ev('#'+x.id+' '+x.name,x.reason))],[],
+         [...new Set(excluded.map(x=>x.recovery))],retry,{priority:37,target:'record'});
+     }
+     return T('Steady STAR reports · synchronized saved histories','STAR 定常报告 · 已核实同一步号的保存历史');
+   }
+   const reasons={
+     absent:['MONITOR_ABSENT',T('No saved coefficient history','未保存升阻力监视器历史'),
+       T('No stored force samples were found. A field snapshot cannot establish convergence.','未找到可读取的系数样本，不能仅凭场快照判定收敛。')],
+     excluded:['MONITOR_EXCLUDED',T('Saved monitor evidence was excluded','监视器记录存在，未通过核验'),
+       T('The stored records cannot be used for this steady window.','现有记录未通过启用状态、参考量、方向或来源核对。')],
+     representation_unverified:['MONITOR_REPRESENTATION_UNVERIFIED',T('Report representation not verified','报告网格表征未核实'),
+       T('An unresolved mesh link cannot establish which cells or walls produced the loads.','报告与当前有效体网格、壁面的关联尚未建立，不能据此合并载荷。')],
+     unpaired:['MONITOR_UNPAIRED',T('Lift and drag could not be paired','升阻力历史未配对'),
+       T('Report scopes or iteration indices differ. No rows were interpolated or joined by position.','两条历史的作用范围或迭代索引不一致，未插值或按行强行拼接。')]
+   };
+   const [code,symptom,impact]=reasons[m.state]||reasons.excluded;
+   add(code,'missing',symptom,impact,
+     [ev(T('Reason','具体原因'),m.reason),ev(longest,m.maxSamples??unknown),ev(pairCount,m.paired),
+      ...excluded.slice(0,8).map(x=>ev('#'+x.id+' '+x.name,x.reason,x.samples?c.windowName(x.start,x.end):''))],
+     [],[m.recovery],retry,{priority:14,target:'record'});
+   return T('STAR monitor inventory · steady window withheld','STAR 监视器清单 · 暂不判定定常窗口');
+ }
+ function diagnose(record,lang='en',settings){
    const a=record,c=context(lang),{T,ev,add}=c;
    const s=a.values?review.summarize(a):null;
    let scope=T('Steady external-flow screen on supplied monitors','基于所给监视器的定常外流初筛');
@@ -967,11 +1048,16 @@
      const v=reader.diagnose(a.foamLog,lang);
      c.findings.push(...v.issues);facts=v.facts;scope=v.scope;
    }else{
+     if(a.monitorHistory)scope=historyScope(a.monitorHistory,c,facts);
      if(s){
        monitorIssues(a,s,c);
        comp=components(a,s,c)||[];
+     }else if(a.monitorHistory&&!a.meshOnly){
+       // Already classified above. A failed gate does not imply an empty array.
      }else if(a.foam){
        scope=T('OpenFOAM saved case · explicit controls and boundary records','OpenFOAM 存档 · 显式设置与边界记录');
+     }else if(a.wallTable){
+       scope=T('User-supplied wall table · isolated rows, no surface topology','用户壁面表 · 逐面记录，不含面连接拓扑');
      }else if(a.meshOnly){
        scope=T('Archived STAR setup · solution checks unavailable','STAR 存档设置 · 暂无可核查的解场');
        add('MESH_SETUP_ONLY','missing',T('Mesh settings are available for design review','已提取网格设置，可进行前处理复核'),
@@ -1065,7 +1151,9 @@
          T('Record the test point, uncertainty and correspondence for each observable.','逐项记录试验点、测量不确定度及变量对应。'),{priority:55,target:'ref'});
      }
    }
-   return finish(c,scope,{facts,components:comp,window:s?{first:s.first,last:s.end,count:s.n}:null});
+   const feedback=wallReview(a,c,lang,settings);
+   return finish(c,scope,{facts,components:comp,window:s?{first:s.first,last:s.end,count:s.n}:null,
+     ...(a.monitorHistory?{monitorHistory:a.monitorHistory}:{}),...(feedback?{wallFeedback:feedback}:{})});
  }
  const api=Object.freeze({diagnose,invalid,version,policy});
  if(node)module.exports=api;else root.CFDDiagnostics=api;

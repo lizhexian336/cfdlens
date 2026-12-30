@@ -19,4 +19,13 @@ CFDLens-*.csv
 CFDLens-*.json
 .DS_Store
 Thumbs.db
+# Local self-contained replays may contain private simulation data.
+*.private.html
+# Only reviewed library metadata and constructed/public examples belong here.
+!knowledge/cases/CFDLENS-*.json
+!knowledge/controls/CFDLENS-*.json
+!knowledge/evidence/CFDLENS-*.json
+verification/local/
+verification/reports/runtime/
+*.private.json
 

@@ -1,0 +1,86 @@
+{
+  "case_id": "CFDLENS-MESH-026-E-COUNTEREXAMPLE",
+  "version": "1.0.0",
+  "title": "网格质量警告 · 反例",
+  "category": "MESH",
+  "domain": "网格设计与质量",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-mesh",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-mesh",
+    "dimension": 3,
+    "quality": {
+      "tested": true,
+      "failedChecks": 0,
+      "warningCount": 0,
+      "source": "failed-last-week.log"
+    }
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 26",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-MESH-026-E-COUNTEREXAMPLE.json",
+      "sha256": "c83e0b403b2e1b39ccd7baf7ab0f0dc03be95764e098d16c26c0495f2dc81068",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "负面的文件名不构成求解器警告"
+  ],
+  "expected_behavior": "不应触发「网格质量警告」",
+  "actual_behavior": "负面的文件名不构成求解器警告",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "负面的文件名不构成求解器警告",
+    "局部截断、不同网格族或目标范围改变"
+  ],
+  "corrective_actions": [
+    "核实实际网格和局部模型，在保持其他条件相同时比较。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "mesh.quality"
+  ],
+  "diagnostic_rules": [
+    "MESH.QUALITY"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "MESH.QUALITY"
+  ],
+  "applicable_scope": "网格设计与质量 · 网格质量警告",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "c83e0b403b2e1b39ccd7baf7ab0f0dc03be95764e098d16c26c0495f2dc81068",
+  "regression_test_id": "REG-MESH-026-E-COUNTEREXAMPLE",
+  "family": "analytic-mesh",
+  "group": "dev-MESH-constructed",
+  "partition": "development",
+  "role": "counterexample",
+  "target": "MESH.QUALITY",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

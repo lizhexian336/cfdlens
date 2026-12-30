@@ -1,0 +1,81 @@
+{
+  "case_id": "CFDLENS-CONV-010-E-H1B",
+  "version": "1.0.0",
+  "title": "时间定义和判据不符 · 正常对照",
+  "category": "CONV",
+  "domain": "外流载荷与方程",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-duct-cycle",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "H1-duct-cycle-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-CONV-010-E-H1B.json",
+      "sha256": "989e1603987e87dad82387fbed1dab2a66a070bd7374a6ca09ec5c9274c21e20",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立对照输入中无指定特征。"
+  ],
+  "expected_behavior": "不应触发「时间定义和判据不符」",
+  "actual_behavior": "独立对照输入中无指定特征。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "伪时间序列不证明物理振荡",
+    "采样间隔、起始段或残差尺度不同"
+  ],
+  "corrective_actions": [
+    "逐段核对监视器，分开比较载荷和方程。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "model.regime",
+    "review.windowKind"
+  ],
+  "diagnostic_rules": [
+    "CONV.REGIME"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "CONV.REGIME"
+  ],
+  "applicable_scope": "外流载荷与方程 · 时间定义和判据不符",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "989e1603987e87dad82387fbed1dab2a66a070bd7374a6ca09ec5c9274c21e20",
+  "regression_test_id": "REG-CONV-010-E-H1B",
+  "family": "reserve-duct-cycle",
+  "group": "holdout-duct-cycle",
+  "partition": "holdout",
+  "role": "control",
+  "target": "CONV.REGIME",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

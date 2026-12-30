@@ -1,0 +1,77 @@
+{
+  "case_id": "CFDLENS-BENCH-056-C-NPARC",
+  "version": "1.0.0",
+  "title": "NASA NPARC · 超声速斜坡压力恢复三网格算例",
+  "category": "BENCH",
+  "domain": "数值验证",
+  "solver": "NPARC reference",
+  "solver_version": null,
+  "geometry": {
+    "id": "published ramp",
+    "extent": "unknown",
+    "frame": null
+  },
+  "physical_model": {
+    "id": "published worked example",
+    "regime": "steady",
+    "compressible": null
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {},
+  "source_type": "C",
+  "source_reference": "https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-BENCH-056-C-NPARC.json",
+      "sha256": "605c069d9c8b23a77555699677708da95ad33337d2acb1b087d258183d3ee2ce",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "相对尺度 4、2、1 的压力恢复值按原机构算例复核，期望观察阶约 1.786，细网格 GCI 约 0.10308%。"
+  ],
+  "expected_behavior": "不应触发「三档网格外推算例」",
+  "actual_behavior": "相对尺度 4、2、1 的压力恢复值按原机构算例复核，期望观察阶约 1.786，细网格 GCI 约 0.10308%。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "局部网格不属于同族全局加密",
+    "测量分辨率与模型差异"
+  ],
+  "corrective_actions": [
+    "对齐独立基准并报告有效支持数量。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "gridStudy.levels"
+  ],
+  "diagnostic_rules": [
+    "BENCH.GRID"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "BENCH.GRID"
+  ],
+  "applicable_scope": "数值验证 · 三档网格外推算例",
+  "limitations": [
+    "仅验证 GCI 算法，非独立求解或物理实验。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "直接对照 NASA Glenn 公开报告的数值结果。",
+  "checksum": "605c069d9c8b23a77555699677708da95ad33337d2acb1b087d258183d3ee2ce",
+  "regression_test_id": "REG-BENCH-056-C-NPARC",
+  "family": "nparc-ramp",
+  "group": "published-nparc-ramp",
+  "partition": "development",
+  "role": "benchmark",
+  "target": "BENCH.GRID",
+  "label": "negative",
+  "evidence_grade": "公开计算例题",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "published_numerical_example",
+  "injection": null,
+  "measurement": "benchmark"
+}

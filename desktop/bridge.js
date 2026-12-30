@@ -3,7 +3,7 @@
 const native=window.chrome?.webview;
 if(native){
  const desk=$('desktop'),S=k=>document.getElementById('d'+k);
- let active='',activeHash='',record=null,working=false,problems=[],pending=null,loaded=0,savedMessage='';
+ let active='',activeHash='',record=null,working=false,problems=[],pending=null,loaded=0,savedMessage='',returnPost=false;
  const dictionary={
    select:['Analyze CFD case','一键工程分析'],folder:['OpenFOAM folder','OpenFOAM 目录'],open:['Reopen','重开记录'],
    export:['Full report JSON','完整报告 JSON'],cut:['Read section','重新取面'],random:['Random position','随机位置'],
@@ -12,11 +12,19 @@ if(native){
  const send=(op,obj={})=>{
    if(working)return;
    working=true;loaded=0;problems=[];savedMessage='';S('error').textContent='';
+   returnPost=mode==='post'&&['open','select','cut','gradients','spatial','array','qualitycsv'].includes(op);
+   if(['open','select','cut','gradients','spatial','array','qualitycsv','folder'].includes(op)){
+     S('task').hidden=false;S('bar').value=0;S('usage').textContent='';
+     S('phase').textContent=T('Checking file…','正在核实文件…');
+     S('cancel').textContent=T('Cancel read','取消读取');
+     S('cancel').hidden=false;
+     if(op==='cut'||op==='gradients'||op==='spatial'||op==='array')desk.scrollIntoView({block:'start'});
+   }
    S('progress').textContent=T('Working…','处理中…');lock(true);
    native.postMessage(JSON.stringify({op,...obj}));
  };
  function lock(flag){
-    for(const item of desk.querySelectorAll('button,select,input'))item.disabled=flag;
+    for(const item of desk.querySelectorAll('button,select,input'))item.disabled=item.id==='dcancel'?false:flag;
     for(const el of document.querySelectorAll('.top,main>section:not(#desktop),footer'))el.inert=flag;
     document.body.classList.toggle('awaiting-desktop',flag);
     $('file').disabled=flag;
@@ -41,7 +49,10 @@ if(native){
    S('source').textContent=record.path+(zh?'':' · Source diagnostics are preserved in Chinese.');
    const primary=record.aero_review?.items||[];
    const list=primary.concat((record.findings||[]).filter(x=>!primary.length||x.status!=='PASS'));
-   S('status').textContent=record.first_review?.basis_run?T('Includes original analysis','包含原始分析'):T('Archive evidence','归档证据');
+   const mh=custom?.monitorHistory;
+   S('status').textContent=(record.monitor_parent?T('Rechecked from original SIM · old entry retained','已从原 SIM 复核，保留旧版记录'):
+     record.first_review?.basis_run?T('Includes original analysis','包含原始分析'):T('Archive evidence','归档证据'))+
+     (mh?.paired?' · CL / CD '+mh.start+'–'+mh.end+' · '+mh.paired+T(' pairs',' 步已配对'):'');
    S('detail').replaceChildren();
    const arr=[...list].sort((x,y)=>Number(x.status==='PASS')-Number(y.status==='PASS'));
    for(const item of arr){
@@ -86,7 +97,7 @@ if(native){
      const current=fileEpoch;
      await selectedRecord;
      if(current!==fileEpoch||a!==item)throw Error('source');
-     go(item.mesh&&(item.meshOnly||mode==='mesh')?'mesh':'overview',false);
+     go(returnPost&&item.post?'post':['engineering','aeropolar','propulsion','reporting'].includes(mode)?mode:item.mesh&&(item.meshOnly||mode==='mesh')?'mesh':'overview',false);
      pending={doc:d,item,sha:header.sha256};
      native.postMessage(JSON.stringify({...header,audit,language:zh?'zh':'en'}));
    }catch(e){
@@ -106,18 +117,35 @@ if(native){
    send('cut',{id:active,sha256:activeHash,axis:S('axis').value,normal:S('normal').value,coord:v});
  };
  S('select').onclick=()=>send('select');S('folder').onclick=()=>send('folder');
+ S('cancel').onclick=()=>{
+   if(!working)return;
+   S('cancel').disabled=true;S('phase').textContent=T('Cancelling…','正在取消本次读取…');
+   native.postMessage(JSON.stringify({op:'cancel'}));
+ };
+ document.addEventListener('cfdlens:post',e=>{
+   const q=e.detail;if(!q||working||code!=='custom'||mode!=='post')return;
+   if(q.operation==='cache'){send('cache');return}
+   if(!active||q.id!==active||a!==custom||!['cut','gradients','spatial','array','qualitycsv'].includes(q.operation)){
+     S('error').textContent=T('Reopen the native history entry first.','请从历史列表重开已核验案例，或选用一键工程分析。');
+     desk.scrollIntoView({block:'start'});return;
+   }
+   const args={id:active,sha256:activeHash};
+   if(q.operation==='spatial'||q.operation==='array'||q.operation==='qualitycsv')args.study=q.study;
+   if(q.operation==='cut')Object.assign(args,{axis:q.axis,coord:q.coord,normal:q.normal});
+   send(q.operation,args);
+ });
  S('exports').onclick=()=>send('exports');
  S('open').onclick=()=>{if(S('list').value)send('open',{id:S('list').value})};
  S('export').onclick=()=>send('export',{id:active,sha256:activeHash});
  S('pdf').onclick=()=>{
-   if(!['overview','diagnosis'].includes(mode)||drawing){S('error').textContent=T('Return to a loaded case before exporting.','请在当前工况加载完成后导出。');return}
+   if(!['overview','diagnosis','reporting'].includes(mode)||drawing){S('error').textContent=T('Return to a loaded case before exporting.','请在当前工况加载完成后导出。');return}
    send('pdf');
  };
  window.CFDLensPrint=async show=>{
    $('printSnapshot')?.remove();
    if(!show)return true;
-   if(drawing||!['overview','diagnosis'].includes(mode))return false;
-   const page=new DOMParser().parseFromString(portableReview(true),'text/html');
+   if(drawing||!['overview','diagnosis','reporting'].includes(mode))return false;
+   const page=new DOMParser().parseFromString(mode==='reporting'?reporting.snapshot():portableReview(true),'text/html');
    const host=document.createElement('div');host.id='printSnapshot';
    host.append(...Array.from(page.body.children));
    for(const k of host.querySelectorAll('script,style,form,a,iframe,input,button,object,embed'))k.remove();
@@ -140,9 +168,13 @@ if(native){
    const d=e.data;
    if(d.op==='history'){
      S('list').replaceChildren();
-     for(const {date,row}of d.rows)S('list').add(new Option(date+'  ·  '+row.name+(row.op==='cut'?'  /  Cut':''),row.id));
+     for(const {date,row}of d.rows)S('list').add(new Option(date+'  ·  '+row.name+(row.op==='cut'?T('  /  Cut','  /  截面'):row.op==='wall'?'  /  Y⁺':row.op==='monitor'?T('  /  History rechecked','  /  监视器复核'):row.op==='view'?T('  /  Contours','  /  云图'):''),row.id));
      if(d.current)S('list').value=d.current;
      S('open').hidden=S('list').hidden=!d.rows.length;
+   }else if(d.op==='startup'){
+     returnPost=true;
+     S('list').value=d.id;
+     S('progress').textContent=T('Opening the local field snapshot…','正在载入本地三维记录…');
    }else if(d.op==='savedFile'){
      const msg=T('Saved · ','已保存 · ')+d.file;
      if(mode==='mesh'&&$('mdNotice')){
@@ -153,15 +185,29 @@ if(native){
      const msg=T('Save failed · ','保存失败 · ')+d.reason;S('error').textContent=msg;
      if(mode==='mesh'&&$('mdNotice')){$('mdNotice').textContent=msg;$('mdNotice').hidden=false}
    }else if(d.op==='report')receive(d);
+   else if(d.op==='wallNotice')S('error').textContent=T('Could not read additional evidence. Checking the original record.','未能补读原档证据，继续核对原记录。');
    else if(d.op==='confirmed')confirm(d.id);
-   else if(d.op==='progress')S('progress').textContent=d.i+' / '+d.total+'  '+d.name;
+   else if(d.op==='progress'){S('bar').value=0;S('progress').textContent=d.i+' / '+d.total+'  '+d.name}
+   else if(d.op==='resource'){
+      if(!working)return;
+      S('task').hidden=false;
+      S('bar').value=Math.max(+S('bar').value,d.percentage);
+      S('phase').textContent=S('bar').value+'% · '+d.phase;
+      S('usage').textContent=T('Reader ','读取进程 ')+d.used+' MiB · '+T('Free ','系统可用 ')+d.free+' MiB · '+d.seconds+' s';
+      S('cancel').hidden=!d.cancelable;
+   }else if(d.op==='cleared'){
+      savedMessage=T('Centroid cache cleared. Original data retained.','已清理体心缓存，原始数据和历史均保留。');
+      const target=$('ppMsg');if(target){target.hidden=false;target.classList.add('pp-good');target.textContent=savedMessage}
+   }
    else if(d.op==='error'){
      pending=null;problems.push(d.reason);
      S('error').textContent=problems.join('\n')+'\n'+T('Check the displayed case name. Only confirmed analyses can be recut or exported as full records.',
        '请核实当前显示的案例名称。只有已核验记录可重新取面或导出完整报告。');
    }else if(d.op==='idle'){
+     S('task').hidden=true;S('bar').value=0;
      S('progress').textContent=loaded?T(loaded+' reviewed',loaded+' 条已完成诊断'):savedMessage;
      working=false;lock(false);
+     if(returnPost&&loaded&&mode==='post')$('post').scrollIntoView({block:'start'});returnPost=false;
    }
  });
  translate();send('history');

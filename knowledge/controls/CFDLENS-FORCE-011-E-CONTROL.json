@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-FORCE-011-E-CONTROL",
+  "version": "1.0.0",
+  "title": "压差阻力波动主导 · 正常对照",
+  "category": "FORCE",
+  "domain": "气动力与报告定义",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-force",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-force",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 11",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-FORCE-011-E-CONTROL.json",
+      "sha256": "2b29acd980cf623262db9762f4f7f49b5f01efe09a3cf232f1679826c2558fd3",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "使用具有一致定义和足够目标证据的参考输入。"
+  ],
+  "expected_behavior": "不应触发「压差阻力波动主导」",
+  "actual_behavior": "使用具有一致定义和足够目标证据的参考输入。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "较大均值本身不能证明主导波动",
+    "附加力项、单位或采样时间不同"
+  ],
+  "corrective_actions": [
+    "检查报告对象与受力方向，同一时间重算各分量。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.cd",
+    "history.cdp",
+    "history.cdf"
+  ],
+  "diagnostic_rules": [
+    "FORCE.PRESSURE"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "FORCE.PRESSURE"
+  ],
+  "applicable_scope": "气动力与报告定义 · 压差阻力波动主导",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "2b29acd980cf623262db9762f4f7f49b5f01efe09a3cf232f1679826c2558fd3",
+  "regression_test_id": "REG-FORCE-011-E-CONTROL",
+  "family": "analytic-force",
+  "group": "dev-FORCE-constructed",
+  "partition": "development",
+  "role": "control",
+  "target": "FORCE.PRESSURE",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

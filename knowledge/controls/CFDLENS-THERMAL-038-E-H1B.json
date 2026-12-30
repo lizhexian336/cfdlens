@@ -1,0 +1,92 @@
+{
+  "case_id": "CFDLENS-THERMAL-038-E-H1B",
+  "version": "1.0.0",
+  "title": "绝对压力或密度非正 · 正常对照",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-compressor",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "pressure": {
+      "value": 114,
+      "unit": "kPa",
+      "from": "Reserved analytical specification H1"
+    },
+    "rho": {
+      "value": 1.21,
+      "unit": "kg/m³",
+      "from": "Reserved analytical specification H1"
+    }
+  },
+  "mesh_information": {
+    "id": "H1-compressor-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-038-E-H1B.json",
+      "sha256": "3c0fb70410aabc2a3d938f487d95019460ebcb093fd8a60f705e3d10b9249c2f",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立对照输入中无指定特征。"
+  ],
+  "expected_behavior": "不应触发「绝对压力或密度非正」",
+  "actual_behavior": "独立对照输入中无指定特征。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "负表压并非负绝对压力",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities.pressure",
+    "quantities.rho"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.STATE"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "THERMAL.STATE"
+  ],
+  "applicable_scope": "热力学与控制体 · 绝对压力或密度非正",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "3c0fb70410aabc2a3d938f487d95019460ebcb093fd8a60f705e3d10b9249c2f",
+  "regression_test_id": "REG-THERMAL-038-E-H1B",
+  "family": "reserve-compressor",
+  "group": "holdout-compressor",
+  "partition": "holdout",
+  "role": "control",
+  "target": "THERMAL.STATE",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "id": "H1-race-body-15-1",
+    "kind": "synthetic",
+    "solver": "Manufactured profiles H1",
+    "version": null
+  },
+  "geometry": {
+    "id": "H1-race-body",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {
+    "alpha": {
+      "value": 0,
+      "unit": "deg",
+      "from": "Reserved analytical specification H1"
+    }
+  },
+  "mesh": {
+    "id": "H1-race-body-coarse",
+    "dimension": 3
+  },
+  "review": {},
+  "boundaries": [],
+  "trace": [
+    "Analytical reserved group H1"
+  ],
+  "axes": {
+    "convention": "flow_xz",
+    "flow": [
+      1,
+      0,
+      0
+    ],
+    "drag": [
+      1,
+      0,
+      0
+    ],
+    "lift": [
+      0.02,
+      0,
+      0.99979998
+    ],
+    "span": [
+      0,
+      1,
+      0
+    ]
+  }
+}

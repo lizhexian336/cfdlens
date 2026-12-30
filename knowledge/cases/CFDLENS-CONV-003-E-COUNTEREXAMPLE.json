@@ -1,0 +1,80 @@
+{
+  "case_id": "CFDLENS-CONV-003-E-COUNTEREXAMPLE",
+  "version": "1.0.0",
+  "title": "迭代残差存在重复周期 · 反例",
+  "category": "CONV",
+  "domain": "外流载荷与方程",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-conv",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-conv",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 3",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-CONV-003-E-COUNTEREXAMPLE.json",
+      "sha256": "db06d612d1e8a8ba460df680f2aa8be784564bf3e1dbfc19d9d8d2a45d20b6de",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "单次尖峰和单调变化不等于周期"
+  ],
+  "expected_behavior": "不应触发「迭代残差存在重复周期」",
+  "actual_behavior": "单次尖峰和单调变化不等于周期",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "单次尖峰和单调变化不等于周期",
+    "采样间隔、起始段或残差尺度不同"
+  ],
+  "corrective_actions": [
+    "逐段核对监视器，分开比较载荷和方程。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.equations"
+  ],
+  "diagnostic_rules": [
+    "CONV.PERIODIC"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "CONV.PERIODIC"
+  ],
+  "applicable_scope": "外流载荷与方程 · 迭代残差存在重复周期",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "db06d612d1e8a8ba460df680f2aa8be784564bf3e1dbfc19d9d8d2a45d20b6de",
+  "regression_test_id": "REG-CONV-003-E-COUNTEREXAMPLE",
+  "family": "analytic-conv",
+  "group": "dev-CONV-constructed",
+  "partition": "development",
+  "role": "counterexample",
+  "target": "CONV.PERIODIC",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

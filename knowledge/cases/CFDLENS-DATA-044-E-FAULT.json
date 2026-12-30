@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-DATA-044-E-FAULT",
+  "version": "1.0.0",
+  "title": "声明必需的数据缺失 · 故障",
+  "category": "DATA",
+  "domain": "数据治理",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-data",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-data",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 44",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-DATA-044-E-FAULT.json",
+      "sha256": "a756d649afc33bee1f4d0edbb3c6845ac17654599e589cc806156aaa41ab6ec0",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "声明必需的输入为空"
+  ],
+  "expected_behavior": "声明必需的输入为空",
+  "actual_behavior": "声明必需的输入为空",
+  "possible_causes": [
+    "不同采样段、存储键或单位混用"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "数值零不等于缺失",
+    "文件截断或上游格式变化"
+  ],
+  "corrective_actions": [
+    "核实原件摘要与字段定义，保留原始行号。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "review.requiredFields"
+  ],
+  "diagnostic_rules": [
+    "DATA.MISSING"
+  ],
+  "expected_findings": [
+    "DATA.MISSING"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "数据治理 · 声明必需的数据缺失",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "a756d649afc33bee1f4d0edbb3c6845ac17654599e589cc806156aaa41ab6ec0",
+  "regression_test_id": "REG-DATA-044-E-FAULT",
+  "family": "analytic-data",
+  "group": "dev-DATA-constructed",
+  "partition": "development",
+  "role": "fault",
+  "target": "DATA.MISSING",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "integrity"
+}

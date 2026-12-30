@@ -1,0 +1,80 @@
+{
+  "case_id": "CFDLENS-DATA-049-E-CONTROL",
+  "version": "1.0.0",
+  "title": "不同工况错误配对 · 正常对照",
+  "category": "DATA",
+  "domain": "数据治理",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-data",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-data",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 49",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-DATA-049-E-CONTROL.json",
+      "sha256": "cedd15ffdadf254d7575603a32c31dfc6a3fd3e1d2cea9192624c82ab6a6ba37",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "使用具有一致定义和足够目标证据的参考输入。"
+  ],
+  "expected_behavior": "不应触发「不同工况错误配对」",
+  "actual_behavior": "使用具有一致定义和足够目标证据的参考输入。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "文件名相同不证明来源相同",
+    "文件截断或上游格式变化"
+  ],
+  "corrective_actions": [
+    "核实原件摘要与字段定义，保留原始行号。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "comparison"
+  ],
+  "diagnostic_rules": [
+    "DATA.IDENTITY"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "DATA.IDENTITY"
+  ],
+  "applicable_scope": "数据治理 · 不同工况错误配对",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "cedd15ffdadf254d7575603a32c31dfc6a3fd3e1d2cea9192624c82ab6a6ba37",
+  "regression_test_id": "REG-DATA-049-E-CONTROL",
+  "family": "analytic-data",
+  "group": "dev-DATA-constructed",
+  "partition": "development",
+  "role": "control",
+  "target": "DATA.IDENTITY",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "integrity"
+}

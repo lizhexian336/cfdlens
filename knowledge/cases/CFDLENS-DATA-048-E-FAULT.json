@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-DATA-048-E-FAULT",
+  "version": "1.0.0",
+  "title": "非有限输入 · 故障",
+  "category": "DATA",
+  "domain": "数据治理",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-data",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-data",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 48",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-DATA-048-E-FAULT.json",
+      "sha256": "bdcec72a2e46483c29a202e60c66e14122d670fb81e785a6fb6df8b4eaddf584",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "NaN 或无穷大不进入数值计算"
+  ],
+  "expected_behavior": "NaN 或无穷大不进入数值计算",
+  "actual_behavior": "NaN 或无穷大不进入数值计算",
+  "possible_causes": [
+    "不同采样段、存储键或单位混用"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "合法的科学计数法是有限值",
+    "文件截断或上游格式变化"
+  ],
+  "corrective_actions": [
+    "核实原件摘要与字段定义，保留原始行号。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.cd"
+  ],
+  "diagnostic_rules": [
+    "DATA.NONFINITE"
+  ],
+  "expected_findings": [
+    "DATA.NONFINITE"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "数据治理 · 非有限输入",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "bdcec72a2e46483c29a202e60c66e14122d670fb81e785a6fb6df8b4eaddf584",
+  "regression_test_id": "REG-DATA-048-E-FAULT",
+  "family": "analytic-data",
+  "group": "dev-DATA-constructed",
+  "partition": "development",
+  "role": "fault",
+  "target": "DATA.NONFINITE",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "integrity"
+}

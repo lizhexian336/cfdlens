@@ -1,0 +1,97 @@
+{
+  "case_id": "CFDLENS-FORCE-016-E-H1B",
+  "version": "1.0.0",
+  "title": "参考面积不一致 · 正常对照",
+  "category": "FORCE",
+  "domain": "气动力与报告定义",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-race-body",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "area": {
+      "value": 1.4,
+      "unit": "m²",
+      "from": "Reserved analytical specification H1"
+    },
+    "rho": {
+      "value": 0.81,
+      "unit": "kg/m³",
+      "from": "Reserved analytical specification H1"
+    },
+    "speed": {
+      "value": 43,
+      "unit": "m/s",
+      "from": "Reserved analytical specification H1"
+    }
+  },
+  "mesh_information": {
+    "id": "H1-race-body-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-FORCE-016-E-H1B.json",
+      "sha256": "f5dc3ecfffc25c728271ff845f817f8dfa2ef7ad703b07bbb9df4a6d2f4a884a",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立对照输入中无指定特征。"
+  ],
+  "expected_behavior": "不应触发「参考面积不一致」",
+  "actual_behavior": "独立对照输入中无指定特征。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "显式面积单位换算后相等",
+    "附加力项、单位或采样时间不同"
+  ],
+  "corrective_actions": [
+    "检查报告对象与受力方向，同一时间重算各分量。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities.area",
+    "reference.components"
+  ],
+  "diagnostic_rules": [
+    "FORCE.AREA"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "FORCE.AREA"
+  ],
+  "applicable_scope": "气动力与报告定义 · 参考面积不一致",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "f5dc3ecfffc25c728271ff845f817f8dfa2ef7ad703b07bbb9df4a6d2f4a884a",
+  "regression_test_id": "REG-FORCE-016-E-H1B",
+  "family": "reserve-race-body",
+  "group": "holdout-race-body",
+  "partition": "holdout",
+  "role": "control",
+  "target": "FORCE.AREA",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

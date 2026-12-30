@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-CONV-003-E-H1A",
+  "version": "1.0.0",
+  "title": "迭代残差存在重复周期 · 故障",
+  "category": "CONV",
+  "domain": "外流载荷与方程",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-duct-cycle",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "H1-duct-cycle-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-CONV-003-E-H1A.json",
+      "sha256": "fa4ed2d5b15a6a186da02ff3d7f2693df5846e934545649e960d4814ef817470",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立解析输入中有预先指定的特征。"
+  ],
+  "expected_behavior": "持续多周期且存在半周期反相证据",
+  "actual_behavior": "独立解析输入中有预先指定的特征。",
+  "possible_causes": [
+    "迭代窗口尚有未衰减分量"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "单次尖峰和单调变化不等于周期",
+    "采样间隔、起始段或残差尺度不同"
+  ],
+  "corrective_actions": [
+    "逐段核对监视器，分开比较载荷和方程。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.equations"
+  ],
+  "diagnostic_rules": [
+    "CONV.PERIODIC"
+  ],
+  "expected_findings": [
+    "CONV.PERIODIC"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "外流载荷与方程 · 迭代残差存在重复周期",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "fa4ed2d5b15a6a186da02ff3d7f2693df5846e934545649e960d4814ef817470",
+  "regression_test_id": "REG-CONV-003-E-H1A",
+  "family": "reserve-duct-cycle",
+  "group": "holdout-duct-cycle",
+  "partition": "holdout",
+  "role": "fault",
+  "target": "CONV.PERIODIC",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

@@ -386,8 +386,9 @@ def _boundary(a, region, values, ideal):
 
 
 def _physics(a, values):
-    pc = _one(a.ids('PhysicsContinuum'))
     region = _one(a.ids('Region'))
+    pc = _one([i for i in a.ids('PhysicsContinuum') if a.rec(i).get('IsActive') is True
+               and region in a.links(a.link(a.link(i, 'domain'), 'regions'), 'list')])
     if not pc or not region or a.rec(pc).get('IsActive') is not True:
         return
     regions = a.link(a.link(pc, 'domain'), 'regions')

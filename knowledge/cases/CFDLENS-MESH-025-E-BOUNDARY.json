@@ -1,0 +1,80 @@
+{
+  "case_id": "CFDLENS-MESH-025-E-BOUNDARY",
+  "version": "1.0.0",
+  "title": "多个壁面的目标条件不同 · 边界",
+  "category": "MESH",
+  "domain": "网格设计与质量",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-mesh",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-mesh",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 25",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-MESH-025-E-BOUNDARY.json",
+      "sha256": "c485041a2bbfce3160be1e2eecc36d0463908caa4f9f8c7237b6c5f6858efe53",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "阈值等号或低幅静态边界条件。"
+  ],
+  "expected_behavior": "不应触发「多个壁面的目标条件不同」",
+  "actual_behavior": "阈值等号或低幅静态边界条件。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "已分区设置不触发统一配置冲突",
+    "局部截断、不同网格族或目标范围改变"
+  ],
+  "corrective_actions": [
+    "核实实际网格和局部模型，在保持其他条件相同时比较。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "mesh.walls"
+  ],
+  "diagnostic_rules": [
+    "MESH.ZONES"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "MESH.ZONES"
+  ],
+  "applicable_scope": "网格设计与质量 · 多个壁面的目标条件不同",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "c485041a2bbfce3160be1e2eecc36d0463908caa4f9f8c7237b6c5f6858efe53",
+  "regression_test_id": "REG-MESH-025-E-BOUNDARY",
+  "family": "analytic-mesh",
+  "group": "dev-MESH-constructed",
+  "partition": "development",
+  "role": "boundary",
+  "target": "MESH.ZONES",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

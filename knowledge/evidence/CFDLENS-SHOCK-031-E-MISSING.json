@@ -1,0 +1,29 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "solver": "Analytical input",
+    "version": null,
+    "kind": "synthetic",
+    "id": "lab-SHOCK-31-missing"
+  },
+  "geometry": {
+    "id": "illustration-shock",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {},
+  "mesh": {
+    "id": "illustrative-shock",
+    "dimension": 3
+  },
+  "boundaries": [],
+  "trace": [
+    "Constructed signal; no solver run."
+  ],
+  "review": {}
+}

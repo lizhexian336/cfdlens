@@ -1,0 +1,40 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "id": "H1-cascade-25-0",
+    "kind": "synthetic",
+    "solver": "Manufactured profiles H1",
+    "version": null
+  },
+  "geometry": {
+    "id": "H1-cascade",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {},
+  "mesh": {
+    "id": "H1-cascade-coarse",
+    "dimension": 3,
+    "commonControl": true,
+    "walls": [
+      {
+        "min": 4,
+        "max": 6
+      },
+      {
+        "min": 5,
+        "max": 10
+      }
+    ]
+  },
+  "review": {},
+  "boundaries": [],
+  "trace": [
+    "Analytical reserved group H1"
+  ]
+}

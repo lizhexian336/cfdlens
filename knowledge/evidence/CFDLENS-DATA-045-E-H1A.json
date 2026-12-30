@@ -1,0 +1,35 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "id": "H1-replay-45-1",
+    "kind": "synthetic",
+    "solver": "Manufactured profiles H1",
+    "version": null
+  },
+  "geometry": {
+    "id": "H1-replay",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {
+    "pressure": {
+      "value": 24,
+      "unit": "K",
+      "from": "Reserved analytical specification H1"
+    }
+  },
+  "mesh": {
+    "id": "H1-replay-coarse",
+    "dimension": 3
+  },
+  "review": {},
+  "boundaries": [],
+  "trace": [
+    "Analytical reserved group H1"
+  ]
+}

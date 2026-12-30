@@ -1,0 +1,35 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "solver": "Analytical input",
+    "version": null,
+    "kind": "synthetic",
+    "id": "lab-THERMAL-37-counterexample"
+  },
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {
+    "temperature": {
+      "value": -35,
+      "unit": "℃",
+      "from": "specified fixture"
+    }
+  },
+  "mesh": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "boundaries": [],
+  "trace": [
+    "Constructed signal; no solver run."
+  ],
+  "review": {}
+}

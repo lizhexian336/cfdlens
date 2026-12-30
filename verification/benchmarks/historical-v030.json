@@ -1,0 +1,370 @@
+{
+  "role": "Historical comparison only. No truth labels or thresholds are taken from previous software outputs.",
+  "git": "6e3bba88bb44428bbe3382b37fbc1b90c7588e8c",
+  "version": "0.3.0",
+  "items": [
+    {
+      "input": "bare.json",
+      "sha256": "64aab440b33ac00be480d324a25b082e7c87ef3f826379b718138d2439c26758",
+      "format": "JSON",
+      "status": "fail",
+      "count": 240,
+      "first": 191,
+      "end": 240,
+      "n": 50,
+      "cl": {
+        "mean": 0.34023394708391735,
+        "range": 0.017903762573738047,
+        "low": 0.33029602719251067,
+        "high": 0.3481997897662487,
+        "last": 0.33356698231103515,
+        "drift": 0.007376723541524632
+      },
+      "cd": {
+        "mean": 0.42496765605238135,
+        "range": 0.023920939932512375,
+        "low": 0.415679834271184,
+        "high": 0.43960077420369637,
+        "last": 0.415679834271184,
+        "drift": 0.012303713147834183
+      },
+      "loads": "fail",
+      "res": "fail",
+      "codes": [
+        "LOAD_DRIFT",
+        "LOAD_DRIFT",
+        "RESIDUAL_FALL",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_FALL",
+        "RESIDUAL_FALL",
+        "RESIDUAL_HIGH",
+        "PRESSURE_PEAK",
+        "REFERENCE_MISSING"
+      ]
+    },
+    {
+      "input": "channel.json",
+      "sha256": "66383056955cbde190dde5e2f82666e3268169eb707e79bb412ab4e1c44f286d",
+      "format": "JSON",
+      "status": "missing",
+      "count": null,
+      "first": null,
+      "end": null,
+      "n": null,
+      "cl": null,
+      "cd": null,
+      "loads": null,
+      "res": null,
+      "codes": [
+        "ARCHIVE_INCOMPLETE"
+      ]
+    },
+    {
+      "input": "CRM20.json",
+      "sha256": "873e0ac075727a509a244c0fa04b85a5339df1e1fc485ccd341a9af81b2e55b1",
+      "format": "JSON",
+      "status": "fail",
+      "count": 506,
+      "first": 457,
+      "end": 506,
+      "n": 50,
+      "cl": {
+        "mean": 0.567739663098237,
+        "range": 4.864423776007598e-05,
+        "low": 0.5677150795874119,
+        "high": 0.5677637238251719,
+        "last": 0.5677637238251719,
+        "drift": 2.5182423760150563e-05
+      },
+      "cd": {
+        "mean": 0.034957601490615116,
+        "range": 6.028245083479489e-06,
+        "low": 0.03495518498124593,
+        "high": 0.03496121322632941,
+        "last": 0.03495518498124593,
+        "drift": 2.9442982874758328e-06
+      },
+      "loads": "pass",
+      "res": "fail",
+      "codes": [
+        "LOADS_FLAT_RESIDUAL_HIGH",
+        "STOPPING_MISMATCH",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_HIGH",
+        "WALL_Y_SPREAD",
+        "REFERENCE_MISSING"
+      ]
+    },
+    {
+      "input": "M020_A04.json",
+      "sha256": "6bdd8dd6ae404e740df151dc8b4eb3a916ead09778920775dff89f09b9cc4664",
+      "format": "JSON",
+      "status": "fail",
+      "count": 360,
+      "first": 311,
+      "end": 360,
+      "n": 50,
+      "cl": {
+        "mean": 0.5513067257225507,
+        "range": 5.950590556758062e-05,
+        "low": 0.5512807543203669,
+        "high": 0.5513402602259345,
+        "last": 0.5512860936141871,
+        "drift": 5.635274492710174e-06
+      },
+      "cd": {
+        "mean": 0.05756574904903291,
+        "range": 8.103085134526788e-06,
+        "low": 0.057562160387461536,
+        "high": 0.05757026347259606,
+        "last": 0.05756901878918828,
+        "drift": 1.927865394199535e-07
+      },
+      "loads": "pass",
+      "res": "fail",
+      "codes": [
+        "LOADS_FLAT_RESIDUAL_HIGH",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_PULSES",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_HIGH",
+        "PRESSURE_PEAK",
+        "REFERENCE_MISSING"
+      ]
+    },
+    {
+      "input": "M6-2308.json",
+      "sha256": "118d051db362b1c5306c951588481435f6826809a789b6ab61c08707c315a3fc",
+      "format": "JSON",
+      "status": "fail",
+      "count": 800,
+      "first": 751,
+      "end": 800,
+      "n": 50,
+      "cl": {
+        "mean": 0.26970524751525204,
+        "range": 1.0264182386254816e-06,
+        "low": 0.2697047280576397,
+        "high": 0.2697057544758783,
+        "last": 0.2697057544758783,
+        "drift": 5.235902087452615e-07
+      },
+      "cd": {
+        "mean": 0.018360881760551562,
+        "range": 3.0039861642280896e-07,
+        "low": 0.01836072977374818,
+        "high": 0.018361030172364602,
+        "last": 0.018361030172364602,
+        "drift": 1.5334682753817552e-07
+      },
+      "loads": "pass",
+      "res": "fail",
+      "codes": [
+        "WALL_HOTSPOT",
+        "LOADS_FLAT_RESIDUAL_HIGH",
+        "RESIDUAL_HIGH",
+        "NO_YPLUS",
+        "REFERENCE_MISSING"
+      ]
+    },
+    {
+      "input": "OpenFOAM-pressure-cap.json",
+      "sha256": "909b294bebbb8b3a35861583ffde4ad6ff2f069da359e55e07ebc19c893fceee",
+      "format": "JSON",
+      "status": "fail",
+      "count": null,
+      "first": null,
+      "end": null,
+      "n": null,
+      "cl": null,
+      "cd": null,
+      "loads": null,
+      "res": null,
+      "codes": [
+        "FOAM_FLUX_IMBALANCE",
+        "FOAM_PRESSURE_TOLERANCE"
+      ]
+    },
+    {
+      "input": "OpenFOAM-wing-audit.json",
+      "sha256": "f72f5db8eb21865b4e8a17ea0db34d7d650dac146588d222314df07f19c25657",
+      "format": "JSON",
+      "status": "fail",
+      "count": 1200,
+      "first": 1171,
+      "end": 1220,
+      "n": 50,
+      "cl": {
+        "mean": -6.890493424183328e-05,
+        "range": 1.0820638931458151e-05,
+        "low": -7.366718822868763e-05,
+        "high": -6.284654929722947e-05,
+        "last": -6.284654929722947e-05,
+        "drift": 5.611708098103655e-06
+      },
+      "cd": {
+        "mean": 0.009945840352267555,
+        "range": 7.25508529954115e-06,
+        "low": 0.009942250529786686,
+        "high": 0.009949505615086228,
+        "last": 0.009942250529786686,
+        "drift": 3.742619600920205e-06
+      },
+      "loads": "pass",
+      "res": "missing",
+      "codes": [
+        "FOAM_ARCHIVE_MESH",
+        "SOURCE_FAILED",
+        "NO_RESIDUALS"
+      ]
+    },
+    {
+      "input": "STAR-INTERRUPTED.json",
+      "sha256": "419b1c2767be2e3db06a38853e5d02bfbaea610fea9b378861a9185d65bbdc2d",
+      "format": "JSON",
+      "status": "missing",
+      "count": 102,
+      "first": 3983,
+      "end": 4032,
+      "n": 50,
+      "cl": {
+        "mean": 0.4935596612735397,
+        "range": 0.05548656341500535,
+        "low": 0.46501253182690583,
+        "high": 0.5204990952419112,
+        "last": 0.5204990952419112,
+        "drift": 0.027598558249715965
+      },
+      "cd": {
+        "mean": 0.07028443945209396,
+        "range": 0.0048207063371910885,
+        "low": 0.06777526814318127,
+        "high": 0.07259597448037236,
+        "last": 0.07259597448037236,
+        "drift": 0.0025789549433784253
+      },
+      "loads": "missing",
+      "res": "missing",
+      "codes": [
+        "CHECKPOINT_GAP",
+        "SAVED_LOAD_VARIATION",
+        "NO_RESIDUALS",
+        "SHORT_HISTORY"
+      ]
+    },
+    {
+      "input": "STAR-RAE.json",
+      "sha256": "8228f55722cc220dca9e27d0094be179037ef14e5bb83865374e3238dfe6982a",
+      "format": "JSON",
+      "status": "fail",
+      "count": 400,
+      "first": 3891,
+      "end": 3940,
+      "n": 50,
+      "cl": {
+        "mean": 0.71650944110017,
+        "range": 0.007561228895564764,
+        "low": 0.7126617413911696,
+        "high": 0.7202229702867343,
+        "last": 0.7202229702867343,
+        "drift": 0.0038675961665122216
+      },
+      "cd": {
+        "mean": 0.025068567204527756,
+        "range": 0.00020810470756471577,
+        "low": 0.024968551467639807,
+        "high": 0.025176656175204523,
+        "last": 0.024968551467639807,
+        "drift": 0.00010486640778322939
+      },
+      "loads": "fail",
+      "res": "missing",
+      "codes": [
+        "LOAD_DRIFT",
+        "LONG_WINDOW_SHIFT",
+        "LONG_WINDOW_SHIFT",
+        "NO_RESIDUALS",
+        "SECTION_CP_COMPARISON"
+      ]
+    },
+    {
+      "input": "STAR-THERMAL.json",
+      "sha256": "d25ebdf2638f633fc273921b734a6fb18822b79bae057b09cc81904f91e57001",
+      "format": "JSON",
+      "status": "fail",
+      "count": null,
+      "first": null,
+      "end": null,
+      "n": null,
+      "cl": null,
+      "cd": null,
+      "loads": null,
+      "res": null,
+      "codes": [
+        "THERMAL_EXCURSION"
+      ]
+    },
+    {
+      "input": "V1-tyres.json",
+      "sha256": "3a98443ae6d276e35347c769d051577bdecf18b857903207ddc33c1fd476e28a",
+      "format": "JSON",
+      "status": "fail",
+      "count": 240,
+      "first": 191,
+      "end": 240,
+      "n": 50,
+      "cl": {
+        "mean": 0.34023394708391735,
+        "range": 0.017903762573738047,
+        "low": 0.33029602719251067,
+        "high": 0.3481997897662487,
+        "last": 0.33356698231103515,
+        "drift": 0.007376723541524632
+      },
+      "cd": {
+        "mean": 0.42496765605238135,
+        "range": 0.023920939932512375,
+        "low": 0.415679834271184,
+        "high": 0.43960077420369637,
+        "last": 0.415679834271184,
+        "drift": 0.012303713147834183
+      },
+      "loads": "fail",
+      "res": "fail",
+      "codes": [
+        "LOAD_DRIFT",
+        "LOAD_DRIFT",
+        "RESIDUAL_FALL",
+        "RESIDUAL_HIGH",
+        "RESIDUAL_FALL",
+        "RESIDUAL_FALL",
+        "RESIDUAL_HIGH",
+        "PRESSURE_PEAK",
+        "REFERENCE_MISSING"
+      ]
+    },
+    {
+      "input": "Volume-Bend.vtu.json",
+      "sha256": "8759ac7b6e5566553187ab9289a694304a4459dda9cdd0af6818bc906ebf553c",
+      "format": "JSON",
+      "status": "missing",
+      "count": null,
+      "first": null,
+      "end": null,
+      "n": null,
+      "cl": null,
+      "cd": null,
+      "loads": null,
+      "res": null,
+      "codes": [
+        "NO_MONITOR_WINDOW"
+      ]
+    }
+  ]
+}

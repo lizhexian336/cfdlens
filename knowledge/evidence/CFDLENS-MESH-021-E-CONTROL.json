@@ -1,0 +1,43 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "solver": "Analytical input",
+    "version": null,
+    "kind": "synthetic",
+    "id": "lab-MESH-21-control"
+  },
+  "geometry": {
+    "id": "illustration-mesh",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {},
+  "mesh": {
+    "id": "illustrative-mesh",
+    "dimension": 3,
+    "walls": [
+      {
+        "name": "body",
+        "min": 0,
+        "max": 1.2,
+        "mode": "solved",
+        "values": [
+          0.3,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "commonControl": true
+  },
+  "boundaries": [],
+  "trace": [
+    "Constructed signal; no solver run."
+  ],
+  "review": {}
+}

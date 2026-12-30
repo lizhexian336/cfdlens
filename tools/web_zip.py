@@ -2,7 +2,7 @@
 import json,sys,re,zipfile
 from pathlib import Path
 files=json.loads(Path('release/web-files.json').read_text('utf8'))
-assert len(set(files))==len(files)==26
+assert len(set(files))==len(files)==63
 with zipfile.ZipFile(sys.argv[1],'x',zipfile.ZIP_DEFLATED)as out:
     for name in sorted(files):
         assert re.fullmatch(r'[a-z0-9-]+\.(?:js|css|html|svg)',name)
@@ -12,6 +12,8 @@ with zipfile.ZipFile(sys.argv[1],'x',zipfile.ZIP_DEFLATED)as out:
     out.writestr('.nojekyll',b'')
 with zipfile.ZipFile(sys.argv[1]) as z:
     assert z.testzip() is None
-    assert b'CFDLens-Desktop-0.3.0-win-x64.zip' in z.read('index.html')
-    assert b'CFDLens-Desktop-0.3.0-win-x64-Extract.exe' in z.read('index.html')
-    print('Verified static package and both desktop links')
+    assert b'CFDLens-Desktop-0.4.0-win-x64.zip' in z.read('index.html')
+    assert b'CFDLens-Desktop-0.4.0-win-x64-Extract.exe' in z.read('index.html')
+    assert b'"private":true' not in z.read('knowledge-pack.js')
+    assert b'/releases/download/v0.4.0' not in z.read('index.html')
+    print('Verified local web package and both offline installer filenames')

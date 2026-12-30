@@ -1,0 +1,822 @@
+{
+  "version": "H1",
+  "policy": "Unseen evaluation cohort. Do not use to select thresholds.",
+  "cohort": [
+    {
+      "id": "CFDLENS-CONV-001-E-H1A",
+      "file": "cases/CFDLENS-CONV-001-E-H1A.json",
+      "record_sha256": "8fa7a5c5f6448b9d3b38b44aaf14a71f0a16f920cd4822f45950d85f19a09f66",
+      "input_sha256": "f5a2882ad1182e6f5466bbcd97ec75e3f2727bddb4c631dee5fdad4ba2de5be5",
+      "target": "CONV.LOADS_FLAT_RESIDUAL_HIGH",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-001-E-H1B",
+      "file": "controls/CFDLENS-CONV-001-E-H1B.json",
+      "record_sha256": "f8822768dfd116060921cc4bc924305fb86654265d5e7d2d27797a6612f02e6f",
+      "input_sha256": "c3d789ca0b99e91505f75a1b8ee97ee2b6ffe5c8a7907002ee8c4f243c04a317",
+      "target": "CONV.LOADS_FLAT_RESIDUAL_HIGH",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-002-E-H1A",
+      "file": "cases/CFDLENS-CONV-002-E-H1A.json",
+      "record_sha256": "644e9c40e6975a6cd79025ff1a314963a66651f261812b634c45d5f45c48169b",
+      "input_sha256": "16b4b409cd2b3403d254641f8caa2ccd7e140ee172c59c6170c61ffb6c7e277e",
+      "target": "CONV.DRIFT",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-002-E-H1B",
+      "file": "controls/CFDLENS-CONV-002-E-H1B.json",
+      "record_sha256": "6eebdcbbdd304b143ca62e20a7255eae1b65f06fa12cbeafaf93b2d69445b149",
+      "input_sha256": "3ab9af9743e037f154028ac140652c3e537aad582a8ec2bad9a7b07c984b2f68",
+      "target": "CONV.DRIFT",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-003-E-H1A",
+      "file": "cases/CFDLENS-CONV-003-E-H1A.json",
+      "record_sha256": "a3b404013f644ed3035e10054793a65ba1c1ed287fdb55acbc85f635fc8badc4",
+      "input_sha256": "fa4ed2d5b15a6a186da02ff3d7f2693df5846e934545649e960d4814ef817470",
+      "target": "CONV.PERIODIC",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-003-E-H1B",
+      "file": "controls/CFDLENS-CONV-003-E-H1B.json",
+      "record_sha256": "1d8a3a3a9266d8f5734162369c2ccc5b5b6b4b05c7aeaf310442fa30cc12e2ed",
+      "input_sha256": "f5d6478880884bb7a9f21f9485eb486553471dd15f49888206ed97f3a2b0fce8",
+      "target": "CONV.PERIODIC",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-004-E-H1A",
+      "file": "cases/CFDLENS-CONV-004-E-H1A.json",
+      "record_sha256": "316f8d7efd618cdeb9009748f784d4ab024273bb278cca6be170831dc2a45b0e",
+      "input_sha256": "ba0d97379fd985f3b25b94f6a2af1280e4e65eda7f977eb84511e742615653d1",
+      "target": "CONV.DIVERGING",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-004-E-H1B",
+      "file": "controls/CFDLENS-CONV-004-E-H1B.json",
+      "record_sha256": "ec7ef4987436a7bb2d930ee541feb299eb7784f0c4462710f658351c2a99e89a",
+      "input_sha256": "d60d19670fb72b8a22eb619128dc98b4da26f1a252ccb081950412f85a4ea902",
+      "target": "CONV.DIVERGING",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-005-E-H1A",
+      "file": "cases/CFDLENS-CONV-005-E-H1A.json",
+      "record_sha256": "8e1b11fc4344b2a2d1824ab8a7281b21c061bdf191f6554c86cb94480b8959a5",
+      "input_sha256": "1b155b874c1eb7df28761131ac4f5a32d677140980d8ca839cc29c32f4762a99",
+      "target": "CONV.STALLED",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-005-E-H1B",
+      "file": "controls/CFDLENS-CONV-005-E-H1B.json",
+      "record_sha256": "e035e4736b95cab86a34547cdb8b82c8d062c581eee183e4d20b2362da35b048",
+      "input_sha256": "25def126af74369b9e74a96a64d13340f797ecd1036fb103b559759a1f57e8bc",
+      "target": "CONV.STALLED",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-006-E-H1A",
+      "file": "cases/CFDLENS-CONV-006-E-H1A.json",
+      "record_sha256": "795bc8d54c435c640757d74bd3668ea279cad0052b86c33fa7874208bf9c0562",
+      "input_sha256": "5743d9c2272cda7b4561ff2fa93ff6ebeeba38719322d665c1be45050220c8d4",
+      "target": "CONV.SHORT",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-006-E-H1B",
+      "file": "controls/CFDLENS-CONV-006-E-H1B.json",
+      "record_sha256": "39802227d927a1c7bb57e51101d662afd8cd7eaa273d199ac5d2f461bcdc2203",
+      "input_sha256": "abbba52966ed517f8575f1bdd208300a9d2496da6d1183d1ede48c2209017171",
+      "target": "CONV.SHORT",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-008-E-H1A",
+      "file": "cases/CFDLENS-CONV-008-E-H1A.json",
+      "record_sha256": "a71b97586ed693c1155c696bd3542cf68fb661034301de6c7628678144ef85a7",
+      "input_sha256": "a11de433b70cd85472af5e6895354e83a759610c952247faccab35859522ad37",
+      "target": "CONV.EQUATIONS",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-008-E-H1B",
+      "file": "controls/CFDLENS-CONV-008-E-H1B.json",
+      "record_sha256": "5e04a515d4d6d6963ef51ff1aba0288475e1b8cd79ef91d14bdad5030cf2c969",
+      "input_sha256": "9fa7c50bcc7cb19d09dddbdf7e9d3c2dfa97623ed5e32af0d71f0b0e5438a231",
+      "target": "CONV.EQUATIONS",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-009-E-H1A",
+      "file": "cases/CFDLENS-CONV-009-E-H1A.json",
+      "record_sha256": "ccd91488113845748cfaab539b3ce441cc3246ee179830b1cbd349d44e383320",
+      "input_sha256": "41339e4e8c3d1f1b8e9addead0b7bdebd9ad8da2af625effb3c0a08ebe5a3f62",
+      "target": "CONV.SCALE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-009-E-H1B",
+      "file": "controls/CFDLENS-CONV-009-E-H1B.json",
+      "record_sha256": "fe2354435e51132dafa111d47d76b3ac7a9845262532511fbfe85c9380fbfe1a",
+      "input_sha256": "f1e7984e46fe7102764c0450de0531118d2f27fc0950ea18d169ffccf1cc0084",
+      "target": "CONV.SCALE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-010-E-H1A",
+      "file": "cases/CFDLENS-CONV-010-E-H1A.json",
+      "record_sha256": "a22cceaccb3f0d392534289a585e6bb65e4d5e04cd19ec3b4286e9797e49ff6a",
+      "input_sha256": "a212282598893c75ade5da10adc421ed84c697631bef028bb74d72cae6687b79",
+      "target": "CONV.REGIME",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-CONV-010-E-H1B",
+      "file": "controls/CFDLENS-CONV-010-E-H1B.json",
+      "record_sha256": "b357e6599a51e77993bf8fa5e3fb3af0bc0f6cc3b0047563c04bf86c23dfb029",
+      "input_sha256": "989e1603987e87dad82387fbed1dab2a66a070bd7374a6ca09ec5c9274c21e20",
+      "target": "CONV.REGIME",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-011-E-H1A",
+      "file": "cases/CFDLENS-FORCE-011-E-H1A.json",
+      "record_sha256": "e50f0ce2abbcf595ce1f9ac925296e78b670416dac53853ed3a01d2b62977285",
+      "input_sha256": "ea38af280d6f530fbc67b9fbf06cea11eff347e291a4b222a6dc220c2f81ce31",
+      "target": "FORCE.PRESSURE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-011-E-H1B",
+      "file": "controls/CFDLENS-FORCE-011-E-H1B.json",
+      "record_sha256": "667aa561b60060f87f24364c932ad5af3538f350909ab44abc91bc73afa3ec9c",
+      "input_sha256": "2429b381003b8aa76b27fe634199988bff9b3e7bff933cc33d0b6bcc251f0ee0",
+      "target": "FORCE.PRESSURE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-012-E-H1A",
+      "file": "cases/CFDLENS-FORCE-012-E-H1A.json",
+      "record_sha256": "67086ab293e9aa89f8ee6b6a537d156113840ec41bccd4840a81cefe0f679581",
+      "input_sha256": "ee776a502576fec9f6b933779f325dc7593b8b01b5afd36014a720a669cb080a",
+      "target": "FORCE.FRICTION",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-012-E-H1B",
+      "file": "controls/CFDLENS-FORCE-012-E-H1B.json",
+      "record_sha256": "6029c5c67474511af0106b1ea73257912f89d425dc72b4c1bbe282b4dd390578",
+      "input_sha256": "9308a1863045aee6a43b2bb9aeb26b9ae134e4f661682f45a2d447bb06e9851c",
+      "target": "FORCE.FRICTION",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-013-E-H1A",
+      "file": "cases/CFDLENS-FORCE-013-E-H1A.json",
+      "record_sha256": "477f7bca1cc15999c8a8adc6069589b31058123e7e1dff0b306104caea42e79f",
+      "input_sha256": "f1b5d2b29b3c29b360bb842f5757376de8edd30613efad7cd0b948526ec3449c",
+      "target": "FORCE.CANCEL",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-013-E-H1B",
+      "file": "controls/CFDLENS-FORCE-013-E-H1B.json",
+      "record_sha256": "e03634a002fb78dc0e3f7dd79c46c2cfd274db595635b207e68fa2542178f16c",
+      "input_sha256": "67d5dd5d74e0da1f8731c0cb27a4c3323af82912aa349bd6c9ae5283e7b97825",
+      "target": "FORCE.CANCEL",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-014-E-H1A",
+      "file": "cases/CFDLENS-FORCE-014-E-H1A.json",
+      "record_sha256": "3fb5d61d7a68ab89b20300dec285f9a917296dabed5ca5b18ed06822c0c06f7f",
+      "input_sha256": "20f6936e7c619ef726623118221a89742d78676f9236e57617bfb8ff0d29c324",
+      "target": "FORCE.CLOSURE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-014-E-H1B",
+      "file": "controls/CFDLENS-FORCE-014-E-H1B.json",
+      "record_sha256": "727e339daaeb0ced088a51d55a639e186a377714e80114d76035b32a2c6baa98",
+      "input_sha256": "f31bc617bea093c90ada9ddb49b576ac053a3d813ff643dd74419e82629c2df8",
+      "target": "FORCE.CLOSURE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-015-E-H1A",
+      "file": "cases/CFDLENS-FORCE-015-E-H1A.json",
+      "record_sha256": "c86249e2e6d1fe5e3cb557e1851c1bf2a53129b924b6fd7b5de1993ddfcb3528",
+      "input_sha256": "a1db64140ffb066d81567b10dca71683346e261775cd21151cfe18ddaa6cafce",
+      "target": "FORCE.DIRECTION",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-015-E-H1B",
+      "file": "controls/CFDLENS-FORCE-015-E-H1B.json",
+      "record_sha256": "b0e5d64f006ed6797a075efd6e623d0e9804430c48aa439414feaa25fd718b70",
+      "input_sha256": "a77d34bbe3d7a4e3344aaa358c447cb7bc941109972e6e21cb7958f00d335a82",
+      "target": "FORCE.DIRECTION",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-016-E-H1A",
+      "file": "cases/CFDLENS-FORCE-016-E-H1A.json",
+      "record_sha256": "14836141fd46fdc544f9af7b6e80229f152a913b2cdac6b7ffd0bef748cff93e",
+      "input_sha256": "fee7d7566d8aacfc6ff552cc16f19fa61db1811cf485339f50312ae8d95f5d33",
+      "target": "FORCE.AREA",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-016-E-H1B",
+      "file": "controls/CFDLENS-FORCE-016-E-H1B.json",
+      "record_sha256": "f72cab0ac3cf58f4bd74504afe937da390d98481472b01a06bb2cb4cd6a1a86c",
+      "input_sha256": "f5dc3ecfffc25c728271ff845f817f8dfa2ef7ad703b07bbb9df4a6d2f4a884a",
+      "target": "FORCE.AREA",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-017-E-H1A",
+      "file": "cases/CFDLENS-FORCE-017-E-H1A.json",
+      "record_sha256": "e350ab4ecfd580f77c613d91ff1d05ba50e62ad689b54cdaa50a334f1318ba89",
+      "input_sha256": "7fc7eb77fd9026c09a8e2cfe46a1d6bf6c8c2100ad60bd9a9760de1378aca632",
+      "target": "FORCE.EXTENT",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-017-E-H1B",
+      "file": "controls/CFDLENS-FORCE-017-E-H1B.json",
+      "record_sha256": "30e698afa32f683f46c7428a5ed7c025f9411eda510742060c89eb181931ade0",
+      "input_sha256": "1a7959c4d5f018696f3699014f579b0f76d91beed3d4fd16c22cf38d521dd6eb",
+      "target": "FORCE.EXTENT",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-018-E-H1A",
+      "file": "cases/CFDLENS-FORCE-018-E-H1A.json",
+      "record_sha256": "1892751a69a95c72e4e3bb7a2a05915178c9934f8a47b88e643870a7daf34947",
+      "input_sha256": "99e1a32f2d2ff094ea92b8f90af12c58483b14f7b43110dc717c850305e3bc4c",
+      "target": "FORCE.NORMALIZER",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-018-E-H1B",
+      "file": "controls/CFDLENS-FORCE-018-E-H1B.json",
+      "record_sha256": "e8edf7ca4612d3aba0fab12854555bdced470e09288f73876c55c1045542ae7a",
+      "input_sha256": "8fe2472094ad0409551fd000fba23993fd2853b484c881c738c6b679d6db7293",
+      "target": "FORCE.NORMALIZER",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-019-E-H1A",
+      "file": "cases/CFDLENS-FORCE-019-E-H1A.json",
+      "record_sha256": "6f9c1986226c980240496facab167ed59b6ba3ab9ad17a2b5f4bfe708deac287",
+      "input_sha256": "8bfd7d0aa8688d9de1fe2259f690b9662af2607c48f16bec26001c8513e9f78e",
+      "target": "FORCE.RATIO",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-019-E-H1B",
+      "file": "controls/CFDLENS-FORCE-019-E-H1B.json",
+      "record_sha256": "4b75eaf079df4d199dad67260990ed515cf054f414f38efa1f5b40359b0d9210",
+      "input_sha256": "ce1dc9dcca65e509a12c011735579b6daec6546769577dd9e52c012a71fc7fad",
+      "target": "FORCE.RATIO",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-020-E-H1A",
+      "file": "cases/CFDLENS-FORCE-020-E-H1A.json",
+      "record_sha256": "f27e1059c72a1aceb0bb3fc123da35684aa46ef56423710e3f1761bc7744b117",
+      "input_sha256": "8499ac43a64927305f5e17356f4c7dcb2e6e8002b18b8b9b4492558ad2157fe9",
+      "target": "FORCE.ANGLE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-FORCE-020-E-H1B",
+      "file": "controls/CFDLENS-FORCE-020-E-H1B.json",
+      "record_sha256": "1536594f43c700ba085f7ead5b936b0de10118970c166f589c8860cef82b338a",
+      "input_sha256": "686389ffc52ba86acefac3ba82c58614a855d4ab7e32f6a48b692736da3bc5a3",
+      "target": "FORCE.ANGLE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-021-E-H1A",
+      "file": "cases/CFDLENS-MESH-021-E-H1A.json",
+      "record_sha256": "6d72c0804576e2042172e2adb5ddf8cc3ad647cad42483ca8dab1a557cb0ccef",
+      "input_sha256": "a448ea28391ea4e8d12b060852245b608f265af5ca771a33598c8216b58b116f",
+      "target": "MESH.YPLUS",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-021-E-H1B",
+      "file": "controls/CFDLENS-MESH-021-E-H1B.json",
+      "record_sha256": "db470802579b1089baf7096d21c792d31e422b920a7496b764a5a415c735e9cc",
+      "input_sha256": "030acff6c26459124b2a0599a2222763ed2c83597981604420d5b00e96c42142",
+      "target": "MESH.YPLUS",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-022-E-H1A",
+      "file": "cases/CFDLENS-MESH-022-E-H1A.json",
+      "record_sha256": "db7bf117d4e7ece24fa9668dc6e73c1aa0576ad37d029a26be3b2cd5c2e112a8",
+      "input_sha256": "07130a721f0090a26fd55abdbccc2ec5856816b9571de360ecc0f5817207fbef",
+      "target": "MESH.HEIGHT",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-022-E-H1B",
+      "file": "controls/CFDLENS-MESH-022-E-H1B.json",
+      "record_sha256": "af87a714fd88c83e12a56be8390a67d55d21d9afbdd4be5300e5b75b1802f09f",
+      "input_sha256": "fa257bda8c3ec78fa93340f3ff1a3a57704f3032c92b328c249981b98e3cb144",
+      "target": "MESH.HEIGHT",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-023-E-H1A",
+      "file": "cases/CFDLENS-MESH-023-E-H1A.json",
+      "record_sha256": "7e988ec4b6d987355bad2303f2252bc257da66b586721767ce54b597aee48c8d",
+      "input_sha256": "dd6423520ad5b0d8392eb06c12afc3386f488c72941c5fc1c59b52fabf0ba1af",
+      "target": "MESH.COVERAGE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-023-E-H1B",
+      "file": "controls/CFDLENS-MESH-023-E-H1B.json",
+      "record_sha256": "32e612a473189912ec6ebe149c088a5d03b315a6620d25f6595b2d704d83f9bd",
+      "input_sha256": "f94e898a18a5f710734902aabb361a0257b4bb2a6400bf413b11f38ea76660d5",
+      "target": "MESH.COVERAGE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-024-E-H1A",
+      "file": "cases/CFDLENS-MESH-024-E-H1A.json",
+      "record_sha256": "12703b098adf68067098fcf09b2a3ef0c7d8057a813526654286fde152970659",
+      "input_sha256": "a3ef1055ed9959f48c8efbdefcfee5b86955a99febfbc96045a9d2a436522855",
+      "target": "MESH.GROWTH",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-024-E-H1B",
+      "file": "controls/CFDLENS-MESH-024-E-H1B.json",
+      "record_sha256": "16d263280f6786de5eeb3c954779c91cdf6df2dfcb71a36b03290158298d7bf5",
+      "input_sha256": "d3ba847e43bcb98edddc92870b5b7b7d25f97a9657ff393d5db6afa322a2f2a4",
+      "target": "MESH.GROWTH",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-025-E-H1A",
+      "file": "cases/CFDLENS-MESH-025-E-H1A.json",
+      "record_sha256": "40056789fe3beebce965012f2c2e7f9195677432a653d2132ec70501dc44a092",
+      "input_sha256": "8cdcc7f56b6267d658c241c1c3dc8883a08c4ff42446d26f26831b5297babb83",
+      "target": "MESH.ZONES",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-025-E-H1B",
+      "file": "controls/CFDLENS-MESH-025-E-H1B.json",
+      "record_sha256": "6e25aea12b77eef490c453543fdde57f08b29acda9bbc1e6daf489d780483342",
+      "input_sha256": "bd4b7893608da1b7b5374307d06d3cb261ecd1ee0a9d06666f9bd3636ad42361",
+      "target": "MESH.ZONES",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-026-E-H1A",
+      "file": "cases/CFDLENS-MESH-026-E-H1A.json",
+      "record_sha256": "61417a85ec00173555f8ada9c9a14ec268094a851ee6c21b45b5a8c8ecb70f8c",
+      "input_sha256": "05c06e3a21426f843dbb96e400256363398d2fa9245c6f27914779118970784e",
+      "target": "MESH.QUALITY",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-026-E-H1B",
+      "file": "controls/CFDLENS-MESH-026-E-H1B.json",
+      "record_sha256": "5cd249aa8c5d4220c20a8e3b895a7b5772f739eedb830227f3f87245c19d5831",
+      "input_sha256": "d03a7f7c27aa8d924da4e1527880c399f7417967ef581e79ba624cd4c1acbe1c",
+      "target": "MESH.QUALITY",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-027-E-H1A",
+      "file": "cases/CFDLENS-MESH-027-E-H1A.json",
+      "record_sha256": "d772a0d038f663256c4e4b1c6df76567eae3b58987d5f80c7e9d7ed98bd0b398",
+      "input_sha256": "9d427e5646fa6239afd38c5eee2fb568ca166ff6ecd4477c15525583387de083",
+      "target": "MESH.TREND",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-027-E-H1B",
+      "file": "controls/CFDLENS-MESH-027-E-H1B.json",
+      "record_sha256": "6db465db8529a45abf7ec92cf8331506031004998d1a8f9dc3d45f7610af79af",
+      "input_sha256": "b7e2e438ee627043241ed79e7e69eea36ceb1b987378ae9a9a66e1eeb4b446fa",
+      "target": "MESH.TREND",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-028-E-H1A",
+      "file": "cases/CFDLENS-MESH-028-E-H1A.json",
+      "record_sha256": "87b5f5d4d0f50469d2d1d8097be75764b87fc267fb2c7c0d3d6ad532284e9b14",
+      "input_sha256": "830fadb7e678d216d5d002326fddde70882f9799f05b60255a1ab9d4a8437140",
+      "target": "MESH.INDEPENDENCE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-MESH-028-E-H1B",
+      "file": "controls/CFDLENS-MESH-028-E-H1B.json",
+      "record_sha256": "f54000b87e9d4e25e64e286005b6a07fa34194feb102ab50d264d0ecd7c63621",
+      "input_sha256": "74c7c30d4a5a8dab541a947b5ab76017ad3ab9a77d19f9a666ce9bae8607fae3",
+      "target": "MESH.INDEPENDENCE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-029-E-H1A",
+      "file": "cases/CFDLENS-SHOCK-029-E-H1A.json",
+      "record_sha256": "2c57e939e9791fa29cc56817f05fb134e6ccd6fc21a446279ba309ba84bd3454",
+      "input_sha256": "23511a86aa214130e2461ad4bfcfb332414c376ae4a8fcdf02c761b7e79a0bf7",
+      "target": "SHOCK.SINGLE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-029-E-H1B",
+      "file": "controls/CFDLENS-SHOCK-029-E-H1B.json",
+      "record_sha256": "79d693b2398169f0b8b812cb0acd61787bfef7981af85d4cd10bfd4a86fbc9e6",
+      "input_sha256": "082a87dcf9d7f6cf49eb18167c5ac3fa9716d701f7ac67c68bb08676f413af97",
+      "target": "SHOCK.SINGLE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-030-E-H1A",
+      "file": "cases/CFDLENS-SHOCK-030-E-H1A.json",
+      "record_sha256": "cc72f07fd1bfa4687f0978eda589f6d68e229fd87c1ba1a0c658bac5a16c96a0",
+      "input_sha256": "f4acb35acefa9ddb81dd9d21c87f7f3bc92544fe40268d85404ca77acf196641",
+      "target": "SHOCK.MULTIPLE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-030-E-H1B",
+      "file": "controls/CFDLENS-SHOCK-030-E-H1B.json",
+      "record_sha256": "14195576bdfd0879a5989d453ade03c638c9dd327e54a2644e47764d33f9efd7",
+      "input_sha256": "4f15abb21269b1ffaaea98a61f60d28541eeea58bfc5493fca44f13fc2c9755a",
+      "target": "SHOCK.MULTIPLE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-031-E-H1A",
+      "file": "cases/CFDLENS-SHOCK-031-E-H1A.json",
+      "record_sha256": "9e785b674abd9b9649e9fcaa55dd70cc0256788755825365b6e4a88fc1ea7359",
+      "input_sha256": "c007482e7d9e2714c97cfd75b720e0c900b3ec7c997fa9fe182b9a7cc4f43d09",
+      "target": "SHOCK.RECOVERY",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-031-E-H1B",
+      "file": "controls/CFDLENS-SHOCK-031-E-H1B.json",
+      "record_sha256": "7511324a79da532b057059c34ae80f7ed25eb89e2c381e0ce5b85a10e31de603",
+      "input_sha256": "933a3e31f2eff64118aecfcd5eeb1acef152e5a8ffa852188ac98f8a1360dd99",
+      "target": "SHOCK.RECOVERY",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-032-E-H1A",
+      "file": "cases/CFDLENS-SHOCK-032-E-H1A.json",
+      "record_sha256": "f0f810755600cbfab68fe0de0c854044d3d5e6a1abcbe0288ec7b8bbce5fcf99",
+      "input_sha256": "76183a648262f5f411d09ecf30781bc56d928a99f7cae8f2b658fa2736561d78",
+      "target": "SHOCK.OBLIQUE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-032-E-H1B",
+      "file": "controls/CFDLENS-SHOCK-032-E-H1B.json",
+      "record_sha256": "429be5f9f49a435e95a646284c523c40ab65f6a0903adaaf26e65619836fcbb8",
+      "input_sha256": "448570a08ecb231ac42ea95a8905d89b5b9d3e3f44f6213e0c741ce59144dd17",
+      "target": "SHOCK.OBLIQUE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-033-E-H1A",
+      "file": "cases/CFDLENS-SHOCK-033-E-H1A.json",
+      "record_sha256": "fadf7d75b07383870d2621daa4598d5037797628ada142be0edf0b4cd6bfe78f",
+      "input_sha256": "05ffcb5cbec875177e74de17a194281201a197d4f21df32ff80832440c3eedc8",
+      "target": "SHOCK.NOISE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-033-E-H1B",
+      "file": "controls/CFDLENS-SHOCK-033-E-H1B.json",
+      "record_sha256": "e79a713a78c8079e4e402cd821d6769d52e8d3ee84ea506e2b359041cab95e45",
+      "input_sha256": "3a9f62eff48c4f40f40be5d47ab5258dd08fa4270542a65c72373c313fbe66cf",
+      "target": "SHOCK.NOISE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-034-E-H1A",
+      "file": "cases/CFDLENS-SHOCK-034-E-H1A.json",
+      "record_sha256": "39496b900b54a3161cbe1bdb56348eb567b700017188cf349389a9ad70564594",
+      "input_sha256": "03256ed1d1c6b2b1aca71180087bec39ae64532fb779a965fecdc089300eb9ae",
+      "target": "SHOCK.MOTION",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-034-E-H1B",
+      "file": "controls/CFDLENS-SHOCK-034-E-H1B.json",
+      "record_sha256": "f0def2596b69fdfaa000e34d05f7c73f5e2175801a1222f13963fd0ab5f02214",
+      "input_sha256": "b45aa2a9d3eaa958de1316c1b58c05219c860c55a9005763d4c2faece7b30dfd",
+      "target": "SHOCK.MOTION",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-035-E-H1A",
+      "file": "cases/CFDLENS-SHOCK-035-E-H1A.json",
+      "record_sha256": "20467c883cda4027bfaa337489efd1c9b1e219cb078a7a76ac42a452bdf22bf1",
+      "input_sha256": "285e97f03cd14f8a49bda8ebd82d3d4c19a806102c2f2ddc1242b3b27bcf3272",
+      "target": "SHOCK.COLOCATION",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-035-E-H1B",
+      "file": "controls/CFDLENS-SHOCK-035-E-H1B.json",
+      "record_sha256": "90934d1b17a256c9d69be116f1d4a2a762ddd7009a8368f3f0f6331e8f63db3b",
+      "input_sha256": "c442f11d40a30d7a795b77046e34d64a08d0b0009874817954a5919b2732a1db",
+      "target": "SHOCK.COLOCATION",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-036-E-H1A",
+      "file": "cases/CFDLENS-SHOCK-036-E-H1A.json",
+      "record_sha256": "b7228b7f3342bbcdbd594cf4c09798636fe9a65237b36c499ebc9e0b00d8a1d1",
+      "input_sha256": "44a963592f55383d59e7821409b9294057096732d27137cb480f713cb9419e0e",
+      "target": "SHOCK.STAGNATION",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-SHOCK-036-E-H1B",
+      "file": "controls/CFDLENS-SHOCK-036-E-H1B.json",
+      "record_sha256": "421db8f19ca08f382e4029489d0212b75d8d77aaf9958febec1227eb021aea5c",
+      "input_sha256": "0727237316eaef98a5b7509c1f9dd8e19fc99211db245f59c34c59e24ce3e1a7",
+      "target": "SHOCK.STAGNATION",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-037-E-H1A",
+      "file": "cases/CFDLENS-THERMAL-037-E-H1A.json",
+      "record_sha256": "7c1d0c4709deb91e3ceda16205c402e6621bb9bb018d779a9aa356396c9aa383",
+      "input_sha256": "dc73e058ae838311c1535fd3c639cf635946b1d29c4da2d2790a186733a33295",
+      "target": "THERMAL.T",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-037-E-H1B",
+      "file": "controls/CFDLENS-THERMAL-037-E-H1B.json",
+      "record_sha256": "ab6f2fc13fd0ff3076665df314318f8eceb15ad9a6b7874ce991456f15fcd0c6",
+      "input_sha256": "c36709b42c332aaf502d689b36583a10579daceb1fdeed2fda4c51b3c568c5a2",
+      "target": "THERMAL.T",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-038-E-H1A",
+      "file": "cases/CFDLENS-THERMAL-038-E-H1A.json",
+      "record_sha256": "eb93036d84d83ada2f5f80b431727dacacc1e3a92c407cf147a4a8734b0d6822",
+      "input_sha256": "2448e8246c50a49d2479b2389a4319c05df88937a186384d1dd88099686d49cc",
+      "target": "THERMAL.STATE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-038-E-H1B",
+      "file": "controls/CFDLENS-THERMAL-038-E-H1B.json",
+      "record_sha256": "15547b5b42307bb2a2c5f52322c2190625a17c8d8968f3d3b408fa22497f26ec",
+      "input_sha256": "3c0fb70410aabc2a3d938f487d95019460ebcb093fd8a60f705e3d10b9249c2f",
+      "target": "THERMAL.STATE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-039-E-H1A",
+      "file": "cases/CFDLENS-THERMAL-039-E-H1A.json",
+      "record_sha256": "2d402ef353583d838ca6e9b77adee19b026a2e7df54efa7de3526812c3335c82",
+      "input_sha256": "f2c43cdbc3baec55c74cf4256ef0cb5e56b7b7f03bce23bf40823102017b4e8b",
+      "target": "THERMAL.HOT",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-039-E-H1B",
+      "file": "controls/CFDLENS-THERMAL-039-E-H1B.json",
+      "record_sha256": "3293a4812e7ee0812108255e984738b77c046b6437ae344333cbc60dad9bf903",
+      "input_sha256": "b5f11c5e2452b3a5f937f460be0ea1025d8ea693a3c0605bd59059d5304f2fd4",
+      "target": "THERMAL.HOT",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-040-E-H1A",
+      "file": "cases/CFDLENS-THERMAL-040-E-H1A.json",
+      "record_sha256": "9fcfb9e4979ae0e2b74162aaf00bee87640c917fd45a52a3247be8969e3dae91",
+      "input_sha256": "8c9338413814250d42cdda0e728a64cc28a232c11ec7e960a412eda4309f5696",
+      "target": "THERMAL.MASS",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-040-E-H1B",
+      "file": "controls/CFDLENS-THERMAL-040-E-H1B.json",
+      "record_sha256": "4bdbef83bfe953a15a2494b0a40651edad4df83e139170ba45c9211317a22375",
+      "input_sha256": "05044454a7154f5d404a3d4fe920b484970483b5e814988eb37d3e1d1e1c0e33",
+      "target": "THERMAL.MASS",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-041-E-H1A",
+      "file": "cases/CFDLENS-THERMAL-041-E-H1A.json",
+      "record_sha256": "695db08b6bfb929314f52470c26c6c22e3138113f9e66a756ce60d98d3d91f57",
+      "input_sha256": "01b9577eff4b32e8af1ac1eced6bd81d5ec788db71f788cd6351ebbd0405348e",
+      "target": "THERMAL.ENERGY",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-041-E-H1B",
+      "file": "controls/CFDLENS-THERMAL-041-E-H1B.json",
+      "record_sha256": "e2e3d9bfe20ed9e14b2102f1309168a601503573bbb012f89c96035136ba916d",
+      "input_sha256": "b6239257711771edfad7e1458b9601d22a7df5b8c8be946dccadae6c6d5e3904",
+      "target": "THERMAL.ENERGY",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-042-E-H1A",
+      "file": "cases/CFDLENS-THERMAL-042-E-H1A.json",
+      "record_sha256": "a757840e2e67776614b3debfe90777b5c912e7322476f2ab479d72af41b4c643",
+      "input_sha256": "c722fbe3803a646cd60c988f92c03f895d5e7f0ab99960ceffcd34978fae1d94",
+      "target": "THERMAL.KIND",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-042-E-H1B",
+      "file": "controls/CFDLENS-THERMAL-042-E-H1B.json",
+      "record_sha256": "672ea769acc30ee9f81301a6003bd25126dfa8a07fc61eb2a0c0bb6cec028575",
+      "input_sha256": "b960e92efe7b177557a969d290ee1f5f8d4fc1c32845ab798bb0c023df784d22",
+      "target": "THERMAL.KIND",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-043-E-H1A",
+      "file": "cases/CFDLENS-THERMAL-043-E-H1A.json",
+      "record_sha256": "51204933dd7e3db2f39a9aeae09ce21f3b47278c041ec4c2a8436699ed941a4a",
+      "input_sha256": "fda94c18422e9552c333aaa054263980b13bec13c9a0adb2e1a72933610a586d",
+      "target": "THERMAL.DATUM",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-THERMAL-043-E-H1B",
+      "file": "controls/CFDLENS-THERMAL-043-E-H1B.json",
+      "record_sha256": "8b7bace465eccd7ca765253143861e2dcea4b834fc40fb05f61b44eeddc05c93",
+      "input_sha256": "c893feac2b557feae13513bbd7e960f4847713b7acbcce4887efd582a82afe98",
+      "target": "THERMAL.DATUM",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-044-E-H1A",
+      "file": "cases/CFDLENS-DATA-044-E-H1A.json",
+      "record_sha256": "74cda0fab5767015b29c6ce710b2b0e8c619b669c18f6590465cbf538da98308",
+      "input_sha256": "6c65278c4740bc57cf64bc6c7aa465f1a6b775c33a8df224c362c2bb60226aac",
+      "target": "DATA.MISSING",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-044-E-H1B",
+      "file": "controls/CFDLENS-DATA-044-E-H1B.json",
+      "record_sha256": "5ee560646ca98f2e32652b54122e2bfc03905cfb29d183c1d19a611e194308d4",
+      "input_sha256": "50a70e682bd148bc7f350f799c2f7fa0eefaa9c3b60e3ea49bf0860a0a4e28bf",
+      "target": "DATA.MISSING",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-045-E-H1A",
+      "file": "cases/CFDLENS-DATA-045-E-H1A.json",
+      "record_sha256": "07ffda3ba208e15c4e544d1961dbdd3e89ab938da33b1bafda8ceb331d23a7a2",
+      "input_sha256": "0e37187863595de79bf0de26c2a968ff2aa2314e24eb3883c1deff08a7ce3665",
+      "target": "DATA.UNITS",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-045-E-H1B",
+      "file": "controls/CFDLENS-DATA-045-E-H1B.json",
+      "record_sha256": "150b1b3a4af9f80a279171a7f01197bba5da1db8c434c68ddcd69ff37e1b7639",
+      "input_sha256": "fbf1a6997f72ca5ca8b7285a2b613ac53be4ea5a1831c308482743323439f1fd",
+      "target": "DATA.UNITS",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-046-E-H1A",
+      "file": "cases/CFDLENS-DATA-046-E-H1A.json",
+      "record_sha256": "8911a119b351d04e353ccf7e1bb09db2a31293563c78610499a9a2cc83ab4272",
+      "input_sha256": "4d2ab3ce4466f6df5cef3993130c01582e8fc282d9fd728a010f962992ca2daf",
+      "target": "DATA.ORDER",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-046-E-H1B",
+      "file": "controls/CFDLENS-DATA-046-E-H1B.json",
+      "record_sha256": "3244b2ca087ec1beca670eea8f5188abc5eedbf05adbdea7b769d09a2153f9a4",
+      "input_sha256": "9a93d5fcc78c93c427cd5d0a20fa300a81aa1da0542b33258fc5640f65bea571",
+      "target": "DATA.ORDER",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-047-E-H1A",
+      "file": "cases/CFDLENS-DATA-047-E-H1A.json",
+      "record_sha256": "cc5e0028c8d48f90da47d3da6919d343a01ac58212a837294372ca2f65e1a308",
+      "input_sha256": "c28bbfde67971df06cfc06871763677f75692e5d579bb6703d4aa252aced908d",
+      "target": "DATA.DUPLICATE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-047-E-H1B",
+      "file": "controls/CFDLENS-DATA-047-E-H1B.json",
+      "record_sha256": "ea1745226838d089dae460a99a5b1987db30e1a60f46fd2c42c03985f1e5e676",
+      "input_sha256": "b0c91caaedd853e7626d523561302afab63ca3cffcc6bf751a26dd9dae67cd0c",
+      "target": "DATA.DUPLICATE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-048-E-H1A",
+      "file": "cases/CFDLENS-DATA-048-E-H1A.json",
+      "record_sha256": "01a36caca57648098827e0af825bc37a34acccc84428e3b403cb864738a6c102",
+      "input_sha256": "2054869401ef255d02c0b39632238e75b175ee5355e8533811b03ab03b248d8f",
+      "target": "DATA.NONFINITE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-048-E-H1B",
+      "file": "controls/CFDLENS-DATA-048-E-H1B.json",
+      "record_sha256": "0ae5d35ea9a605e99515fe09cc5de149f59eeb65d49b97af9abd46cf9be71337",
+      "input_sha256": "1178c568cb0b18d4307055a6e95fbe8eaf0a55ab92589694029ad3cbb5de72fe",
+      "target": "DATA.NONFINITE",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-049-E-H1A",
+      "file": "cases/CFDLENS-DATA-049-E-H1A.json",
+      "record_sha256": "e4a68093e4e79c28f209d5862d68dfdd7bcea6e45df1ea0d1ec1748b97611dfa",
+      "input_sha256": "9749e4f71867dfa3450336fee0ad93ce9d6861087c3a07f6d6f44a9163910d22",
+      "target": "DATA.IDENTITY",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-049-E-H1B",
+      "file": "controls/CFDLENS-DATA-049-E-H1B.json",
+      "record_sha256": "8a685652ac32a0944249a30686a7145be1b069311dc1245bb4110e3fcddf8586",
+      "input_sha256": "717731a3cc9aad3b201078cc7c30d881da9c37fc0a9f35eebfa6f7f54891d5a2",
+      "target": "DATA.IDENTITY",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-050-E-H1A",
+      "file": "cases/CFDLENS-DATA-050-E-H1A.json",
+      "record_sha256": "65b2d2df064f90c96fce5c572a218381413deb53e45b83cf0d8ed71c8503daaa",
+      "input_sha256": "1b5688f4203c53097ea2f6cfb953c8d60cb0323fe366dae18784e72655784496",
+      "target": "DATA.MESH",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-050-E-H1B",
+      "file": "controls/CFDLENS-DATA-050-E-H1B.json",
+      "record_sha256": "bd94079cfbde8da12990261ec9187e23e65cd491b4c243b4cdfd377f456abb2f",
+      "input_sha256": "0a2558f2c2fb71b36f1e9b180e0e1d5fd407b483d20d70b5851f8510c4e56358",
+      "target": "DATA.MESH",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-051-E-H1A",
+      "file": "cases/CFDLENS-DATA-051-E-H1A.json",
+      "record_sha256": "390060813fd8e1949b17b21c749b16f44ae4b00ae77b15af95dc299262f2eec2",
+      "input_sha256": "08250d8b49909d797af1399cdc4a0eba876cfdbf704f605a7778db8b07c6d47f",
+      "target": "DATA.STEP",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-051-E-H1B",
+      "file": "controls/CFDLENS-DATA-051-E-H1B.json",
+      "record_sha256": "37baba8d97da2de0195195e5e92ca50a75dcbbbb1e693e1bcf9d4bdc508ac391",
+      "input_sha256": "a6700d856b6e7f9ed28d0f3861cdadac3db3a804328080227d5b30ad37b7354a",
+      "target": "DATA.STEP",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-052-E-H1A",
+      "file": "cases/CFDLENS-DATA-052-E-H1A.json",
+      "record_sha256": "7600de3dd54ccf7eaa0eb3afa5a09f59c666c4b0e01e6819582def3e5f78fd47",
+      "input_sha256": "77d93e8f09cabd5f098f70eff2081aff621e19e616a1e70915cb328aca700f36",
+      "target": "DATA.DAMAGED",
+      "partition": "holdout"
+    },
+    {
+      "id": "CFDLENS-DATA-052-E-H1B",
+      "file": "controls/CFDLENS-DATA-052-E-H1B.json",
+      "record_sha256": "9999a397c1844eb0dff000722cd0c8c4f67b4dcc6b8365d75486ab392cd5ff7b",
+      "input_sha256": "ed717c80c884ace8c42b3329b9696bbff43484e588132d9dfe52bab288ade5fc",
+      "target": "DATA.DAMAGED",
+      "partition": "holdout"
+    }
+  ]
+}

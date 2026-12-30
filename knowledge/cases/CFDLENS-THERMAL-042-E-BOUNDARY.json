@@ -1,0 +1,105 @@
+{
+  "case_id": "CFDLENS-THERMAL-042-E-BOUNDARY",
+  "version": "1.0.0",
+  "title": "总温和静温混用 · 边界",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true,
+    "caloricallyPerfect": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "temperature": {
+      "value": 300,
+      "unit": "K",
+      "from": "specified fixture"
+    },
+    "mach": {
+      "value": 1,
+      "unit": "1",
+      "from": "specified fixture"
+    },
+    "gamma": {
+      "value": 1.4,
+      "unit": "1",
+      "from": "specified fixture"
+    },
+    "totalTemperature": {
+      "value": 360,
+      "unit": "K",
+      "from": "specified fixture"
+    }
+  },
+  "mesh_information": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 42",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-042-E-BOUNDARY.json",
+      "sha256": "8f925462df003dfeebd610c8b2b15eff30ebea8d9fdf288eef923b4dc8b50d88",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "阈值等号或低幅静态边界条件。"
+  ],
+  "expected_behavior": "不应触发「总温和静温混用」",
+  "actual_behavior": "阈值等号或低幅静态边界条件。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "存在额外热源或跨站比较时不能套用",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities.temperature",
+    "quantities.totalTemperature",
+    "quantities.mach",
+    "quantities.gamma"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.KIND"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "THERMAL.KIND"
+  ],
+  "applicable_scope": "热力学与控制体 · 总温和静温混用",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "8f925462df003dfeebd610c8b2b15eff30ebea8d9fdf288eef923b4dc8b50d88",
+  "regression_test_id": "REG-THERMAL-042-E-BOUNDARY",
+  "family": "analytic-thermal",
+  "group": "dev-THERMAL-constructed",
+  "partition": "development",
+  "role": "boundary",
+  "target": "THERMAL.KIND",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

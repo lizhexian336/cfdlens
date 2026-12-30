@@ -1,0 +1,44 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "id": "H1-compressor-40-1",
+    "kind": "synthetic",
+    "solver": "Manufactured profiles H1",
+    "version": null
+  },
+  "geometry": {
+    "id": "H1-compressor",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {},
+  "mesh": {
+    "id": "H1-compressor-coarse",
+    "dimension": 3
+  },
+  "review": {},
+  "boundaries": [],
+  "trace": [
+    "Analytical reserved group H1"
+  ],
+  "balance": {
+    "mass": {
+      "unit": "kg/s",
+      "complete": true,
+      "limit": 0.004,
+      "outward": [
+        -21,
+        -9,
+        15,
+        14
+      ],
+      "storage": 2,
+      "source": 3
+    }
+  }
+}

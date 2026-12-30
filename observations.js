@@ -829,7 +829,8 @@
      verifyWindows(d,ar,doc);
      requireValue(Array.isArray(d.evidence)&&d.evidence.some(t=>t?.sha256===ar.source),'sim.evidence');
    }
-   if(!ar&&!plane&&!g&&!doc.values&&!doc.meshOnly&&!doc.noFrame)diagnosticRecord(d,doc);
+   if(!ar&&!plane&&!g&&!doc.values&&!doc.meshOnly&&!doc.noFrame&&
+      (!doc.monitorHistory||doc.monitorHistory.invalid||doc.monitorHistory.legacy))diagnosticRecord(d,doc);
    recordDetails(d,doc);
    fieldExtrema(doc);
    if(d.run_id)doc.run=d.run_id;

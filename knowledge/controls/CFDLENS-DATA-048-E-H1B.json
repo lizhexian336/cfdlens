@@ -1,0 +1,80 @@
+{
+  "case_id": "CFDLENS-DATA-048-E-H1B",
+  "version": "1.0.0",
+  "title": "非有限输入 · 正常对照",
+  "category": "DATA",
+  "domain": "数据治理",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-replay",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "H1-replay-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-DATA-048-E-H1B.json",
+      "sha256": "1178c568cb0b18d4307055a6e95fbe8eaf0a55ab92589694029ad3cbb5de72fe",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立对照输入中无指定特征。"
+  ],
+  "expected_behavior": "不应触发「非有限输入」",
+  "actual_behavior": "独立对照输入中无指定特征。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "合法的科学计数法是有限值",
+    "文件截断或上游格式变化"
+  ],
+  "corrective_actions": [
+    "核实原件摘要与字段定义，保留原始行号。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.cd"
+  ],
+  "diagnostic_rules": [
+    "DATA.NONFINITE"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "DATA.NONFINITE"
+  ],
+  "applicable_scope": "数据治理 · 非有限输入",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "1178c568cb0b18d4307055a6e95fbe8eaf0a55ab92589694029ad3cbb5de72fe",
+  "regression_test_id": "REG-DATA-048-E-H1B",
+  "family": "reserve-replay",
+  "group": "holdout-replay",
+  "partition": "holdout",
+  "role": "control",
+  "target": "DATA.NONFINITE",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "integrity"
+}

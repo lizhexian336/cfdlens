@@ -1,3 +1,27 @@
+# CFDLens 0.4.0 Aero
+
+Review CFD histories and field data locally. Check signed drag components, inspect verified surfaces, and export engineering reports.
+
+[简体中文](README.zh-CN.md) · [Desktop guide](desktop/START-AERO.md) · [Methods](docs/ARCHITECTURE.md) · [Limitations](docs/VALIDATION_LIMITS.md)
+
+## Try the review workflow
+
+Open index.html from this branch. Explore the bundled aircraft in 3D post, then select Verify → Library. Search for FORCE-013-E-FAULT and replay a pressure and friction cancellation example.
+
+The public suite contains 362 constructed cases and one published numerical reference. Private archives, operator histories and experimental measurements are excluded. Volumetric post-processing and duct analysis require compatible source data.
+
+## Reproduce the public checks
+
+    node tests/run.cjs
+    node tests/flight.cjs
+    node tools/verify.cjs --cases-only
+    node tools/bundle.cjs CFDLens-Aero.html
+    py -3.12 -B -X utf8 desktop/build.py . ../CFDLens-Aero-desktop
+
+Use Node.js 24 for public checks. Windows builds require Python 3.12, .NET Framework and WebView2. The build fetches digest-pinned dependencies. The full private suite needs local evidence. This is a branch preview. Older downloads and the live site refer to earlier versions.
+
+## Earlier release guide
+
 # CFDLens
 
 **CFDLens helps CFD engineers size a near-wall mesh before a run and investigate the result afterwards.** Review flow conditions, prism layers, force histories, equation residuals and selected fields on your own machine. The Windows app can open supported STAR-CCM+ archives directly.

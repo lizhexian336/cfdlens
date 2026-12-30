@@ -1,0 +1,81 @@
+{
+  "case_id": "CFDLENS-THERMAL-039-E-CONTROL",
+  "version": "1.0.0",
+  "title": "异常局部高温 · 正常对照",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 39",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-039-E-CONTROL.json",
+      "sha256": "04d030570f957b99082755a94af2510e43df5affd7570b5af4e5d87635708605",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "使用具有一致定义和足够目标证据的参考输入。"
+  ],
+  "expected_behavior": "不应触发「异常局部高温」",
+  "actual_behavior": "使用具有一致定义和足够目标证据的参考输入。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "没有能源假设时不使用绝热上限",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "thermal.maximum",
+    "thermal.limit"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.HOT"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "THERMAL.HOT"
+  ],
+  "applicable_scope": "热力学与控制体 · 异常局部高温",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "04d030570f957b99082755a94af2510e43df5affd7570b5af4e5d87635708605",
+  "regression_test_id": "REG-THERMAL-039-E-CONTROL",
+  "family": "analytic-thermal",
+  "group": "dev-THERMAL-constructed",
+  "partition": "development",
+  "role": "control",
+  "target": "THERMAL.HOT",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

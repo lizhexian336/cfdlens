@@ -1,0 +1,80 @@
+{
+  "case_id": "CFDLENS-SHOCK-036-E-COUNTEREXAMPLE",
+  "version": "1.0.0",
+  "title": "前缘驻点压升干扰 · 反例",
+  "category": "SHOCK",
+  "domain": "可压缩外流",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-shock",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-shock",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 36",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-SHOCK-036-E-COUNTEREXAMPLE.json",
+      "sha256": "e857f4e31678225e543527200a15dcfec7c4b686c46283694cd58674d55c90f0",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "前缘以外的压力恢复另行核查"
+  ],
+  "expected_behavior": "不应触发「前缘驻点压升干扰」",
+  "actual_behavior": "前缘以外的压力恢复另行核查",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "前缘以外的压力恢复另行核查",
+    "离散振荡、驻点、采样稀疏或其他非连续信号"
+  ],
+  "corrective_actions": [
+    "对照同站上下游状态、密度与速度，核对原始剖面。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "signals"
+  ],
+  "diagnostic_rules": [
+    "SHOCK.STAGNATION"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "SHOCK.STAGNATION"
+  ],
+  "applicable_scope": "可压缩外流 · 前缘驻点压升干扰",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "e857f4e31678225e543527200a15dcfec7c4b686c46283694cd58674d55c90f0",
+  "regression_test_id": "REG-SHOCK-036-E-COUNTEREXAMPLE",
+  "family": "analytic-shock",
+  "group": "dev-SHOCK-constructed",
+  "partition": "development",
+  "role": "counterexample",
+  "target": "SHOCK.STAGNATION",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "pattern"
+}

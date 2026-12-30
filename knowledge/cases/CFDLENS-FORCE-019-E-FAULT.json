@@ -1,0 +1,84 @@
+{
+  "case_id": "CFDLENS-FORCE-019-E-FAULT",
+  "version": "1.0.0",
+  "title": "升阻比口径异常 · 故障",
+  "category": "FORCE",
+  "domain": "气动力与报告定义",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-force",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-force",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 19",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-FORCE-019-E-FAULT.json",
+      "sha256": "515464afe323ef5f4ff91e692296cacce309c059be54f338f965dd58fe0bc48f",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "同一行声明的升阻比和分量不符"
+  ],
+  "expected_behavior": "同一行声明的升阻比和分量不符",
+  "actual_behavior": "同一行声明的升阻比和分量不符",
+  "possible_causes": [
+    "选面、物理分项或参考量不一致"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "负升力的升阻比也可以一致",
+    "附加力项、单位或采样时间不同"
+  ],
+  "corrective_actions": [
+    "检查报告对象与受力方向，同一时间重算各分量。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.cl",
+    "history.cd",
+    "history.ld"
+  ],
+  "diagnostic_rules": [
+    "FORCE.RATIO"
+  ],
+  "expected_findings": [
+    "FORCE.RATIO"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "气动力与报告定义 · 升阻比口径异常",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "515464afe323ef5f4ff91e692296cacce309c059be54f338f965dd58fe0bc48f",
+  "regression_test_id": "REG-FORCE-019-E-FAULT",
+  "family": "analytic-force",
+  "group": "dev-FORCE-constructed",
+  "partition": "development",
+  "role": "fault",
+  "target": "FORCE.RATIO",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

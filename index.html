@@ -4,37 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="description" content="Diagnose CFD monitor histories, OpenFOAM logs and saved fields locally. Inspect numerical evidence, plausible causes and recheck steps."><title>CFDLens v0.3.0 · Review CFD results</title>
+<meta name="description" content="Diagnose CFD monitor histories, OpenFOAM logs and saved fields locally. Inspect numerical evidence, plausible causes and recheck steps."><title>CFDLens v0.4.0 · Review CFD results</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=030">
-<link rel="stylesheet" href="guide.css?v=030">
-<link rel="stylesheet" href="mesh-ui.css?v=030">
-<link rel="stylesheet" href="mesh-plots.css?v=030">
+<link rel="stylesheet" href="style.css?v=0400">
+<link rel="stylesheet" href="guide.css?v=0400">
+<link rel="stylesheet" href="mesh-ui.css?v=0400">
+<link rel="stylesheet" href="mesh-plots.css?v=0400">
+<link rel="stylesheet" href="wall-feedback.css?v=0400">
+<link rel="stylesheet" href="post.css?v=0400">
+<link rel="stylesheet" href="flight.css?v=0401">
+<link rel="stylesheet" href="engineering.css?v=0400">
 </head>
 <body>
 <header class="top"><div class="wide nav">
  <a href="#overview" class="brand" aria-label="CFDLens"><img width="38" height="38" alt="" src="mark.svg">CFD<span>Lens</span></a>
- <span class="release">Web v0.3.0</span>
+ <span class="release">Web v0.4.0</span>
  <nav aria-label="Workspace">
-  <button data-page="overview" id="navOverview"></button><button data-page="mesh" id="navMesh"></button><button data-page="diagnosis" id="navDiagnosis"></button><button data-page="compare" id="navCompare"></button><button data-page="method" id="navMethod"></button>
+  <button data-page="overview" id="navOverview"></button><button data-page="post" id="navContours" aria-controls="post"></button><button data-page="aeropolar" id="navPolar"></button><button data-page="propulsion" id="navEngine"></button><button data-page="mesh" id="navMesh"></button><button data-page="diagnosis" id="navDiagnosis"></button><button data-page="engineering" id="navEngineering"></button><button data-page="compare" id="navCompare"></button><button data-page="reporting" id="navReports"></button><button data-page="method" id="navMethod"></button>
  </nav>
  <div class="tools">
   <a class="ghlink" href="https://github.com/lizhexian336/cfdlens" rel="noopener noreferrer" target="_blank">GitHub</a><button id="lang" lang="zh-CN">中文</button>
   <button id="import" class="solid"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 9V13H13V9 M8 10V2 M4 6 8 2l4 4" stroke="currentColor" stroke-width="1.65"/></svg><span id="openLabel"></span></button>
-  <input type="file" id="file" accept=".csv,.json,.log,.txt,.gz,.checkMesh,.simpleFoam,.icoFoam,.pimpleFoam,.solver" hidden>
+  <input type="file" id="file" accept=".cfdproject,.csv,.json,.log,.txt,.gz,.checkMesh,.simpleFoam,.icoFoam,.pimpleFoam,.solver" hidden>
  </div>
 </div></header>
 <main class="wide">
 <div class="desktopLink">
- <div class="downloadCopy"><b>CFDLens Desktop <span>v0.3.0</span></b><span id="appBenefits"></span></div>
- <div class="desktopActions"><a class="downloadButton" href="https://github.com/lizhexian336/cfdlens/releases/download/v0.3.0/CFDLens-Desktop-0.3.0-win-x64.zip" id="getZip"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="currentColor"><path d="M1 3l8-1v7H1zm9-1L19 1v8h-9zM1 10h8v8l-8-1zm9 0h9v9l-9-1z"/></svg><span id="zipText">Download for Windows</span></a>
- <a id="moreDesktop" href="https://github.com/lizhexian336/cfdlens/releases/tag/v0.3.0" target="_blank" rel="noopener noreferrer">Release notes</a></div>
+ <div class="downloadCopy"><b>CFDLens Desktop <span>v0.4.0</span></b><span id="appBenefits"></span></div>
+ <div class="desktopActions"><a class="downloadButton" href="#getHelp" id="getZip"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="currentColor"><path d="M1 3l8-1v7H1zm9-1L19 1v8h-9zM1 10h8v8l-8-1zm9 0h9v9l-9-1z"/></svg><span id="zipText">Windows setup</span></a>
+ <a id="moreDesktop" href="#getHelp" hidden>Local build</a></div>
 </div>
-<details id="getHelp"><summary id="helpTitle">Installation and checksums</summary><div id="installNote"></div>
-<div class="deskExtras"><a id="getExe" href="https://github.com/lizhexian336/cfdlens/releases/download/v0.3.0/CFDLens-Desktop-0.3.0-win-x64-Extract.exe">Self-extractor</a><a href="https://github.com/lizhexian336/cfdlens/releases/download/v0.3.0/SHA256SUMS.txt">SHA-256</a><a id="manual" href="https://github.com/lizhexian336/cfdlens/blob/main/desktop/Desktop.md" target="_blank" rel="noopener noreferrer">Guide</a></div></details>
+<details id="getHelp"><summary id="helpTitle">Windows setup</summary><div id="installNote"></div>
+<div class="deskExtras"><code id="manual">CFDLens-Desktop-0.4.0-win-x64.zip</code> <code id="getExe">CFDLens-Desktop-0.4.0-win-x64-Extract.exe</code></div></details>
 
  <div id="alert" role="alert" hidden></div>
  <noscript>Turn on JavaScript to review the bundled results. 请启用 JavaScript 查看示例。</noscript>
+ <section id="wallFeedback" class="panel" hidden></section>
  <section id="overview">
   <div class="titleRow">
    <div><div class="overline" id="source"></div><h1 id="heading"></h1><p class="facts" id="overviewFacts"></p></div>
@@ -44,11 +49,12 @@
   <div class="deltaBar" id="deltaBar" hidden></div>
   <div class="stage">
    <section class="panel verdict" id="decision" aria-live="polite"></section>
-   <section class="panel fields" id="fields">
+   <section class="panel fields" id="fields" tabindex="-1">
     <div class="fieldbar">
      <div class="seg"><button id="wall" data-geom="wall"></button><button id="cut" data-geom="cut"></button></div>
      <div class="selects"><select id="group" hidden></select><select id="quant"></select></div>
     </div>
+    <p id="surfaceOrigin" class="surface-origin" hidden></p>
     <div class="viewport">
      <canvas tabindex="0" id="model"></canvas><div id="fieldstate" role="status"></div>
      <div id="overlay"></div>
@@ -58,7 +64,7 @@
     </div>
     <div id="probe"></div>
     <div class="fieldfoot">
-     <span id="geometry"></span><div class="actions"><button id="focusValue" hidden></button><button id="min"></button><button id="max"></button><button id="range"></button><button id="extent" hidden></button><button id="saveField"></button></div>
+     <span id="geometry"></span><div class="actions"><button id="ypOutline" hidden></button><button id="ypProbe" hidden></button><button id="focusValue" hidden></button><button id="min"></button><button id="max"></button><button id="range"></button><button id="extent" hidden></button><button id="saveField"></button></div>
     </div>
    </section>
    <section id="noField" class="panel" hidden></section>
@@ -75,6 +81,11 @@
  </section>
  <section id="mesh" hidden></section>
  <section id="diagnosis" hidden></section>
+ <section id="post" hidden></section>
+ <section id="reporting" hidden></section>
+ <section id="aeropolar" hidden></section>
+ <section id="propulsion" hidden></section>
+ <section id="engineering" hidden></section>
  <section id="compare" hidden>
   <div class="titleRow"><div><div class="overline" id="compareTitle"></div><h1 id="cmpHeading"></h1><p id="cmpFacts" class="facts"></p></div></div>
   <div class="compareGrid">
@@ -94,14 +105,31 @@
 </main>
 <dialog id="openDialog" aria-labelledby="openTitle">
  <form method="dialog"><button class="close" type="submit" aria-label="Close">×</button></form>
- <h2 id="openTitle"></h2><div id="openCopy"></div><a id="simLink" href="https://github.com/lizhexian336/cfdlens/releases/download/v0.3.0/CFDLens-Desktop-0.3.0-win-x64.zip">SIM · Windows ZIP</a><br>
- <button class="solid" id="browse"></button><button id="example"></button>
+ <h2 id="openTitle"></h2><div id="openCopy"></div><a id="simLink" href="#getHelp">SIM · Windows</a><br>
+ <button class="solid" id="browse"></button><button id="example"></button><button id="wallTemplate"></button><button id="wallDemo"></button>
 </dialog>
-<script src="review.js?v=030"></script><script src="observations.js?v=030"></script>
-<script src="foam-log.js?v=030"></script><script src="diagnostics.js?v=030"></script>
-<script src="io.js?v=030"></script><script src="field.js?v=030"></script><script src="guide.js?v=030"></script>
-<script src="mesh.js?v=030"></script><script src="mesh-design.js?v=030"></script><script src="mesh-plots.js?v=030"></script>
-<script src="mesh-report.js?v=030"></script><script src="mesh-ui.js?v=030"></script>
-<script src="samples.js?v=030"></script><script src="app.js?v=030"></script>
+<script src="review.js?v=0400"></script><script src="observations.js?v=0400"></script>
+<script src="mesh.js?v=0400"></script><script src="wall-feedback.js?v=0400"></script><script src="foam-log.js?v=0400"></script><script src="diagnostics.js?v=0400"></script>
+<script src="post-math.js?v=0400"></script><script src="flight-data.js?v=0401"></script><script src="post-data.js?v=0400"></script>
+<script src="aero-core.js?v=0400"></script><script src="aero-ui.js?v=0400"></script>
+<script src="duct-core.js?v=0401"></script>
+<script src="rotor.js?v=0401"></script>
+<script src="duct-ui.js?v=0401"></script>
+<script src="polar-core.js?v=0401"></script>
+<script src="post-render.js?v=0400"></script><script src="field-geometry.js?v=0401"></script>
+<script src="flight-exports.js?v=0401"></script>
+<script src="flight-ui.js?v=0401"></script>
+<script src="polar-ui.js?v=0401"></script>
+<script src="report-files.js?v=0401"></script>
+<script src="report-workspace.js?v=0401"></script>
+<script src="post-ui.js?v=0400"></script>
+<script src="engineering-data.js?v=0400"></script><script src="engineering-signals.js?v=0400"></script><script src="engineering-shock.js?v=0400"></script>
+<script src="engineering-bench.js?v=0400"></script><script src="engineering-rules.js?v=0400"></script><script src="engineering.js?v=0400"></script>
+<script src="engineering-space.js?v=0400"></script><script src="engineering-link.js?v=0400"></script><script src="engineering-import.js?v=0400"></script>
+<script src="engineering-table.js?v=0400"></script><script src="engineering-report.js?v=0400"></script><script src="knowledge-pack.js?v=0400"></script><script src="engineering-plots.js?v=0400"></script><script src="engineering-ui.js?v=0400"></script>
+<script src="io.js?v=0400"></script><script src="field.js?v=0400"></script><script src="guide.js?v=0400"></script>
+<script src="mesh-design.js?v=0400"></script><script src="mesh-plots.js?v=0400"></script>
+<script src="mesh-report.js?v=0400"></script><script src="mesh-ui.js?v=0400"></script>
+<script src="wall-ui.js?v=0400"></script><script src="samples.js?v=0400"></script><script src="app.js?v=0400"></script>
 </body></html>
 

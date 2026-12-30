@@ -1,0 +1,42 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "solver": "Analytical input",
+    "version": null,
+    "kind": "synthetic",
+    "id": "lab-THERMAL-39-boundary"
+  },
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {},
+  "mesh": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "boundaries": [],
+  "trace": [
+    "Constructed signal; no solver run."
+  ],
+  "review": {},
+  "thermal": {
+    "maximum": {
+      "value": 355,
+      "unit": "K",
+      "from": "specified fixture"
+    },
+    "limit": {
+      "value": 355,
+      "unit": "K",
+      "from": "specified fixture"
+    },
+    "basis": "declared"
+  }
+}

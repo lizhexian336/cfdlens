@@ -1,0 +1,81 @@
+{
+  "case_id": "CFDLENS-CONV-009-E-COUNTEREXAMPLE",
+  "version": "1.0.0",
+  "title": "归一化口径混用 · 反例",
+  "category": "CONV",
+  "domain": "外流载荷与方程",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-conv",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-conv",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 9",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-CONV-009-E-COUNTEREXAMPLE.json",
+      "sha256": "a7ac3dd13acf06ddb9636245e3c25b377909338caa6d44e0c968e2cd6e557c74",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "只保留原值并分开评价"
+  ],
+  "expected_behavior": "当前假设不适用",
+  "actual_behavior": "只保留原值并分开评价",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "只保留原值并分开评价",
+    "采样间隔、起始段或残差尺度不同"
+  ],
+  "corrective_actions": [
+    "逐段核对监视器，分开比较载荷和方程。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.equations",
+    "review.compareResiduals"
+  ],
+  "diagnostic_rules": [
+    "CONV.SCALE"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "CONV.SCALE"
+  ],
+  "applicable_scope": "外流载荷与方程 · 归一化口径混用",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "a7ac3dd13acf06ddb9636245e3c25b377909338caa6d44e0c968e2cd6e557c74",
+  "regression_test_id": "REG-CONV-009-E-COUNTEREXAMPLE",
+  "family": "analytic-conv",
+  "group": "dev-CONV-constructed",
+  "partition": "development",
+  "role": "counterexample",
+  "target": "CONV.SCALE",
+  "label": "inapplicable",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

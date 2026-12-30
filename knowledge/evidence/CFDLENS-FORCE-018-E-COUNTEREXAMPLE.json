@@ -1,0 +1,96 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "solver": "Analytical input",
+    "version": null,
+    "kind": "synthetic",
+    "id": "lab-FORCE-18-counterexample"
+  },
+  "geometry": {
+    "id": "illustration-force",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {
+    "alpha": {
+      "value": 0.5585053606381855,
+      "unit": "rad",
+      "from": "specified fixture"
+    },
+    "area": {
+      "value": 0.5,
+      "unit": "m²",
+      "from": "specified fixture"
+    },
+    "speed": {
+      "value": 50,
+      "unit": "m/s",
+      "from": "specified fixture"
+    },
+    "rho": {
+      "value": 1.25,
+      "unit": "kg/m³",
+      "from": "specified fixture"
+    }
+  },
+  "mesh": {
+    "id": "illustrative-force",
+    "dimension": 3
+  },
+  "boundaries": [],
+  "trace": [
+    "Constructed signal; no solver run."
+  ],
+  "review": {},
+  "axes": {
+    "flow": [
+      0.848048096156426,
+      0,
+      0.5299192642332049
+    ],
+    "drag": [
+      0.848048096156426,
+      0,
+      0.5299192642332049
+    ],
+    "lift": [
+      -0.5299192642332049,
+      0,
+      0.848048096156426
+    ],
+    "span": [
+      0,
+      1,
+      0
+    ],
+    "convention": "flow_xz"
+  },
+  "reference": {
+    "basis": "half",
+    "loadMultiplier": 1,
+    "components": {
+      "cdp": {
+        "area": {
+          "value": 5000,
+          "unit": "cm²",
+          "from": "specified fixture"
+        },
+        "speed": {
+          "value": 50,
+          "unit": "m/s",
+          "from": "specified fixture"
+        },
+        "rho": {
+          "value": 1.25,
+          "unit": "kg/m³",
+          "from": "specified fixture"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-MESH-024-E-COUNTEREXAMPLE",
+  "version": "1.0.0",
+  "title": "几何层增长率过大 · 反例",
+  "category": "MESH",
+  "domain": "网格设计与质量",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-mesh",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-mesh",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 24",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-MESH-024-E-COUNTEREXAMPLE.json",
+      "sha256": "8a913eedcc6768772269243eb2db1cf51b6b933bb8b8db03f36e26f1c1746f16",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "双曲正切控制不当作几何比"
+  ],
+  "expected_behavior": "当前假设不适用",
+  "actual_behavior": "双曲正切控制不当作几何比",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "双曲正切控制不当作几何比",
+    "局部截断、不同网格族或目标范围改变"
+  ],
+  "corrective_actions": [
+    "核实实际网格和局部模型，在保持其他条件相同时比较。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "mesh.prism.mode",
+    "mesh.prism.rate",
+    "mesh.prism.maxRate"
+  ],
+  "diagnostic_rules": [
+    "MESH.GROWTH"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "MESH.GROWTH"
+  ],
+  "applicable_scope": "网格设计与质量 · 几何层增长率过大",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "8a913eedcc6768772269243eb2db1cf51b6b933bb8b8db03f36e26f1c1746f16",
+  "regression_test_id": "REG-MESH-024-E-COUNTEREXAMPLE",
+  "family": "analytic-mesh",
+  "group": "dev-MESH-constructed",
+  "partition": "development",
+  "role": "counterexample",
+  "target": "MESH.GROWTH",
+  "label": "inapplicable",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

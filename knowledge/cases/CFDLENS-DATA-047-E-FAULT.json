@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-DATA-047-E-FAULT",
+  "version": "1.0.0",
+  "title": "重复保存步 · 故障",
+  "category": "DATA",
+  "domain": "数据治理",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-data",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-data",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 47",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-DATA-047-E-FAULT.json",
+      "sha256": "3d5db5ac38aafd48f2d3c679af742d82b6e883f756fe0db180910234085d4baa",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "同一运行段内出现重复索引"
+  ],
+  "expected_behavior": "同一运行段内出现重复索引",
+  "actual_behavior": "同一运行段内出现重复索引",
+  "possible_causes": [
+    "不同采样段、存储键或单位混用"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "重启交叠需要单独归段",
+    "文件截断或上游格式变化"
+  ],
+  "corrective_actions": [
+    "核实原件摘要与字段定义，保留原始行号。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.iteration"
+  ],
+  "diagnostic_rules": [
+    "DATA.DUPLICATE"
+  ],
+  "expected_findings": [
+    "DATA.DUPLICATE"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "数据治理 · 重复保存步",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "3d5db5ac38aafd48f2d3c679af742d82b6e883f756fe0db180910234085d4baa",
+  "regression_test_id": "REG-DATA-047-E-FAULT",
+  "family": "analytic-data",
+  "group": "dev-DATA-constructed",
+  "partition": "development",
+  "role": "fault",
+  "target": "DATA.DUPLICATE",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "integrity"
+}

@@ -58,12 +58,36 @@
    const link=document.createElement('a');link.href=u;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
  }
  const guide=window.CFDGuide({T,esc,fieldName:F,selectEvidence,go,save});
+ const polarUI=window.CFDPolarUI({T,esc,save,go});
+ const ductUI=window.CFDEngineRoom({T,esc,save,go});
+ const reporting=window.CFDAeroReport({T,go,esc,save,ductUI,polarUI,rawFor:I.rawFor});
+ async function reopenProject(file){
+    const stage=++fileEpoch;
+    const {raw,cfg,digest}=await CFDReportFiles.readProject(file);
+    const d=await I.report(raw);
+    if(stage!==fileEpoch)return;
+    if(!d.identity||d.identity!==cfg.source||d.step!==cfg.step||d.run!==cfg.run||cfg.schema!=='CFDLens.SavedState/1')throw Error('工程标识或保存步不一致。');
+    d.figures=cfg.figures;d.reportStyle=cfg.template;
+    if(cfg.duct?.source===d.identity&&cfg.duct.step===d.step&&Array.isArray(cfg.duct.rows)&&Array.isArray(cfg.duct.diff))d.projectDuct=cfg.duct;
+    if(cfg.wind?.raw&&typeof cfg.wind.raw==='string'&&cfg.wind.raw.length<=5242880)d.tunnelSession=cfg.wind;
+    d.fileDigest=digest;d.projectPlayback=true;
+    CFDDiagnostics.diagnose(d,zh?'zh':'en');custom=d;translations();await choose('custom');
+    await go('post',true);
+    if(cfg.scene)await postUI.restore(cfg.scene);
+ }
+ reporting.attach(reopenProject);
+ const postUI=window.CFDPostUI({T,esc,save,go,loadSample:(r,k)=>I.sample(r,k)});
+ const engineeringUI=window.CFDEngineeringUI({T,esc,save,go,jump:selectEvidence,
+   locate:async loc=>{const previous=a;await go('post');if(a!==previous)throw Error('record changed');await postUI.locate(previous,loc)}});
  const meshUI=window.CFDMeshUI({esc,save,selectEvidence});
+ const linked=window.CFDWallUI({T,esc,save,go,selectEvidence,meshUI});
+ document.addEventListener('cfdlens:worksheet',()=>{if(mode==='mesh')linked.render(a,mode,compareDelta)});
  function reevaluate(){
    const label=code==='custom'?a.name:sampleName(a);
    const r=guide.audit(a,zh?'zh':'en',label,compareDelta);
    $('dxExport').hidden=!r.issues.length||!['diagnosis','overview'].includes(mode);
    if(mode==='diagnosis')guide.render();
+   linked.render(a,mode,compareDelta);
    return r;
  }
  function addPath(){
@@ -74,6 +98,9 @@
  }
  async function selectEvidence(q){
    const epoch=a;
+   if(q.target==='feedback'){
+     linked.open(a,q.index);return;
+   }
    if(q.target==='peak'){
      go('overview');await inspect('peak');return;
    }
@@ -82,6 +109,7 @@
      go('overview');heading();reevaluate();verdict();await draw(true);
      if(a!==epoch||drawing||!fieldView.a||field!==q.field||view!==q.map)return;
      if(Number.isInteger(q.index)&&q.index>=0&&q.index<fieldView.a.ids.length){
+       if(q.patch&&field==='yplus'&&view==='wall')fieldView.markPatch(q.patch,q.fitPatch);
        fieldView.select(q.index);focusValue();$('fields').scrollIntoView({block:'center'});
        if(q.cut)document.dispatchEvent(new CustomEvent('cfdlens:section-hint',{detail:{...q.cut,run:a.run}}));
      }
@@ -109,7 +137,8 @@
    }).filter(Boolean);
    const tips=diag.issues.slice(0,6).map(q=>`<button class="plain" data-openissue="${esc(q.code)}">${esc(q.symptom)}</button>`).join('');
    div.innerHTML=`<div class="overline">${log?T('Log evidence','日志证据'):T('Evidence from a saved run','求解过程记录')}</div><h2>${esc(diag.scope)}</h2>
-   <p>${T('No registered spatial field in this input. No contours are inferred.','此输入不含可定位的空间场，不推算云图。')}</p>
+   <p>${a.noFrame?.note?esc(a.noFrame.note):T('No registered spatial field in this input. No contours are inferred.','此输入不含可定位的空间场，不推算云图。')}</p>
+   ${a.monitorHistory?'<p>'+T('Use Desktop to reopen this record or analyze the original SIM. Previously saved matching cuts are checked first when a new plane is unavailable.','请在桌面版重开这条记录或重新分析原始 SIM。无法取得新截面时，程序会检查同源、同一步的历史截面。')+'</p>':''}
    ${rows.length?table(columns,rows):''}${tips}`;
    for(const b of div.querySelectorAll('[data-openissue]'))b.onclick=()=>guide.open(b.dataset.openissue);
  }
@@ -139,18 +168,25 @@
    $('alert').hidden=false;
  }
  function translations(){
-   text('zipText',T('Download Windows ZIP','下载 Windows 版 ZIP'));
-   text('appBenefits',T('Open SIM files and cut new sections on your PC.','在电脑上直接读 SIM、批量初测、任意方向切面。'));
-   text('moreDesktop',T('Release notes','发布说明'));
-   text('helpTitle',T('Windows x64 · 19 MB · Installation and self-extractor','Windows 64 位 · 19 MB · 安装说明与自解压版'));
-   text('installNote',T('Extract the whole ZIP to a writable folder and open CFDLens.exe. Select Open SIM / VTK. Requires WebView2 and .NET Framework 4.8. Unsigned build. Check SHA-256 before use.','请将 ZIP 完整解压到可写目录，双击 CFDLens.exe，点击左上角「导入 SIM / VTK」。需要 WebView2 和 .NET Framework 4.8。程序尚未数字签名，请核对 SHA-256。'));
-   text('getExe',T('Download self-extractor (.exe)','下载自解压版 EXE'));
-   text('manual',T('Desktop guide','桌面使用说明'));
-   text('simLink',T('Need to open a SIM? Download Desktop v0.3.0','要打开 SIM？下载桌面版 v0.3.0'));
+   text('zipText',T('Windows setup','Windows 使用说明'));
+   text('appBenefits',T('Local preview. Use Desktop for direct SIM input or new cuts.','本地预览版。读取 SIM、重新取面请用桌面版。'));
+   text('helpTitle',T('Windows x64 · Offline packages','Windows 64 位 · 本地安装包'));
+   text('installNote',T('This version is local. Open CFDLens.exe in your supplied folder, or extract the separate ZIP into a writable directory. Use Analyze CFD case. Requires WebView2 and .NET Framework 4.8. Verify the supplied SHA-256. The build is unsigned.','本地版本未发布。直接打开交付文件夹中的 CFDLens.exe，或将配套 ZIP 解压到可写目录。点「一键工程分析」选择 SIM。需要 WebView2 和 .NET Framework 4.8。此构建未签名，请核对随附 SHA-256。'));
+   text('simLink',T('Opening SIM files on Windows','Windows 如何打开 SIM'));
+   for(const k of ['getZip','simLink'])$(k).onclick=()=>{$('openDialog').close();$('getHelp').open=true};
 
-   document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.3.0 · Review CFD results','CFDLens Web 0.3.0 · 流场复核台');
+   document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.4.0 · Aero · Review CFD results','CFDLens Web 0.4.0 · Aero · 流场复核台');
    for(const [id,v] of Object.entries(strings))text(id,T(...v));
+   text('navReports',T('Reports','工程报告'));
+   text('navPolar',T('Polars','气动对比'));
+   text('navEngine',T('Propulsion','发动机'));
    text('navMesh',T('Mesh design','网格设计'));
+   text('navContours',T('3D post','云图 · 后处理'));
+   text('navEngineering',T('Verify','工程验证'));
+   hint('navContours',T('Show the current field, 3D walls and 2D cuts','查看当前云图、三维壁面和二维截面'));
+   text('wallTemplate',T('Wall CSV example','壁面 Y⁺ 表模板'));
+   text('wallDemo',T('Try Y⁺ sizing','试用 Y⁺ 联动'));
+   text('ypProbe',T('Size this face','此面反算'));
    hint('navMesh',T('Mesh design and boundary layers','网格设计与边界层计算'));
    text('focusValue',T('Focus','放大选点'));
    text('lang',T('中文','English'));$('lang').lang=T('zh-CN','en');
@@ -171,11 +207,14 @@
    <p>${T('Use consecutive iterations and dimensionless coefficients. Include one res: column per normalized equation. Omit these columns for a load-only check.','按连续步号给出无量纲升阻力系数。每个已归一化的方程加一列 res:。仅查载荷时可省略这些列。')}</p>
    <code>iteration,CL,CD,res:Continuity,res:X-momentum</code>
    <p>${T('Column order is flexible. Optional signed splits are CLp, CLf, CDp, CDf and the pitching moment CM.','列顺序可变。可选带符号分项 CLp、CLf、CDp、CDf，以及俯仰力矩系数 CM。')}</p>
+   <h3>${T('Local wall Y⁺ table · up to 12 MiB','局部壁面 Y⁺ 表 · 上限 12 MiB')}</h3>
+   <p>${T('One step per table. Supply group, face, yplus and matched wall_distance_m or tau_w_pa, rho_kg_m3 and mu_pa_s. Use total_m for thickness and geometric, tanh or unknown for mode. The template is a synthetic exercise.',
+     '每份表只含一个保存步。必填 group、face、yplus，推荐提供配对壁距 wall_distance_m，或给出 tau_w_pa、rho_kg_m3、mu_pa_s。总厚度 total_m 使用米，增长模式 mode 填 geometric、tanh 或 unknown。模板为合成练习。')}</p>
    <h3>${T('OpenFOAM text log · up to 12 MiB','OpenFOAM 文本日志 · 上限 12 MiB')}</h3>
    <p>${T('Choose a UTF-8 solver or checkMesh log. Gzip is supported up to 12 MiB after decompression. Drag log.* here if needed.','选择 UTF-8 求解日志或 checkMesh 日志，支持解压后不超过 12 MiB 的 gzip 日志。可直接拖入 log.*。')}</p>
    <h3>${T('Desktop report · up to 96 MiB','桌面分析报告 · 上限 96 MiB')}</h3>
    <p>${T('Open a CFDLens Desktop full JSON report or FoamLab export to inspect compatible saved fields and histories. For native SIM files use Desktop.','选择 CFDLens Desktop 或 FoamLab 导出的完整 JSON 报告，可查看兼容的封存场与曲线。原始 SIM 文件请用桌面版。')}</p>`);
-   text('scope',T('CFDLens 0.3.0   ·   Local analysis   ·   Engineering review required','CFDLens 0.3.0   ·   本地分析   ·   需工程师复核'));
+   text('scope',T('CFDLens 0.4.0   ·   Local analysis   ·   Engineering review required','CFDLens 0.4.0   ·   本地分析   ·   需工程师复核'));
  }
  function showQuality(){
    const names={source:['Source and step','来源和保存步'],gas:['Fluid properties','流体物性'],scale:['Reference values','参考量'],axes:['Force axes','力轴'],mesh:['Mesh identity','网格一致性'],walls:['Force surfaces','受力面'],mach:['Mach number','马赫数'],speed:['Speed','速度'],plane:['Section','截面'],cl_sum:['Lift components','升力分项'],cd_sum:['Drag components','阻力分项'],parts:['Components','部件'],fields:['Field coverage','场值覆盖'],cl_window:['Lift stability','升力稳定性'],cd_window:['Drag stability','阻力稳定性'],equations:['Equation residuals','方程残差'],mass:['Mass balance','质量收支'],yplus:['Wall y⁺ coverage','壁面 y⁺ 覆盖'],pressure:['Pressure peak','压力峰'],window:['History window','历史窗口'],reference:['Matched experiment','同条件实测']};
@@ -205,8 +244,11 @@
    if(code==='custom'&&Number.isFinite(a.alpha))bits.push('α '+fmt(a.alpha)+'°');
    if(a.cells)bits.push(comma(a.cells)+T(' cells',' 个单元'));
    if(a.foamLog)bits.push(comma(a.foamLog.lines)+T(' lines',' 行'));
+   if(a.wallTable)bits.push(comma(a.mesh.rowCount)+T(' wall rows',' 条壁面数据'));
    if(a.step!=null)bits.push(T('Step ','第 ')+a.step+T('',' 步'));
-   if(stats)bits.push(T('Screen ','检查 ')+stats.first+'–'+stats.end);else if(!a.foamLog&&!a.replay)bits.push(T('Saved fields only','只含封存场'));
+   if(a.monitorHistory)bits.push('CL / CD '+a.monitorHistory.paired+T(' paired steps',' 步配对'));
+   if(stats)bits.push(T('Screen ','检查 ')+stats.first+'–'+stats.end);
+   else if(!a.foamLog&&!a.replay&&!a.wallTable&&!a.monitorHistory)bits.push(T('Saved fields only','只含封存场'));
    html('overviewFacts',bits.map(v=>`<span>${esc(v)}</span>`).join(''));
    $('case').value=code;
  }
@@ -232,7 +274,8 @@
    const loadNote=!s?T('No histories','无曲线'):L==='missing'?T('Need at least 150 consecutive steps','需至少 150 个连续步'):
       T('Range  ','极差  ')+'CL '+value(s.cl.range,3)+'  ·  CD '+value(s.cd.range,3);
    const eqNote=E==='missing'?T('Need 50 steps and normalized equations','需 50 步及归一化方程列'):T(`${s.failed} of ${s.residuals.length} exceed 0.001`,`${s.residuals.length} 个方程中 ${s.failed} 个超过 0.001`);
-   const note=p?T(`Cp ${fixed(p.maximum,3)}   ·   face ${p.face}`,`Cp ${fixed(p.maximum,3)}   ·   面 ${p.face}`):T('No pressure evidence in this record','该档未附压力证据');
+   const note=p?T(`Cp ${fixed(p.maximum,3)}   ·   face ${p.face}`,`Cp ${fixed(p.maximum,3)}   ·   面 ${p.face}`):
+     a.displayWall?T('Wall data shown · separate peak check pending','已显示壁面场，峰值判据未核实'):T('No verified wall pressure screen','缺少已核实的壁面压力筛查');
    const next=compareDelta?T('Read the 4° checks and the difference map separately.','将 4° 基准的检查和场差值分开阅读。'):P==='fail'&&hasField(a,'wall')?T('Select the pressure peak to locate the original face.','点击压力峰，可查看原始壁面。'):T('Read the window details and check the inputs.','查看末窗明细并核实输入。');
    html('decision',`<div>${state(stopped||guide.report.status==='fail'?'fail':'missing',result)}</div><h2>${head}</h2>
    ${s?`<div class="metrics">${metric(T('Mean CL','平均 CL'),fixed(s.cl.mean,5))}${metric(T('Mean CD','平均 CD'),fixed(s.cd.mean,5))}</div>`:'<br>'}
@@ -280,19 +323,21 @@
    $('how').onclick=()=>go('method');
  }
  function lineChart(rows){
-   const narrow=innerWidth<=600,W=narrow?362:600,H=narrow?218:200,P=narrow?74:91,L=W-P-10,n=rows.length;
-   let svg=`<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('CL and CD by iteration','各迭代步的 CL 和 CD')}">`;
+   const cm=a.monitorHistory?.paired&&a.components?.CM,panels=cm?3:2;
+   if(cm)rows=rows.map((r,i)=>[r[0],r[1],r[2],cm[cm.length-rows.length+i]]);
+   const narrow=innerWidth<=600,W=narrow?362:600,H=(narrow?97:88)*panels+24,P=narrow?74:91,L=W-P-10,n=rows.length;
+   let svg=`<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${cm?T('CL, CD and Cm by iteration','各迭代步的 CL、CD 和 Cm'):T('CL and CD by iteration','各迭代步的 CL 和 CD')}">`;
    const shade=stats.count>=50?Math.max(0,n-50):0;
-   for(const j of [1,2]){
-    const y=(j-1)*((H-24)/2)+14,high=y+((H-24)/2)-27;
+   for(let j=1;j<=panels;j++){
+    const y=(j-1)*((H-24)/panels)+14,high=y+((H-24)/panels)-27;
     let lo=Infinity,hi=-Infinity;for(const r of rows){lo=Math.min(lo,r[j]);hi=Math.max(hi,r[j])}
-    const color=j===1?'#007d79':'#315aaa';
+    const color=j===1?'#007d79':j===2?'#315aaa':'#945b16';
     const x=i=>P+L*i/Math.max(1,n-1),Y=i=>hi===lo?(y+high)/2:high-(rows[i][j]-lo)/(hi-lo)*(high-y);
     svg+=`<rect x="${x(shade)}" y="${y-4}" width="${P+L-x(shade)}" height="${high-y+8}" rx="3" fill="#e7f5f1"/>`;
     for(const k of [y,(y+high)/2,high])svg+=`<path d="M${P} ${k}H${P+L}" fill="none" stroke="#d3dee5" stroke-dasharray="3 3"/>`;
     const num=v=>esc(value(v,6));
     svg+=`<g fill="#517084" font-size="11"><text x="0" y="${y+4}">${num(hi)}</text><text x="0" y="${high+4}">${num(lo)}</text>
-     <text x="0" y="${(y+high)/2+4}" fill="${color}" font-weight="700" font-size="12">${j===1?'CL':'CD'}</text></g>`;
+     <text x="0" y="${(y+high)/2+4}" fill="${color}" font-weight="700" font-size="12">${j===1?'CL':j===2?'CD':'Cm'}</text></g>`;
     // Preserve the extrema of each pixel bucket on long histories.
     const stride=Math.max(1,Math.ceil(n/(L*2)));let line='';
     for(let i=0;i<n;i+=stride){
@@ -310,8 +355,11 @@
  function trends(){
    $('history').hidden=!stats;if(!stats)return;
    setPressed($('tail'),tail);setPressed($('full'),!tail);
+   text('chartTitle',a.monitorHistory?.paired&&a.components?.CM?T('Force and moment history','升阻力与力矩历史'):T('Force history','升阻力历史'));
    html('trends',lineChart(tail?a.values.slice(-50):a.values));
-   text('seriesKey',T('Iteration  ·  shaded window ','迭代步  ·  着色窗口 ')+stats.first+'–'+stats.end);
+   text('seriesKey',T('Iteration  ·  shaded window ','迭代步  ·  着色窗口 ')+stats.first+'–'+stats.end+
+     (a.monitorHistory?.paired?'  ·  '+T('Last ','末步 ')+a.monitorHistory.series.filter(p=>['cl','cd','cm'].includes(p.key))
+       .map(p=>(p.key==='cm'?'Cm':p.key.toUpperCase())+' '+p.last.toFixed(9)).join('  /  '):''));
    html('resid','<h2>'+T('Peak normalized residuals','归一化残差峰值')+'</h2>'+
      (stats.residuals.length?table([T('Equation','方程'),T('Step','步号'),T('Absolute peak','绝对峰值'),T('Limit 0.001','限值 0.001')],stats.residuals.map(z=>[esc(z.name),z.step,value(z.peak,5),state(z.status)])):
        a.replay?.raw?.length?'<p>'+T('Recorded residuals below have unverified scaling. The 0.001 test is withheld.','以下残差的归一化口径未核实，暂不做 0.001 判定。')+'</p>'+
@@ -320,6 +368,8 @@
  }
  function probe(j){
    const v=fieldView.a;
+   $('ypProbe').hidden=compareDelta||view!=='wall'||j==null||!v?.f?.yplus||!window.CFDWallFeedback.sourceFor(a);
+   $('ypProbe').onclick=()=>{if(fieldView.a===v&&j!=null&&!compareDelta)linked.open(a,j)};
    $('focusValue').hidden=!v||j==null;
    if(!v||j==null){
      text('probe',view==='wall'?T('Drag to rotate. Shift-drag to pan. Click to inspect a face.','拖动旋转，Shift 拖动平移。单击任意面读取原值。'):
@@ -354,18 +404,24 @@
    text('overlay',(compareDelta?T('6° − 4°  /  field only','6° − 4°  /  仅场值'):(code==='custom'?a.family:sampleName(a)))+(a.partialWall&&view==='wall'&&field==='cp'?T(' · derived Cp',' · 复算 Cp'):'')+'\n'+(view==='wall'?
      (group>=0?groupName(v.groups[group][0]):T('Force surfaces','受力面')):v.axis.toUpperCase()+' = '+value(v.pos,6)+' m'));
    setPressed($('grid'),fieldView.grid);
+   $('ypOutline').hidden=!fieldView.patch;
+   if(fieldView.patch){
+     const n=fieldView.patch.indices.length;
+     text('ypOutline',T('Clear patch outline','清除片区轮廓'));
+     $('overlay').textContent+=T(' · Outlined faces ',' · 片区轮廓 ')+n;
+   }
  }
  function repaint(reset=false){
    const v=fieldView.a;
    fieldView.use(v,view==='wall',field,group,reset);legend();probe(null);
  }
  async function draw(reset=true,peak=false){
-   const epoch=++token;drawing=true;fieldView.clear();$('focusValue').hidden=true;
+   const epoch=++token;drawing=true;fieldView.clear();$('focusValue').hidden=true;$('ypProbe').hidden=true;$('ypOutline').hidden=true;
    const isWall=view==='wall',record=a,customFile=code==='custom';
    $('fields').hidden=!(hasField(a,'wall')||hasField(a,'cut'));$('noField').hidden=!$('fields').hidden;
    $('noField').classList.remove('dx-log');
    if($('fields').hidden){
-     if(a.foamLog||a.replay){evidenceOnly();drawing=false;return}
+     if(a.foamLog||a.replay||a.wallTable||a.noFrame||a.meshOnly){evidenceOnly();drawing=false;return}
      const isCase=!customFile;
      html('noField',`<div class="overline">${T('Monitor evidence','监视器证据')}</div><h2>${T('This record contains histories only.','本记录只包含监视器曲线。')}</h2><p>${isCase?T('This viewer includes full field examples for 4° and 6° at Mach 0.20 and the fastback. The other runs retain their measured histories.','浏览器版随附 Ma 0.20 的 4°、6° 和车辆的场值。其他工况保留真实曲线。'):T('Coordinates and connectivity are required for a contour plot. Check the force and residual windows below.','画云图需要坐标和拓扑。请查看下方载荷与残差窗口。')}</p><button id="loadExample">${T('View the 4° field example','查看 4° 场值示例')}</button>`);
      $('loadExample').onclick=()=>choose('a40m20');drawing=false;return;
@@ -378,7 +434,11 @@
      if(epoch!==token)return;
      if(isWall&&!customFile){
        CFDObservations.peakEvidence(record,v);
+       if(v.f.yplus&&!window.CFDWallFeedback.sourceFor(record)){
+         window.CFDWallFeedback.bind(record,v,{method:'sample'});
+       }
        reevaluate();
+       linked.render(a,mode,compareDelta);
      }
      if(compareDelta){
        const b=await I.sample(samples.a60m20,view);
@@ -389,10 +449,15 @@
      html('quant',Object.keys(v.f).map(k=>option((compareDelta?'Δ ':'')+F(k),k)).join(''));$('quant').value=field;
      $('group').hidden=!isWall||v.groups.length<2;
      if(isWall){
-       html('group',option(T('All walls','全部受力面'),-1)+v.groups.map(([g],i)=>option(groupName(g),i)).join(''));
+       html('group',option(T('All walls','全部壁面'),-1)+v.groups.map(([g],i)=>option(groupName(g),i)).join(''));
        $('group').value=String(group);
      }
      $('extent').hidden=isWall||!v.focus;
+     $('surfaceOrigin').hidden=!(isWall?a.displayWall:a.planeOrigin);
+     text('surfaceOrigin',isWall?
+        T('Original face values · Cp uses report references, Y⁺ uses adjacent cells where available. No independent load integration.',
+          '原始壁面场 · Cp 按报告参考量复算，Y⁺ 按相邻单元复算。仅显示已有量，未进行独立载荷积分。'):
+        T('Saved section recovered from the same SIM, step and region.','已核对 SIM 摘要、保存步和区域，复用原始截面。'));
      fieldView.use(v,isWall,field,group,reset);text('fieldstate','');legend();
      if(peak)fieldView.extreme('max');else probe(null);
      for(const el of list('.fields button:not([data-geom]),.fields select'))el.disabled=false;
@@ -405,6 +470,7 @@
    if(id!=='custom'&&!Object.hasOwn(samples,id))return;
    ++fileEpoch;
    $('alert').hidden=true;code=id;a=id==='custom'?custom:samples[id];if(!a)return;
+   if(id==='custom')polarUI.track(a);
    document.dispatchEvent(new CustomEvent('cfdlens:selection',{detail:id}));
    compareDelta=delta;stats=a.values?R.summarize(a):null;tail=false;group=-1;
    view=hasField(a,type)?type:hasField(a,'cut')?'cut':'wall';field=view==='wall'?(a.family==='V1'?'cp':'lift_density'):'mach';
@@ -518,21 +584,33 @@
       T('The built-in sweep was checked on one grid with common geometry and model settings. Only pairs varying one control are compared. General CSV files have no matching proof. A stored difference requires exactly matching topology, original IDs, coordinates and section metadata for the 4° and 6° examples.','内置扫描使用同一网格，几何与物理设置已核对。只展示单个控制量改变的工况差异。普通 CSV 缺少配对证明。4° 与 6° 的封存场必须通过拓扑、原号、坐标及截面元数据逐项核对，才显示差值。'),
       T('This tool applies explicit arithmetic checks. No model or remote service decides whether a result is acceptable. Review the source archive and a matched experimental reference before relying on a design conclusion.','本工具按明确规则计算，不由大模型或远程服务决定结果是否可用。工程判断仍要核查原始归档和同条件实验依据。')]
    ];
-   html('method',`<div class="titleRow"><div><div class="overline">CFDLens  /  0.3.0</div><h1>${T('How to read the checks','怎样理解这些检查')}</h1></div></div>`+
+   html('method',`<div class="titleRow"><div><div class="overline">CFDLens  /  0.4.0</div><h1>${T('How to read the checks','怎样理解这些检查')}</h1></div></div>`+
     lines.map(([head,...ps])=>`<section class="panel methods"><h2>${head}</h2>${ps.map(p=>'<p>'+p+'</p>').join('')}</section>`).join(''));
  }
- function go(page,scroll=true){
+ function go(page,scroll=true,details={}){
+   if(mode==='engineering'&&page!=='engineering')engineeringUI.invalidate();
+   if(mode==='reporting'&&page!=='reporting')reporting.preserve();
+   if(mode==='propulsion'&&page!=='propulsion')ductUI.stop();
+   if(mode==='post'&&page!=='post')postUI.release();
    mode=page;
+   let ready;
    document.body.dataset.route=page;
-   for(const id of ['overview','diagnosis','compare','method','mesh'])$(id).hidden=id!==page;
+   for(const id of ['overview','diagnosis','compare','method','mesh','post','engineering','propulsion','aeropolar','reporting'])$(id).hidden=id!==page;
    for(const el of list('[data-page]')){if(el.dataset.page===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}
    if(page==='diagnosis')guide.render();
    if(page==='mesh')meshUI.render(a,zh);
+   if(page==='reporting')reporting.open(a);
+   if(page==='aeropolar')polarUI.open(a);
+   if(page==='propulsion')ready=ductUI.open(a).catch(warning);
+   if(page==='post')ready=postUI.show(a).catch(warning);
+   if(page==='engineering')ready=engineeringUI.open(a,details).catch(warning);
+   linked.render(a,page,compareDelta);
    if(page==='compare')cmp();if(page==='method')method();
    if(page==='overview')fieldView.update();
    $('saveHTML').hidden=$('saveReport').hidden=!['overview','diagnosis'].includes(page);
    $('dxExport').hidden=!['diagnosis','overview'].includes(page)||!guide.report?.issues.length;
    if(scroll)scrollTo(0,0);
+   return ready;
  }
  function portableReview(asText=false){
    const title=T('CFD case review','流场复核记录');
@@ -559,8 +637,8 @@
    const page=`<!doctype html><html lang="${zh?'zh-CN':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
    <title>CFDLens · ${title}</title>
-   <style>*{box-sizing:border-box}body{max-width:980px;margin:auto;color:#133246;font:15px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;padding:26px 5%}header{font-weight:650;color:#00685e;letter-spacing:1px}h1{font-size:28px}h2{font-size:20px}section{border-top:1px solid #ccdae2;padding:16px 0;break-inside:avoid}p{margin:8px 0;overflow-wrap:anywhere}.metrics,.row{display:flex;gap:18px;justify-content:space-between}.metrics{justify-content:start}.metric strong{display:block;font-size:22px}img,svg{display:block;width:100%;height:auto}img{background:#f0f6f7}.state{font-weight:bold;color:#915000}.state.pass,a{color:#007468}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid #dfebef}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}.tip{margin:8px 0;color:#975300}a{display:inline-block;margin-top:12px}@media print{body{padding:0}*{print-color-adjust:exact}a{display:none}}.dx-export{break-inside:auto}.dx-export .dx-proof,.dx-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:10px 0}.dx-cell,.dx-facts>div{padding:9px;background:#f1f6f8;overflow-wrap:anywhere}.dx-cell>*,.dx-facts b{display:block}.dx-tag,.dx-head code{padding-right:8px;font-weight:bold}.dx-tag{color:#8b4305}.dx-head{font-size:13px}.dx-origin code{overflow-wrap:anywhere}.dx-export section{border:0;padding:4px 0}.dx-export h2{font-size:18px}.dx-export h3{font-size:16px;margin:10px 0}.dx-export ol{margin:5px 0}.dx-retest{padding:10px;background:#e8f5ed}.dx-export p{margin:3px 0}.dx-export h2,.dx-export h3{break-after:avoid}.dx-cell,.dx-export li,.dx-retest{break-inside:avoid}#checkItems div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #d9e6e9;padding:4px}#checkItems{columns:2}.dx-export small{font-size:13px}</style>
-   <header>CFDLens   /   ${title}   /   0.3.0</header><h1>${esc(sourceTitle)}</h1>
+   <style>*{box-sizing:border-box}body{max-width:980px;margin:auto;color:#133246;font:15px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;padding:26px 5%}header{font-weight:650;color:#00685e;letter-spacing:1px}h1{font-size:28px}h2{font-size:20px}section{border-top:1px solid #ccdae2;padding:16px 0;break-inside:avoid}p{margin:8px 0;overflow-wrap:anywhere}.metrics,.row{display:flex;gap:18px;justify-content:space-between}.metrics{justify-content:start}.metric strong{display:block;font-size:22px}img,svg{display:block;width:100%;height:auto}img{background:#f0f6f7}.state{font-weight:bold;color:#915000}.state.pass,a{color:#007468}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid #dfebef}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}.tip{margin:8px 0;color:#975300}a{display:inline-block;margin-top:12px}@media print{body{padding:0}*{print-color-adjust:exact}a{display:none}}.dx-export{break-inside:auto}.dx-export .dx-proof,.dx-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:10px 0}.dx-cell,.dx-facts>div{padding:9px;background:#f1f6f8;overflow-wrap:anywhere}.dx-cell>*,.dx-facts b{display:block}.dx-tag,.dx-head code{padding-right:8px;font-weight:bold}.dx-tag{color:#8b4305}.dx-head{font-size:13px}.dx-origin code{overflow-wrap:anywhere}.dx-export section{border:0;padding:4px 0}.dx-export h2{font-size:18px}.dx-export h3{font-size:16px;margin:10px 0}.dx-export ol{margin:5px 0}.dx-retest{padding:10px;background:#e8f5ed}.dx-export p{margin:3px 0}.dx-export h2,.dx-export h3{break-after:avoid}.dx-cell,.dx-export li,.dx-retest{break-inside:avoid}#checkItems div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #d9e6e9;padding:4px}#checkItems{columns:2}.dx-export small{font-size:13px}.mh-values{display:flex;flex-wrap:wrap;gap:16px}.mh-values strong{display:block;font-family:monospace}.mh-scroll td,.mh-scroll th{overflow-wrap:anywhere;white-space:normal;vertical-align:top;text-align:left}.mh-scroll tr{break-inside:avoid}.mh-fix{color:#12655c}.mh-panel{overflow-wrap:anywhere}</style>
+   <header>CFDLens   /   ${title}   /   0.4.0</header><h1>${esc(sourceTitle)}</h1>
    <p>${esc([...$('overviewFacts').children].map(el=>el.textContent).join('   ·   '))}</p>
    ${compareDelta?`<p class="tip">${esc($('deltaBar').firstElementChild.textContent)}</p>`:''}
    ${$('screenCard').hidden?'':'<section>'+clone('screenCard')+'</section>'}<section>${clone('decision').split('<div class="next">')[0]}</section>
@@ -572,7 +650,7 @@
    save(page,'CFDLens-'+code+'-review.html','text/html');
  }
  function saveSummary(){
-   const d={schema:'CFDLens.Review/1',release:'0.3.0',selection:code,archived_checks:a.checks||null,monitor_scope:guide.report.scope,diagnosis:guide.report,input_sha256:a.fileDigest||null,record_id:a.run||null,source_label:code==='custom'?a.name:sampleName(a),field_extrema:a.extrema||[],
+   const d={schema:'CFDLens.Review/1',release:'0.4.0',selection:code,archived_checks:a.checks||null,monitor_scope:guide.report.scope,diagnosis:guide.report,input_sha256:a.fileDigest||null,record_id:a.run||null,source_label:code==='custom'?a.name:sampleName(a),field_extrema:a.extrema||[],
      experiment:'unverified',design_approval:false,alpha_deg:a.alpha??null,mach:a.mach??null,step:a.step??null,cells:a.cells??null,
      limits:R.limits,statistics:stats,pressure:a.pressure??null,boundary_imbalance:a.mass??null,
      claimed_source_sha256:a.identity??null,read_scope:code==='custom'?'user data':'bundled example',
@@ -599,6 +677,7 @@
  $('plus').onclick=()=>fieldView.zoom(1.35);$('minus').onclick=()=>fieldView.zoom(1/1.35);
  $('reset').onclick=()=>{fieldView.fit();legend()};
  $('focusValue').onclick=focusValue;
+ $('ypOutline').onclick=()=>{fieldView.markPatch(null);fieldView.update();legend()};
  $('saveField').onclick=downloadField;
  $('saveSeries').onclick=()=>save(R.csv(a),'CFDLens-'+code+'.csv','text/csv');
  $('dxExport').onclick=guide.saveEvidence;
@@ -608,16 +687,28 @@
  $('swap').onclick=()=>{[A,B]=[B,A];cmp()};
  $('import').onclick=()=>$('openDialog').showModal();
  $('example').onclick=()=>save(R.csv(samples.a40m20),'CFDLens-example.csv','text/csv');
+ $('wallTemplate').onclick=()=>save(window.CFDWallFeedback.csvTemplate(),'CFDLens-wall-illustration.csv','text/csv');
+ function demoWall(){
+   const csv=window.CFDWallFeedback.csvTemplate();
+   return open(new File([csv],T('Synthetic wall exercise.csv','合成演示 · 壁面反算.csv'),{type:'text/csv'}));
+ }
+ $('wallDemo').onclick=demoWall;
  $('browse').onclick=()=>$('file').click();
- async function open(f){
+ async function open(f,expectedDigest=null){
    if(document.body.classList.contains('awaiting-desktop'))return;
    const stage=++fileEpoch;$('alert').hidden=true;$('openDialog').close();
    $('import').disabled=true;
    try{
+     if(/\.cfdproject$/i.test(f.name)){await reopenProject(f);return}
      const data=await I.open(f);if(stage!==fileEpoch)return;
+     if(expectedDigest!==null&&(!data.fileDigest||data.fileDigest!==expectedDigest))throw Error('digest');
      if(data.family==='worksheet'){go('mesh');meshUI.loadWorksheet(data.worksheet);return}
+     if(data.family==='engineering'){await go('engineering',true,{input:data.engineering,digest:data.fileDigest});return}
      CFDDiagnostics.diagnose(data,zh?'zh':'en');
-     custom=data;translations();choose('custom');go(data.mesh&&(data.meshOnly||mode==='mesh')?'mesh':'overview');
+     custom=data;translations();choose('custom');go(data.wallTable?'diagnosis':data.mesh&&(data.meshOnly||mode==='mesh')?'mesh':'overview');
+     if(expectedDigest!==null&&f.name==='local-flow.json'&&data.post)await go(entryTab||engineeringEntry==='engineering'?'engineering':'post',true,entryTab?{tab:entryTab}:{});
+     else if(expectedDigest!==null&&f.name==='local-monitors.json'&&data.monitorHistory)go('diagnosis');
+     else if(expectedDigest!==null&&window.CFDWallFeedback.sourceFor(data))linked.open(data);
    }catch(e){if(stage===fileEpoch){guide.rejection(e,f.name,zh?'zh':'en');scrollTo(0,0)}}
    finally{$('import').disabled=false}
  }
@@ -629,6 +720,20 @@
  translations();
  const initial=selected.get('case');
  choose(Object.hasOwn(samples,initial)?initial:'a40m20',false,selected.get('view')==='cut'?'cut':'wall');
- go(['compare','method','diagnosis','mesh'].includes(selected.get('page'))?selected.get('page'):'overview',false);
+ const engineeringEntry=selected.get('page');
+ const entryTab=({library:'library',verify:'verify',force:'force',shock:'shock',evidence:'evidence'})[engineeringEntry];
+ go(entryTab?'engineering':['compare','method','diagnosis','mesh','post','engineering','propulsion','aeropolar','reporting'].includes(engineeringEntry)?engineeringEntry:'overview',false,
+   entryTab?{tab:entryTab}:{});
+ const attached=$('localWallPacket');
+ if(attached&&location.protocol==='file:'){
+   try{
+     const digest=attached.dataset.digest;
+     const packed=attached.textContent.trim();attached.remove();
+     if(packed.length>128*1048576||!/^[a-f0-9]{64}$/.test(digest))throw Error('size');
+     const decoded=atob(packed),bytes=new Uint8Array(decoded.length);
+     for(let i=0;i<bytes.length;i++)bytes[i]=decoded.charCodeAt(i);
+     open(new File([bytes],attached.dataset.mode==='monitors'?'local-monitors.json':attached.dataset.mode==='flow'?'local-flow.json':'local-wall.json',{type:'application/json'}),digest);
+   }catch{warning(Error('digest'))}
+ }else if(selected.get('page')==='wall')demoWall();
 })();
 

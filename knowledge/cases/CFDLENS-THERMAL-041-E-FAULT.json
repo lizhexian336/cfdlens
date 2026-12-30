@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-THERMAL-041-E-FAULT",
+  "version": "1.0.0",
+  "title": "能量控制体不平衡 · 故障",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 41",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-041-E-FAULT.json",
+      "sha256": "1d518e51e6cb74ca2fdb50c0b0bee8392d24281d35e86d0d0b3a42225f46839c",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "边界能量通量与热功源和储存不闭合"
+  ],
+  "expected_behavior": "边界能量通量与热功源和储存不闭合",
+  "actual_behavior": "边界能量通量与热功源和储存不闭合",
+  "possible_causes": [
+    "参考状态、边界通量或热源遗漏"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "缺热流或功项时不得假定为零",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "balance.energy"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.ENERGY"
+  ],
+  "expected_findings": [
+    "THERMAL.ENERGY"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "热力学与控制体 · 能量控制体不平衡",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "1d518e51e6cb74ca2fdb50c0b0bee8392d24281d35e86d0d0b3a42225f46839c",
+  "regression_test_id": "REG-THERMAL-041-E-FAULT",
+  "family": "analytic-thermal",
+  "group": "dev-THERMAL-constructed",
+  "partition": "development",
+  "role": "fault",
+  "target": "THERMAL.ENERGY",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

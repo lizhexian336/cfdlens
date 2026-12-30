@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-MESH-023-E-H1B",
+  "version": "1.0.0",
+  "title": "棱柱层覆盖不足风险 · 正常对照",
+  "category": "MESH",
+  "domain": "网格设计与质量",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-cascade",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "H1-cascade-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-MESH-023-E-H1B.json",
+      "sha256": "f94e898a18a5f710734902aabb361a0257b4bb2a6400bf413b11f38ea76660d5",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立对照输入中无指定特征。"
+  ],
+  "expected_behavior": "不应触发「棱柱层覆盖不足风险」",
+  "actual_behavior": "独立对照输入中无指定特征。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "强分离下的平板估算不能当作实测",
+    "局部截断、不同网格族或目标范围改变"
+  ],
+  "corrective_actions": [
+    "核实实际网格和局部模型，在保持其他条件相同时比较。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "mesh.prism.height",
+    "mesh.prism.delta",
+    "mesh.prism.minCoverage"
+  ],
+  "diagnostic_rules": [
+    "MESH.COVERAGE"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "MESH.COVERAGE"
+  ],
+  "applicable_scope": "网格设计与质量 · 棱柱层覆盖不足风险",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "f94e898a18a5f710734902aabb361a0257b4bb2a6400bf413b11f38ea76660d5",
+  "regression_test_id": "REG-MESH-023-E-H1B",
+  "family": "reserve-cascade",
+  "group": "holdout-cascade",
+  "partition": "holdout",
+  "role": "control",
+  "target": "MESH.COVERAGE",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

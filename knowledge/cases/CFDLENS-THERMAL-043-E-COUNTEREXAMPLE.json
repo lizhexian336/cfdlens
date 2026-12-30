@@ -1,0 +1,98 @@
+{
+  "case_id": "CFDLENS-THERMAL-043-E-COUNTEREXAMPLE",
+  "version": "1.0.0",
+  "title": "表压与绝对压力零点混用 · 反例",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "gauge": {
+      "value": -25,
+      "unit": "Pa",
+      "from": "specified fixture"
+    },
+    "datum": {
+      "value": 101.325,
+      "unit": "kPa",
+      "from": "specified fixture"
+    },
+    "pressure": {
+      "value": 101300,
+      "unit": "Pa",
+      "from": "specified fixture"
+    }
+  },
+  "mesh_information": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 43",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-043-E-COUNTEREXAMPLE.json",
+      "sha256": "7182264bfc4d36fbe7ba6920e301935aa29017c48742f33c3b9e41128159397d",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "总压不能作为静表压换算零点"
+  ],
+  "expected_behavior": "当前假设不适用",
+  "actual_behavior": "总压不能作为静表压换算零点",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "总压不能作为静表压换算零点",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities.pressure",
+    "quantities.gauge",
+    "quantities.datum"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.DATUM"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "THERMAL.DATUM"
+  ],
+  "applicable_scope": "热力学与控制体 · 表压与绝对压力零点混用",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "7182264bfc4d36fbe7ba6920e301935aa29017c48742f33c3b9e41128159397d",
+  "regression_test_id": "REG-THERMAL-043-E-COUNTEREXAMPLE",
+  "family": "analytic-thermal",
+  "group": "dev-THERMAL-constructed",
+  "partition": "development",
+  "role": "counterexample",
+  "target": "THERMAL.DATUM",
+  "label": "inapplicable",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

@@ -1,0 +1,39 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:cfdlens:engineering:1",
+  "title":"CFDLens Engineering Data",
+  "type":"object",
+  "required":["schema","source","geometry","model","quantities","mesh","boundaries","trace"],
+  "properties":{
+    "schema":{"const":"CFDLens.EngineeringData/1"},
+    "source":{"type":"object","required":["solver","version","kind","id"],"properties":{
+      "solver":{"type":"string","minLength":1,"maxLength":80},
+      "version":{"type":["string","null"]},
+      "kind":{"enum":["synthetic","injection","sim","openfoam","csv","json","foamlab","vtk","vtu","experimental","published","manual"]},
+      "id":{"type":"string","maxLength":180,"minLength":1},
+      "sha256":{"type":["string","null"],"pattern":"^[0-9a-f]{64}$"}}},
+    "geometry":{"type":"object","properties":{"id":{"type":["string","null"]},"extent":{"enum":["full","half","sector","2d","unknown",null]},"frame":{"type":["string","null"]}}},
+    "model":{"type":"object","properties":{"id":{"type":["string","null"]},"regime":{"enum":["steady","unsteady","pseudo","unknown",null]},"compressible":{"type":["boolean","null"]}}},
+    "mesh":{"type":"object","properties":{"id":{"type":["string","null"]},"cells":{"type":["integer","null"],"minimum":1},"dimension":{"enum":[1,2,3,null]},"walls":{"type":"array","maxItems":8192}}},
+    "boundaries":{"type":"array","maxItems":8192},"trace":{"type":"array","maxItems":1000},
+    "quantities":{"type":"object","maxProperties":256,"additionalProperties":{
+      "type":"object","required":["value","unit","from"],"properties":{"value":{"type":["number","null"]},"unit":{"type":"string","maxLength":45},"from":{"type":"string","minLength":1,"maxLength":512},"si":{"type":["number","null"]},"si_unit":{"type":["string","null"]},"conversion":{"type":["object","null"]}}}},
+    "history":{"type":"object","properties":{
+       "index":{"enum":["iteration","time","pseudo","unknown"]},
+       "iteration":{"type":"array","maxItems":100000,"items":{"type":"integer","minimum":0}},
+       "time":{"type":"array","maxItems":100000,"items":{"type":"number"}},
+       "cl":{"type":"array","maxItems":100000,"items":{"type":"number"}},
+       "cd":{"type":"array","maxItems":100000,"items":{"type":"number"}},
+       "cdp":{"type":"array","maxItems":100000,"items":{"type":"number"}},
+       "cdf":{"type":"array","maxItems":100000,"items":{"type":"number"}},
+       "cm":{"type":"array","maxItems":100000,"items":{"type":"number"}},
+       "equations":{"type":"array","maxItems":64,"items":{"type":"object","required":["name","kind","values"],"properties":{
+          "name":{"type":"string","maxLength":128},"kind":{"enum":["automatic","normalized","absolute","linear","unknown"]},
+          "values":{"type":"array","maxItems":100000,"items":{"type":"number"}}}}}}},
+    "axes":{"type":"object"},"reference":{"type":"object"},"review":{"type":"object"},"balance":{"type":"object"},
+    "thermal":{"type":"object"},"comparison":{"type":"object"},"gridStudy":{"type":"object"},
+    "integrity":{"type":"object"},"signals":{"type":"array","maxItems":64},"snapshots":{"type":"array","maxItems":128},
+    "locations":{"type":"array","maxItems":1024},"taps":{"type":"array","maxItems":40000},
+    "benchmark":{"type":"object"}
+  }
+}

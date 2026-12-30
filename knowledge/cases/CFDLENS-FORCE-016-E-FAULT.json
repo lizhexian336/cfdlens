@@ -1,0 +1,104 @@
+{
+  "case_id": "CFDLENS-FORCE-016-E-FAULT",
+  "version": "1.0.0",
+  "title": "参考面积不一致 · 故障",
+  "category": "FORCE",
+  "domain": "气动力与报告定义",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-force",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "alpha": {
+      "value": 3,
+      "unit": "deg",
+      "from": "specified fixture"
+    },
+    "area": {
+      "value": 0.5,
+      "unit": "m²",
+      "from": "specified fixture"
+    },
+    "speed": {
+      "value": 50,
+      "unit": "m/s",
+      "from": "specified fixture"
+    },
+    "rho": {
+      "value": 1.25,
+      "unit": "kg/m³",
+      "from": "specified fixture"
+    }
+  },
+  "mesh_information": {
+    "id": "illustrative-force",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 16",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-FORCE-016-E-FAULT.json",
+      "sha256": "46b0916ca760045c306a54e16ba21cc93451f0721d4ca9ae0486d76947bf841e",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "同一系数定义使用不同面积"
+  ],
+  "expected_behavior": "同一系数定义使用不同面积",
+  "actual_behavior": "同一系数定义使用不同面积",
+  "possible_causes": [
+    "选面、物理分项或参考量不一致"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "显式面积单位换算后相等",
+    "附加力项、单位或采样时间不同"
+  ],
+  "corrective_actions": [
+    "检查报告对象与受力方向，同一时间重算各分量。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities.area",
+    "reference.components"
+  ],
+  "diagnostic_rules": [
+    "FORCE.AREA"
+  ],
+  "expected_findings": [
+    "FORCE.AREA"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "气动力与报告定义 · 参考面积不一致",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "46b0916ca760045c306a54e16ba21cc93451f0721d4ca9ae0486d76947bf841e",
+  "regression_test_id": "REG-FORCE-016-E-FAULT",
+  "family": "analytic-force",
+  "group": "dev-FORCE-constructed",
+  "partition": "development",
+  "role": "fault",
+  "target": "FORCE.AREA",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

@@ -1,0 +1,98 @@
+{
+  "case_id": "CFDLENS-THERMAL-043-E-CONTROL",
+  "version": "1.0.0",
+  "title": "表压与绝对压力零点混用 · 正常对照",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "gauge": {
+      "value": -25,
+      "unit": "Pa",
+      "from": "specified fixture"
+    },
+    "datum": {
+      "value": 101.325,
+      "unit": "kPa",
+      "from": "specified fixture"
+    },
+    "pressure": {
+      "value": 101300,
+      "unit": "Pa",
+      "from": "specified fixture"
+    }
+  },
+  "mesh_information": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 43",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-043-E-CONTROL.json",
+      "sha256": "99d34030b59561719d5e63db34a71d5bfd48f76d38a3f5c60497671eb12b7820",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "使用具有一致定义和足够目标证据的参考输入。"
+  ],
+  "expected_behavior": "不应触发「表压与绝对压力零点混用」",
+  "actual_behavior": "使用具有一致定义和足够目标证据的参考输入。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "总压不能作为静表压换算零点",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities.pressure",
+    "quantities.gauge",
+    "quantities.datum"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.DATUM"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "THERMAL.DATUM"
+  ],
+  "applicable_scope": "热力学与控制体 · 表压与绝对压力零点混用",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "99d34030b59561719d5e63db34a71d5bfd48f76d38a3f5c60497671eb12b7820",
+  "regression_test_id": "REG-THERMAL-043-E-CONTROL",
+  "family": "analytic-thermal",
+  "group": "dev-THERMAL-constructed",
+  "partition": "development",
+  "role": "control",
+  "target": "THERMAL.DATUM",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

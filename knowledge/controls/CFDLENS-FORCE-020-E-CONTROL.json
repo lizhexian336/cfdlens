@@ -1,0 +1,103 @@
+{
+  "case_id": "CFDLENS-FORCE-020-E-CONTROL",
+  "version": "1.0.0",
+  "title": "攻角与来流坐标约定矛盾 · 正常对照",
+  "category": "FORCE",
+  "domain": "气动力与报告定义",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-force",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "alpha": {
+      "value": 3,
+      "unit": "deg",
+      "from": "specified fixture"
+    },
+    "area": {
+      "value": 0.5,
+      "unit": "m²",
+      "from": "specified fixture"
+    },
+    "speed": {
+      "value": 50,
+      "unit": "m/s",
+      "from": "specified fixture"
+    },
+    "rho": {
+      "value": 1.25,
+      "unit": "kg/m³",
+      "from": "specified fixture"
+    }
+  },
+  "mesh_information": {
+    "id": "illustrative-force",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 20",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-FORCE-020-E-CONTROL.json",
+      "sha256": "f446e55ccdf7a560ec0bec59ceff6679c6e2d778a42fb2babd9f2cf1929a657c",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "使用具有一致定义和足够目标证据的参考输入。"
+  ],
+  "expected_behavior": "不应触发「攻角与来流坐标约定矛盾」",
+  "actual_behavior": "使用具有一致定义和足够目标证据的参考输入。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "角度单位和坐标方向必须先变换",
+    "附加力项、单位或采样时间不同"
+  ],
+  "corrective_actions": [
+    "检查报告对象与受力方向，同一时间重算各分量。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities.alpha",
+    "axes.flow",
+    "axes.convention"
+  ],
+  "diagnostic_rules": [
+    "FORCE.ANGLE"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "FORCE.ANGLE"
+  ],
+  "applicable_scope": "气动力与报告定义 · 攻角与来流坐标约定矛盾",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "f446e55ccdf7a560ec0bec59ceff6679c6e2d778a42fb2babd9f2cf1929a657c",
+  "regression_test_id": "REG-FORCE-020-E-CONTROL",
+  "family": "analytic-force",
+  "group": "dev-FORCE-constructed",
+  "partition": "development",
+  "role": "control",
+  "target": "FORCE.ANGLE",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

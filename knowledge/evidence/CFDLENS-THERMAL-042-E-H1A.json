@@ -1,0 +1,54 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "id": "H1-compressor-42-1",
+    "kind": "synthetic",
+    "solver": "Manufactured profiles H1",
+    "version": null
+  },
+  "geometry": {
+    "id": "H1-compressor",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true,
+    "caloricallyPerfect": true
+  },
+  "quantities": {
+    "temperature": {
+      "value": 250,
+      "unit": "K",
+      "from": "Reserved analytical specification H1"
+    },
+    "totalTemperature": {
+      "value": 250,
+      "unit": "K",
+      "from": "Reserved analytical specification H1"
+    },
+    "mach": {
+      "value": 0.5,
+      "unit": "1",
+      "from": "Reserved analytical specification H1"
+    },
+    "gamma": {
+      "value": 1.4,
+      "unit": "1",
+      "from": "Reserved analytical specification H1"
+    }
+  },
+  "mesh": {
+    "id": "H1-compressor-coarse",
+    "dimension": 3
+  },
+  "review": {},
+  "boundaries": [],
+  "trace": [
+    "Analytical reserved group H1"
+  ],
+  "thermal": {
+    "sameStation": true
+  }
+}

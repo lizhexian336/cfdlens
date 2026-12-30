@@ -52,6 +52,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
    state=next;tab=which;units={};invalid={};offset=0;opened.clear();plot='mesh';zone=0;
    if(state.archive)opened.add('mdNative');
    layout();
+   document.dispatchEvent(new CustomEvent('cfdlens:worksheet'));
  }
  const unitChoices=(k)=>Object.hasOwn(places,k)?['m','cm','mm','μm']:['T','Tt','T0'].includes(k)?['K','℃']:['P','Pg','Pref','tau'].includes(k)?['Pa','kPa','MPa']:null;
  function displayValue(x,k,g){
@@ -124,7 +125,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
    return grid(select('plan','model',t('Stretching function','厚度分布'),[...(p.model==='unknown'?[['unknown',t('Not identified','未识别')]]:[]),['geometric',t('Geometric','几何级数')],['tanh',t('Hyperbolic tangent','双曲正切')]])+
      select('plan','solve',t('Calculation mode','计算模式'),modes))+
      (p.model==='geometric'?grid(inputKeys.map((k,i)=>f(k,{range:opts[k],read:k==='h1'&&p.link,wide:i===2})).join(''))+
-      (inputKeys.includes('h1')?box('plan','link',t('Use h₁ from target Y⁺','首层完整厚度跟随目标 Y⁺')):'')+
+      (inputKeys.includes('h1')&&!p.calibration?box('plan','link',t('Use h₁ from target Y⁺','首层完整厚度跟随目标 Y⁺')):'')+
       hint(p.solve==='limit'?t('Keep H fixed. Round N up, then find the actual rate by bisection.','固定目标 H。先将 N 向上取整，再二分求实际增长率。'):
        p.solve==='N'?t('Keep r fixed. After rounding N up, compare actual H with its target.','保持 r 不变，向上取整后显示实际 H。另列保厚度所需的增长率。'):
        t('All heights are full thicknesses. Geometric growth uses the ratio of adjacent layers.','所有层高均为完整厚度。增长率指相邻两层厚度之比。')):'')+
@@ -181,6 +182,14 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
  function updateHead(){
    const v=$('mdZones').open?result.regions.rows[zone]:null;
    const wv=v|| (result.wall.ok?result.wall.values:{}),p=v||activeModel();
+   const local=p.calibration;
+   if(local&&!local.stale){
+     $('mdTop').innerHTML=mini([
+       ['y',local.target/local.scale,t('Selected face · target centre','选中面 · 目标中心距')],
+       ['h1',p.h1,p.name+t(' · full first layer',' · 完整首层')],
+       ['yPlus',p.yPlus,t('Estimated at #','预计 Y⁺ · 面 ')+local.face],
+       ['yPlus',p.limitY,local.patchFace!=null?t('Limiting face #','预计 Y⁺ · 限制面 ')+local.patchFace:t('No connected patch','无连通片')]]);return;
+   }
    const target=wv.target?'Y⁺ = '+B.num(wv.target,5):t('No Y⁺ target','未设目标 Y⁺');
    const label=v?v.name:t('Plan ','方案 ')+p.name;
    $('mdTop').innerHTML=mini([['y',wv.y,t('First centre y','目标首层中心距 y')],['h1',v?v.designHeight:wv.h1,target+t(' · design h₁',' · 设计完整厚度 h₁')],
@@ -230,10 +239,10 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
      </div>
     </div>
     <div id="mdNotice" role="status" hidden></div>
-    ${src?`<aside class="md-source-banner"><div><b>${T('Case settings linked','已关联存档参数')}</b>　${src.dirty?T('Mesh marked dirty. Verify the generated state.','网格操作待更新，实际生成状态待核实。'):src.wall?T('Saved Wall Y⁺ available','已读取求解后 Wall Y⁺ 分布'):T('No verified solved Wall Y⁺ distribution','尚无可核实的求解后 Wall Y⁺ 分布')}</div>
+    ${src?`<aside class="md-source-banner"><div><b>${(src.state==='table'?T('Wall CSV linked','已关联壁面表'):T('Case settings linked','已关联存档参数'))}</b>　${src.state==='table'?T('User rows. Topology unverified.','用户输入行，未核实面覆盖和拓扑。'):src.dirty?T('Mesh marked dirty. Verify the generated state.','网格操作待更新，实际生成状态待核实。'):src.wall?T('Saved Wall Y⁺ available','已读取求解后 Wall Y⁺ 分布'):T('No verified solved Wall Y⁺ distribution','尚无可核实的求解后 Wall Y⁺ 分布')}</div>
        <div>${src.values.L&&src.notes.includes('moment_reference')?`<button id="mdUseLength" data-md="length">${T('Adopt moment length for Re','确认用力矩参考长度计算 Re')} · ${val('L',src.values.L.value)}</button>`:''}
-       <button data-md="native">${T('Inspect source','对照原生设置')} ↓</button></div></aside>`:''}
-    <div id="mdCritical" class="md-note md-error" role="alert" hidden></div><div id="mdTop"></div>
+       <button data-md="native">${T('Inspect source','对照来源')} ↓</button></div></aside>`:''}
+    <div id="mdCritical" class="md-note md-error" role="alert" hidden></div><div id="mdFeedback" hidden></div><div id="mdTop"></div>
     <details class="panel md-zones" data-keep id="mdZones"><summary>${T('Wall regions · local prism settings','壁面分区设计 · 局部棱柱层控制')}　<span>${state.zones.length?state.zones.length+T(' regions',' 个区域'):T('Add regions','可添加分区')}</span></summary>
       <div id="mdZoneEditor">${zoneEditor()}</div></details>
     <div class="md-work">
@@ -324,6 +333,18 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
    result=D.evaluate(state,lang);
    const f=result.flow,w=result.wall,p=activeModel(),wv=w.ok?w.values:{},fv=f.ok?f.values:{},ref=state.archive;
    const invalidAny=Object.keys(invalid).length!==0;
+   const title=$('mdFeedback');title.hidden=!state.feedback;
+   if(state.feedback){
+     const s=state.feedback.selected,rate=state.feedback.config,archived=state.plans[0].calibration;
+     const names=[archived?t('A · saved','A 原档'):t('A · initial','A 初始'),t('B · keep h₁','B 保留首层'),s.scope==='patch'?t('C · patch','C 局部连通片'):t('C · trial','C 局部试算'),t('D · point only','D 峰值单点对照')];
+     const affected=state.plans.map((z,i)=>z.calibration?(z.calibration.edited?z.name+t(' · edited',' 已编辑'):names[i]):'').filter(Boolean);
+     const source=esc(s.name)+' · '+t('Face ','面 ')+s.face+' · Y⁺ '+B.num(s.yplus)+' · '+t('target ','试算目标 ')+rate.target;
+     title.innerHTML=affected.length?`<b>${t('Linked design','诊断联动')}　${source}</b>　${esc(affected.join('　'))}
+       <div>${state.plans.some(z=>z.calibration?.stale)?t('Inputs changed. Refresh the wall calculation before copying settings.','输入条件有变，需重新联动以核对局部尺度。'):
+         t('The original flow remains fixed. Local limits use the stored patch. Check wall treatment before applying.',
+          '沿用已存近壁尺度，局部限制只针对原连通片。先核实实际铺层和近壁模型。')}</div>`:'';
+     title.hidden=!affected.length;
+   }
    const invalidState=invalidAny||!f.ok||!w.ok||result.issues.some(x=>x.severity==='error')||result.plans.some(x=>!x.ok);
    $('mdCopy').disabled=!result.ready||invalidAny;
    $('mdCopy').title=t('Copy the selected plan as a manual entry checklist. No changes to the simulation.','复制当前方案的手动填写清单，不写入 SIM。');
@@ -342,11 +363,11 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
    const pct=p.coverage!=null?val('coverage',p.coverage,5):'—';
    $('mdMetrics').innerHTML=mini([['h1',p.h1,t('Plan h₁','方案首层 h₁')],['N',p.N,'N'],['H',p.H,'H'],['r',p.r,'r'],['hn',p.hn,t('Last hₙ','末层 hₙ')]])+
      `<div><span>H / δ₉₉</span><b>${esc(pct)}</b></div>`;
-   const guides={GROWTH:t('Fast growth','增长率偏大'),COVERAGE:t('Low coverage','覆盖不足'),HEIGHT:t('Check Y⁺ target','预计 Y⁺ 偏离目标'),
+   const guides={BOUND:t('Trial band exceeded','预计局部仍超界'),POINT_ONLY:t('Point reference','仅作单点对照'),GROWTH:t('Fast growth','增长率偏大'),COVERAGE:t('Low coverage','覆盖不足'),HEIGHT:t('Check Y⁺ target','预计 Y⁺ 偏离目标'),
      JUMP:t('Core size jump','核心区尺寸跳变'),DECREASING:t('Shrinking layers','层厚递减'),NON_GEOMETRIC:t('Geometric model disabled','几何反算已停用')};
    const flags=p.issues.filter(x=>Object.hasOwn(guides,x.code)).map(z=>'<span>'+esc(guides[z.code])+'</span>').join('');
    $('mdPlanFlag').innerHTML=(flags?flags+'<button class="plain" data-tab="policy">'+t('Check limits','查看提示线')+'</button>':'')+
-     (state.wall.target==null&&w.ok?`<button class="plain" data-md="target">${t('Set target to Y⁺ = 1','将设计目标设为 Y⁺ = 1')}</button>`:'');
+     (state.wall.target==null&&w.ok?`<button class="plain" data-md="target">${t('Plate target Y⁺ = 1','平板试算目标设为 Y⁺ = 1')}</button>`:'');
    $('mdWarnings').innerHTML=issueList([...p.issues,...w.issues.filter(q=>q.severity==='warning')])+
     (p.ok&&p.complete&&tab!=='plan'?`<button class="plain" data-tab="plan">${t('Edit plan ','修改方案 ')+p.name} →</button>`:'');
    $('mdCompare').innerHTML=B.compare(result);
@@ -360,6 +381,15 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
  }
  function mark(g,k,x,bad){
    const a=groupFor(g),key=nameOf(g,k);
+   if(!Object.is(x,a[k]))state.userEdited=true;
+   if(!Object.is(x,a[k])&&(g==='flow'||g==='wall'&&['fraction','target'].includes(k))){
+     for(const p of state.plans)if(p.calibration&&(g!=='wall'||!Object.is(p.calibration[k],x)))p.calibration.stale=true;
+   }
+   if(g==='plan'&&a.calibration){
+     if(k==='model'||k==='link'||k==='solve'){
+       delete a.calibration;a.unverifiedWall=true;
+     }else if(!Object.is(x,a[k]))a.calibration.edited=true;
+   }
    if(bad==null)delete invalid[key];else invalid[key]=bad;
    if(x==null)delete a[k];else a[k]=x;
    state.origins[key]='user';
@@ -420,6 +450,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
    }else if(x.id==='mdZoneSelect'){
      zone=Number(x.value);$('mdZoneEditor').innerHTML=zoneEditor();resetPlaceholders();updateZones();
    }else if(x.id==='mdZoneName'){
+     state.userEdited=true;
      const a=state.zones[zone];a.name=x.value.trim()||'#'+(zone+1);x.value=a.name;
      $('mdZoneSelect').selectedOptions[0].textContent=a.name;calculate();
    }else if(Object.hasOwn(d,'mplKey'))plotMetric=x.value;
@@ -464,6 +495,7 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
    if(act==='new')changeSet(D.empty());
    if(act==='undo'&&lastForm){
      const prev=lastForm;lastForm=null;state=prev.state;units=prev.units;invalid=prev.invalid;tab=prev.tab;offset=0;layout();
+     document.dispatchEvent(new CustomEvent('cfdlens:worksheet'));
    }
    if(act==='example')changeSet(D.example(),'plan');
    if(act==='open')$('mdFile').click();
@@ -487,10 +519,11 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
    if(act==='clone'||act==='clearPlan'){
      if(Object.keys(invalid).length){showNote(t('Correct invalid entries first.','请先更正无效输入。'),true);return}
      lastForm={state:structuredClone(state),units:{...units},invalid:{...invalid},tab};
+     state.userEdited=true;
      const from=plan(),index=act==='clone'?(state.active+1)%4:state.active,name=state.plans[index].name;
      for(const k of Object.keys(state.origins))if(k.startsWith(name+'.'))delete state.origins[k];
      if(act==='clone'){
-       state.plans[index]={...from,name};
+       state.plans[index]={...structuredClone(from),name};
        for(const k of Object.keys(from))if(k!=='name')state.origins[name+'.'+k]=B.origin(state,from.name,k);
      }else state.plans[index]=D.empty().plans[index];
      state.active=index;offset=0;layout();
@@ -510,13 +543,13 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
      const names={one:[t('Zone ','区域 ')+(state.zones.length+1)],airframe:[t('Wing','机翼'),t('Fuselage','机身'),t('Nacelle','短舱'),t('Tail','尾翼')],
        vehicle:[t('Body','车身'),t('Wheels','车轮'),t('Underbody','车底')],duct:[t('Inlet','进口段'),t('Bend','弯段'),t('Diffuser','扩压段')]}[$('mdZonePreset').value];
      if(!names||state.zones.length+names.length>160){showNote(t('Up to 160 wall regions.','最多可设 160 个区域。'),true);return}
-     zone=state.zones.length;for(const name of names)state.zones.push({name,enabled:true});
+     state.userEdited=true;zone=state.zones.length;for(const name of names)state.zones.push({name,enabled:true});
      $('mdZoneEditor').innerHTML=zoneEditor();root.querySelector('#mdZones summary span').textContent=state.zones.length+t(' regions',' 个区域');calculate();
    }
    if(act==='zoneRemove'&&state.zones[zone]?.group==null){
      const prior=zone;
      lastForm={state:structuredClone(state),units:{...units},invalid:{...invalid},tab};
-     state.zones.splice(zone,1);zone=Math.max(0,zone-1);
+     state.userEdited=true;state.zones.splice(zone,1);zone=Math.max(0,zone-1);
      for(const group of [state.origins,invalid])for(const key of Object.keys(group)){
        const m=/^zone(\d+)\.(.*)$/.exec(key);if(!m||Number(m[1])<prior)continue;
        const original=group[key];delete group[key];
@@ -533,5 +566,27 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
      }catch{showNote(t('Export failed. Check layer counts and available memory.','导出失败，请检查层数与可用内存。'),true)}
    }
  });
- return {render,loadFile,loadWorksheet};
+ function applyFeedback(record,packet){
+   if(!record?.mesh||record!==caseDoc||!packet?.selected)return;
+   changeSet(D.fromCase(record,packet),'plan');
+   showNote(t('A local comparison was generated. Undo restores your previous worksheet.',
+     '已生成局部对照。点“撤销替换”可恢复联动前的计算单。'));
+ }
+ function syncFeedback(record,packet){
+   if(record!==caseDoc||!state?.archive||!packet)return;
+   const identifier=s=>s?.selected?.solved?.local?JSON.stringify([s.selected.index,s.config,s.source,s.field]):'';
+   if(identifier(state.feedback)===identifier(packet))return;
+   if(state.userEdited||Object.keys(invalid).length){
+     showNote(t('Your edited worksheet is unchanged. Use Compare in Mesh design to open the new selection. Undo restores the worksheet.',
+       '当前计算单有手动修改，已保留。点“联动网格设计”可载入新选择，随后可撤销恢复。'));
+     return;
+   }
+   const fresh=D.fromCase(record,packet);
+   const a=state.active;
+   state=fresh;
+   if(state.plans[a]?.calibration)state.active=a;
+   else if(!state.feedback)state.active=0;
+   offset=0;layout();
+ }
+ return {render,loadFile,loadWorksheet,applyFeedback,syncFeedback,matches:a=>!!state?.archive&&caseDoc===a};
 };

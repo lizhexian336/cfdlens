@@ -1,0 +1,80 @@
+{
+  "case_id": "CFDLENS-DATA-047-E-COUNTEREXAMPLE",
+  "version": "1.0.0",
+  "title": "重复保存步 · 反例",
+  "category": "DATA",
+  "domain": "数据治理",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-data",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-data",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 47",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-DATA-047-E-COUNTEREXAMPLE.json",
+      "sha256": "503c91fee3aed2a821ad8b184a188fd3de0a5a0ce2d664df11e26d3f9301ed48",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "重启交叠需要单独归段"
+  ],
+  "expected_behavior": "不应触发「重复保存步」",
+  "actual_behavior": "重启交叠需要单独归段",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "重启交叠需要单独归段",
+    "文件截断或上游格式变化"
+  ],
+  "corrective_actions": [
+    "核实原件摘要与字段定义，保留原始行号。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.iteration"
+  ],
+  "diagnostic_rules": [
+    "DATA.DUPLICATE"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "DATA.DUPLICATE"
+  ],
+  "applicable_scope": "数据治理 · 重复保存步",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "503c91fee3aed2a821ad8b184a188fd3de0a5a0ce2d664df11e26d3f9301ed48",
+  "regression_test_id": "REG-DATA-047-E-COUNTEREXAMPLE",
+  "family": "analytic-data",
+  "group": "dev-DATA-constructed",
+  "partition": "development",
+  "role": "counterexample",
+  "target": "DATA.DUPLICATE",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "integrity"
+}

@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-DATA-045-E-MISSING",
+  "version": "1.0.0",
+  "title": "单位和物理量不符 · 缺证",
+  "category": "DATA",
+  "domain": "数据治理",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-data",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-data",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 45",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-DATA-045-E-MISSING.json",
+      "sha256": "b7d79beb868aabecf9d92e0947d93c3b16184f85bb180d3b7b1527aedeebf3f6",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "移除判断所需的证据，其他信息不得代替。"
+  ],
+  "expected_behavior": "保留证据缺口，禁止作肯定或否定判断",
+  "actual_behavior": "移除判断所需的证据，其他信息不得代替。",
+  "possible_causes": [
+    "不同采样段、存储键或单位混用"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "毫米与米、kPa 与 Pa 可正确换算",
+    "文件截断或上游格式变化"
+  ],
+  "corrective_actions": [
+    "核实原件摘要与字段定义，保留原始行号。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities"
+  ],
+  "diagnostic_rules": [
+    "DATA.UNITS"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "DATA.UNITS"
+  ],
+  "applicable_scope": "数据治理 · 单位和物理量不符",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "b7d79beb868aabecf9d92e0947d93c3b16184f85bb180d3b7b1527aedeebf3f6",
+  "regression_test_id": "REG-DATA-045-E-MISSING",
+  "family": "analytic-data",
+  "group": "dev-DATA-constructed",
+  "partition": "development",
+  "role": "missing",
+  "target": "DATA.UNITS",
+  "label": "abstain",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "integrity"
+}

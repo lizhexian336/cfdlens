@@ -1,0 +1,100 @@
+{
+  "case_id": "CFDLENS-THERMAL-043-E-FAULT",
+  "version": "1.0.0",
+  "title": "表压与绝对压力零点混用 · 故障",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "gauge": {
+      "value": -25,
+      "unit": "Pa",
+      "from": "specified fixture"
+    },
+    "datum": {
+      "value": 101.325,
+      "unit": "kPa",
+      "from": "specified fixture"
+    },
+    "pressure": {
+      "value": 101325,
+      "unit": "Pa",
+      "from": "specified fixture"
+    }
+  },
+  "mesh_information": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 43",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-043-E-FAULT.json",
+      "sha256": "c217d248d5c5b556cf08347e613008c5545af9554eec44b7415ed33ac3c6548d",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "静表压加零点压力不等于绝对静压"
+  ],
+  "expected_behavior": "静表压加零点压力不等于绝对静压",
+  "actual_behavior": "静表压加零点压力不等于绝对静压",
+  "possible_causes": [
+    "参考状态、边界通量或热源遗漏"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "总压不能作为静表压换算零点",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities.pressure",
+    "quantities.gauge",
+    "quantities.datum"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.DATUM"
+  ],
+  "expected_findings": [
+    "THERMAL.DATUM"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "热力学与控制体 · 表压与绝对压力零点混用",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "c217d248d5c5b556cf08347e613008c5545af9554eec44b7415ed33ac3c6548d",
+  "regression_test_id": "REG-THERMAL-043-E-FAULT",
+  "family": "analytic-thermal",
+  "group": "dev-THERMAL-constructed",
+  "partition": "development",
+  "role": "fault",
+  "target": "THERMAL.DATUM",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

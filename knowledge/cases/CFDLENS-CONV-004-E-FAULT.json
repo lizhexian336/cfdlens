@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-CONV-004-E-FAULT",
+  "version": "1.0.0",
+  "title": "残差末段持续放大 · 故障",
+  "category": "CONV",
+  "domain": "外流载荷与方程",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-conv",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-conv",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 4",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-CONV-004-E-FAULT.json",
+      "sha256": "13f218aba977c151079ffeb274d5b12fc1c106cded48f82c346b14876d6b2522",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "尾段连续数级抬升且没有回落"
+  ],
+  "expected_behavior": "尾段连续数级抬升且没有回落",
+  "actual_behavior": "尾段连续数级抬升且没有回落",
+  "possible_causes": [
+    "迭代窗口尚有未衰减分量"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "孤立尖峰后恢复不应判持续发散",
+    "采样间隔、起始段或残差尺度不同"
+  ],
+  "corrective_actions": [
+    "逐段核对监视器，分开比较载荷和方程。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.equations"
+  ],
+  "diagnostic_rules": [
+    "CONV.DIVERGING"
+  ],
+  "expected_findings": [
+    "CONV.DIVERGING"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "外流载荷与方程 · 残差末段持续放大",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "13f218aba977c151079ffeb274d5b12fc1c106cded48f82c346b14876d6b2522",
+  "regression_test_id": "REG-CONV-004-E-FAULT",
+  "family": "analytic-conv",
+  "group": "dev-CONV-constructed",
+  "partition": "development",
+  "role": "fault",
+  "target": "CONV.DIVERGING",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

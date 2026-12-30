@@ -1,0 +1,66 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "id": "H1-race-body-16-0",
+    "kind": "synthetic",
+    "solver": "Manufactured profiles H1",
+    "version": null
+  },
+  "geometry": {
+    "id": "H1-race-body",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {
+    "area": {
+      "value": 1.4,
+      "unit": "m²",
+      "from": "Reserved analytical specification H1"
+    },
+    "rho": {
+      "value": 0.81,
+      "unit": "kg/m³",
+      "from": "Reserved analytical specification H1"
+    },
+    "speed": {
+      "value": 43,
+      "unit": "m/s",
+      "from": "Reserved analytical specification H1"
+    }
+  },
+  "mesh": {
+    "id": "H1-race-body-coarse",
+    "dimension": 3
+  },
+  "review": {},
+  "boundaries": [],
+  "trace": [
+    "Analytical reserved group H1"
+  ],
+  "reference": {
+    "components": {
+      "cdf": {
+        "area": {
+          "value": 14000,
+          "unit": "cm²",
+          "from": "Reserved analytical specification H1"
+        },
+        "speed": {
+          "value": 43,
+          "unit": "m/s",
+          "from": "Reserved analytical specification H1"
+        },
+        "rho": {
+          "value": 0.81,
+          "unit": "kg/m³",
+          "from": "Reserved analytical specification H1"
+        }
+      }
+    }
+  }
+}

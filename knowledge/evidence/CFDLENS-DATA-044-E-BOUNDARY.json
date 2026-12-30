@@ -1,0 +1,39 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "solver": "Analytical input",
+    "version": null,
+    "kind": "synthetic",
+    "id": "lab-DATA-44-boundary"
+  },
+  "geometry": {
+    "id": "illustration-data",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {
+    "alpha": {
+      "value": 2,
+      "unit": "deg",
+      "from": "specified fixture"
+    }
+  },
+  "mesh": {
+    "id": "illustrative-data",
+    "dimension": 3
+  },
+  "boundaries": [],
+  "trace": [
+    "Constructed signal; no solver run."
+  ],
+  "review": {
+    "requiredFields": [
+      "quantities.alpha"
+    ]
+  }
+}

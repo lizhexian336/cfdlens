@@ -10,11 +10,13 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
 using System.Security.Cryptography;
+using System.Runtime.InteropServices;
+using System.Globalization;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("CFDLens Desktop")]
 [assembly:AssemblyProduct("CFDLens Desktop")]
-[assembly:AssemblyVersion("0.3.0.0")]
+[assembly:AssemblyVersion("0.4.0.0")]
 class Lens : Form {
  readonly WebView2 web=new WebView2();
  readonly string root=AppDomain.CurrentDomain.BaseDirectory;
@@ -22,14 +24,26 @@ class Lens : Form {
  readonly JavaScriptSerializer json=new JavaScriptSerializer{MaxJsonLength=2048*1024,RecursionLimit=44};
  const string origin="https://cfdlens.local/index.html";
  bool busy=false;
+ bool initialList=true;
+ volatile bool cancelRequested=false;
+ volatile bool cancellable=false;
+ [DllImport("kernel32.dll",CharSet=CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr attrs,string name);
+ [DllImport("kernel32.dll")] static extern bool AssignProcessToJobObject(IntPtr job,IntPtr process);
+ [DllImport("kernel32.dll")] static extern bool TerminateJobObject(IntPtr job,uint code);
+ [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+ [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx([In,Out]ulong[] data);
+ static long AvailableMiB(){
+   ulong[] mem=new ulong[8];mem[0]=64;
+   return GlobalMemoryStatusEx(mem)?(long)(mem[2]/1048576):0;
+ }
  TaskCompletionSource<Msg> answer=null;
  string challenge=null, activeId=null, activeHash=null, activeReceipt=null;
  public class Msg {
    public string op,id,axis,coord,normal,error,name,sha256,nonce,language,signature;
-   public object audit;
+   public object audit,study;
  }
  public Lens(){
-   Text="CFDLens Desktop 0.3.0";Width=1460;Height=940;MinimumSize=new Size(800,630);
+   Text="CFDLens Desktop 0.4.0 · Aero";Width=1460;Height=940;MinimumSize=new Size(800,630);
    StartPosition=FormStartPosition.CenterScreen;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
    storage=Path.Combine(root,"LocalData");history=Path.Combine(storage,"History");
    Directory.CreateDirectory(history);Directory.CreateDirectory(Path.Combine(storage,"Temp"));
@@ -70,7 +84,7 @@ class Lens : Form {
      if(!op.Uri.StartsWith("blob:https://cfdlens.local/",StringComparison.Ordinal))
        throw new Exception("Only local exports are supported / 仅支持本地导出");
      string ext=Path.GetExtension(e.ResultFilePath).ToLowerInvariant();
-     if(!new[]{".csv",".json",".html",".png",".svg"}.Contains(ext))
+     if(!new[]{".csv",".json",".html",".png",".svg",".docx",".cfdproject"}.Contains(ext))
        throw new Exception("Unknown export format / 不支持的导出类型");
      string name=Regex.Replace(Path.GetFileNameWithoutExtension(e.ResultFilePath),@"[^\p{L}\d._-]","_").Trim(' ','.');
      if(name.Length>72)name=name.Substring(0,72);
@@ -141,19 +155,63 @@ class Lens : Form {
      Send(new{op="confirmed",id=id});
    }finally{answer=null;challenge=null;}
  }
+ void NotifyReader(int percentage,string phase,long used,double duration,bool canStop){
+   if(IsDisposed||Disposing)return;
+   var msg=new{op="resource",percentage=percentage,phase=phase,used=used,seconds=Math.Round(duration,1),free=AvailableMiB(),cancelable=canStop};
+   try{BeginInvoke(new Action(()=>{if(!IsDisposed&&busy)Send(msg);}));}catch(InvalidOperationException){}
+ }
  Msg Worker(string job){
    var info=new ProcessStartInfo(Path.Combine(root,"runtime","python.exe"),"-I -B -X utf8 worker.py \""+history+"\"");
    info.WorkingDirectory=root;info.UseShellExecute=false;info.CreateNoWindow=true;
    info.RedirectStandardInput=info.RedirectStandardOutput=info.RedirectStandardError=true;
+   info.StandardErrorEncoding=Encoding.UTF8;info.StandardOutputEncoding=Encoding.UTF8;
    info.EnvironmentVariables["TEMP"]=info.EnvironmentVariables["TMP"]=Path.Combine(storage,"Temp");
+   string operation=new JavaScriptSerializer{MaxJsonLength=2097152}.Deserialize<Msg>(job).op;
+   bool read=operation=="analyze"||operation=="cut"||operation=="gradients"||operation=="spatial"||operation=="array"||operation=="qualitycsv"||operation=="reopen";
+   if(read)info.EnvironmentVariables["CFDLENS_PROGRESS"]="1";
+   if(read&&cancelRequested)throw new OperationCanceledException("已取消读取，原档和历史保持不变。");
    using(var p=Process.Start(info)){
-    var output=p.StandardOutput.ReadToEndAsync();var err=p.StandardError.ReadToEndAsync();
-    byte[] input=Encoding.UTF8.GetBytes(job+"\n");p.StandardInput.BaseStream.Write(input,0,input.Length);p.StandardInput.Close();
-    p.WaitForExit();string s=output.Result.Trim();
-    if(s.Length==0)throw new Exception("Analysis stopped / 分析中止 "+err.Result.Substring(0,Math.Min(250,err.Result.Length)));
-    var reply=new JavaScriptSerializer().Deserialize<Msg>(s);
-    if(p.ExitCode!=0||reply.error!=null)throw new Exception(reply.error??"Analysis failed");
-    return reply;
+    IntPtr group=IntPtr.Zero;
+    var watch=Stopwatch.StartNew();
+    try{
+     if(read){
+       group=CreateJobObject(IntPtr.Zero,null);
+       if(group!=IntPtr.Zero&&!AssignProcessToJobObject(group,p.Handle)){CloseHandle(group);group=IntPtr.Zero;}
+     }
+     var output=p.StandardOutput.ReadToEndAsync();
+     int pct=0;long peak=0;string phase="只读核对 · Preparing";string err="";
+     var guard=new object();
+     p.ErrorDataReceived+=(sender,e)=>{
+       if(e.Data==null)return;
+       var words=e.Data.Split(new[]{'|'},3);int current;
+       lock(guard){
+         if(words.Length==3&&words[0]=="PROGRESS"&&Int32.TryParse(words[1],out current)){
+           pct=Math.Max(pct,Math.Min(100,current));phase=words[2];if(pct>=96)cancellable=false;
+         }else if(err.Length<256)err+=e.Data.Substring(0,Math.Min(e.Data.Length,256))+" ";
+       }
+     };
+     p.BeginErrorReadLine();
+     cancellable=read;
+     byte[] input=Encoding.UTF8.GetBytes(job+"\n");p.StandardInput.BaseStream.Write(input,0,input.Length);p.StandardInput.Close();
+     while(!p.WaitForExit(250)){
+       if(!read)continue;
+       if(cancelRequested&&cancellable){
+          // This job contains only this request's reader and its own helpers.
+          if(group==IntPtr.Zero||!TerminateJobObject(group,1223))try{p.Kill();}catch(InvalidOperationException){}
+          p.WaitForExit(6000);
+          throw new OperationCanceledException("已取消本次读取，原始 SIM 和既有记录未修改。 / Read cancelled.");
+       }
+       long memory=0;
+       try{p.Refresh();memory=p.WorkingSet64/1048576;peak=Math.Max(peak,memory);}catch(InvalidOperationException){}
+       lock(guard)NotifyReader(pct,phase,memory,watch.Elapsed.TotalSeconds,cancellable);
+     }
+     p.WaitForExit();string s=output.Result.Trim();
+     if(s.Length==0)throw new Exception("Analysis stopped / 分析中止 "+err.Substring(0,Math.Min(250,err.Length)));
+     var reply=new JavaScriptSerializer().Deserialize<Msg>(s);
+     if(p.ExitCode!=0||reply.error!=null)throw new Exception(reply.error??"Analysis failed");
+     if(read)NotifyReader(100,"核实界面和诊断回执",peak,watch.Elapsed.TotalSeconds,false);
+     return reply;
+    }finally{cancellable=false;if(group!=IntPtr.Zero)CloseHandle(group);}
    }
  }
  async Task SavePdf(){
@@ -195,19 +253,63 @@ class Lens : Form {
      if(answer!=null&&m.nonce==challenge)answer.TrySetResult(m);
      return;
    }
+   if(m.op=="cancel"){if(busy&&cancellable)cancelRequested=true;return;}
    if(busy)return;
+   cancelRequested=false;
    busy=true;
    try{
-    if(m.op=="history"){RefreshList(null);return;}
+    if(m.op=="history"){
+      RefreshList(null);
+      if(!initialList)return;
+      initialList=false;
+      // Only a local history identifier. Never open a SIM, a path from a
+      // document or an external URL on startup. No automatic re-extraction.
+      string pinned=Path.Combine(storage,"StartHere.txt"),id=null;
+      var argv=Environment.GetCommandLineArgs();
+      if(argv.Length==3&&argv[1]=="--review")id=argv[2];
+      else if(argv.Length==1&&File.Exists(pinned)){
+        CheckFile(pinned,80);id=File.ReadAllText(pinned).Trim();
+      }
+      if(!String.IsNullOrEmpty(id)){
+        if(!Regex.IsMatch(id,"\\A[a-f0-9]{32}\\z"))throw new Exception("Invalid startup record / 启动记录编号无效");
+        CheckFile(FileFor(id),128*1024*1024);
+        Send(new{op="startup",id=id});
+        await ShowRecord(id);RefreshList(id);
+      }
+      return;
+    }
+    if(m.op=="cache"){
+      await Task.Run(()=>Worker("{\"op\":\"cache\"}"));
+      Send(new{op="cleared"});return;
+    }
     if(m.op=="exports"){
       Process.Start(new ProcessStartInfo{FileName=ExportFolder(),UseShellExecute=true});
       return;
     }
-    if(m.op=="open"){await ShowRecord(m.id);return;}
+    if(m.op=="open"){
+      FileFor(m.id);
+      string id=m.id;
+      try{
+        var request=json.Serialize(new {op="reopen",id=m.id});
+        var extra=await Task.Run(()=>Worker(request));
+        if(extra.id!=null)id=extra.id;
+      }catch(OperationCanceledException){throw;}catch(Exception){
+        Send(new{op="wallNotice"});
+      }
+      await ShowRecord(id);
+      RefreshList(id);
+      return;
+    }
     if(m.op=="pdf"){await SavePdf();return;}
-    if(m.op=="export"||m.op=="cut"){
+    if(m.op=="export"||m.op=="qualitycsv"||m.op=="cut"||m.op=="gradients"||m.op=="spatial"||m.op=="array"){
       FileFor(m.id);
       if(m.id!=activeId||m.sha256!=activeHash)throw new Exception("Reopen the correct record / 请重开目标记录");
+    }
+    if(m.op=="qualitycsv"){
+      var req=json.Serialize(new{op="qualitycsv",id=activeId,sha256=activeHash,study=m.study});
+      var r=await Task.Run(()=>Worker(req));
+      if(!Regex.IsMatch(r.name,@"^CFDLens-quality-[0-9a-f]{32}\.csv$"))throw new Exception("Bad output");
+      Send(new{op="savedFile",file=Path.Combine(ExportFolder(),r.name)});return;
     }
     if(m.op=="export"){
       using(var d=new SaveFileDialog{Filter="CFD report|*.json",FileName="CFDLens-"+m.id.Substring(0,10)+"-"+DateTime.Now.ToString("HHmmss")+".json",InitialDirectory=ExportFolder(),DefaultExt="json"}){
@@ -227,14 +329,15 @@ class Lens : Form {
      using(var d=new FolderBrowserDialog{Description="OpenFOAM case / 选择 OpenFOAM 根目录",ShowNewFolderButton=false}){
       if(d.ShowDialog(this)!=DialogResult.OK)return;paths=new[]{d.SelectedPath};
      }
-    }else if(m.op=="cut"){paths=new[]{""};}
+    }else if(m.op=="cut"||m.op=="gradients"||m.op=="spatial"||m.op=="array"){paths=new[]{""};}
     else throw new Exception("Unknown request");
     if(paths.Length>12)throw new Exception("Select up to 12 files / 一次最多 12 份");
     int i=0;string last=null;
     foreach(string p in paths){
+      if(cancelRequested)break;
       i++;Send(new {op="progress",i=i,total=paths.Length,name=Path.GetFileName(p)});
       try{
-       var job=m.op=="cut"?json.Serialize(new {op="cut",id=m.id,sha256=activeHash,axis=m.axis,coord=m.coord,normal=m.normal}):json.Serialize(new {op="analyze",path=p});
+       var job=(m.op=="cut"||m.op=="gradients"||m.op=="spatial"||m.op=="array")?json.Serialize(new {op=m.op,id=m.id,sha256=activeHash,axis=m.axis,coord=m.coord,normal=m.normal,study=m.study}):json.Serialize(new {op="analyze",path=p});
        var r=await Task.Run(()=>Worker(job));
        await ShowRecord(r.id);last=r.id;
       }catch(Exception ex){Send(new{op="error",reason=Path.GetFileName(p)+" "+ex.Message});}

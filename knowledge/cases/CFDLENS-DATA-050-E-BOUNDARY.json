@@ -1,0 +1,80 @@
+{
+  "case_id": "CFDLENS-DATA-050-E-BOUNDARY",
+  "version": "1.0.0",
+  "title": "不同网格按原单元号直接配对 · 边界",
+  "category": "DATA",
+  "domain": "数据治理",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-data",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-data",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 50",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-DATA-050-E-BOUNDARY.json",
+      "sha256": "4839a257df6d8e876e0075e269f11ae8b5b8c92dfe86b70168a2976be7a786e6",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "阈值等号或低幅静态边界条件。"
+  ],
+  "expected_behavior": "不应触发「不同网格按原单元号直接配对」",
+  "actual_behavior": "阈值等号或低幅静态边界条件。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "已核实物理测孔可在不同网格上分别插值",
+    "文件截断或上游格式变化"
+  ],
+  "corrective_actions": [
+    "核实原件摘要与字段定义，保留原始行号。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "comparison"
+  ],
+  "diagnostic_rules": [
+    "DATA.MESH"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "DATA.MESH"
+  ],
+  "applicable_scope": "数据治理 · 不同网格按原单元号直接配对",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "4839a257df6d8e876e0075e269f11ae8b5b8c92dfe86b70168a2976be7a786e6",
+  "regression_test_id": "REG-DATA-050-E-BOUNDARY",
+  "family": "analytic-data",
+  "group": "dev-DATA-constructed",
+  "partition": "development",
+  "role": "boundary",
+  "target": "DATA.MESH",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "integrity"
+}

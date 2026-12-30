@@ -1,0 +1,80 @@
+{
+  "case_id": "CFDLENS-SHOCK-034-E-BOUNDARY",
+  "version": "1.0.0",
+  "title": "多保存步候选位置变化 · 边界",
+  "category": "SHOCK",
+  "domain": "可压缩外流",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-shock",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-shock",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 34",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-SHOCK-034-E-BOUNDARY.json",
+      "sha256": "efeae008c4c8b3eb61c1233a934f13800f46ef5ef8c912051ff3d7b0d6e7ed24",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "阈值等号或低幅静态边界条件。"
+  ],
+  "expected_behavior": "不应触发「多保存步候选位置变化」",
+  "actual_behavior": "阈值等号或低幅静态边界条件。",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "单个保存步无法判断位置变化",
+    "离散振荡、驻点、采样稀疏或其他非连续信号"
+  ],
+  "corrective_actions": [
+    "对照同站上下游状态、密度与速度，核对原始剖面。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "snapshots"
+  ],
+  "diagnostic_rules": [
+    "SHOCK.MOTION"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "SHOCK.MOTION"
+  ],
+  "applicable_scope": "可压缩外流 · 多保存步候选位置变化",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "efeae008c4c8b3eb61c1233a934f13800f46ef5ef8c912051ff3d7b0d6e7ed24",
+  "regression_test_id": "REG-SHOCK-034-E-BOUNDARY",
+  "family": "analytic-shock",
+  "group": "dev-SHOCK-constructed",
+  "partition": "development",
+  "role": "boundary",
+  "target": "SHOCK.MOTION",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "pattern"
+}

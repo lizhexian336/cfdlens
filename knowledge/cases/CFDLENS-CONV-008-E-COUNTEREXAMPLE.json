@@ -1,0 +1,81 @@
+{
+  "case_id": "CFDLENS-CONV-008-E-COUNTEREXAMPLE",
+  "version": "1.0.0",
+  "title": "必要方程未记录 · 反例",
+  "category": "CONV",
+  "domain": "外流载荷与方程",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-conv",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-conv",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 8",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-CONV-008-E-COUNTEREXAMPLE.json",
+      "sha256": "3e5f682e62699632d3d86a33c8971bc7efafa83d24be7e13615d4063772bcf7e",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "等温模型未启用能量方程"
+  ],
+  "expected_behavior": "不应触发「必要方程未记录」",
+  "actual_behavior": "等温模型未启用能量方程",
+  "possible_causes": [],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "等温模型未启用能量方程",
+    "采样间隔、起始段或残差尺度不同"
+  ],
+  "corrective_actions": [
+    "逐段核对监视器，分开比较载荷和方程。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "review.requiredEquations",
+    "history.equations"
+  ],
+  "diagnostic_rules": [
+    "CONV.EQUATIONS"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "CONV.EQUATIONS"
+  ],
+  "applicable_scope": "外流载荷与方程 · 必要方程未记录",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "3e5f682e62699632d3d86a33c8971bc7efafa83d24be7e13615d4063772bcf7e",
+  "regression_test_id": "REG-CONV-008-E-COUNTEREXAMPLE",
+  "family": "analytic-conv",
+  "group": "dev-CONV-constructed",
+  "partition": "development",
+  "role": "counterexample",
+  "target": "CONV.EQUATIONS",
+  "label": "negative",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

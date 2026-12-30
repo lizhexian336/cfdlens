@@ -1,4 +1,23 @@
+## 0.4.0 Aero · local engineering build
+
+- Added evidence-based monitor qualification for empty continua and identical duplicate projections, immutable local extensions and read-only large-field processing.
+- Added verified 3D fields, mesh queries and fluid trajectories, matched pressure stations and aerodynamic polars.
+- Added connected duct sections, isolated rotor review and offline Word, PDF, HTML and project export.
+- See [the methods](docs/ARCHITECTURE.md) and [limits](docs/VALIDATION_LIMITS.md). No release or deployment was performed.
+
+---
+
 # Release notes
+
+## Web and Desktop 0.3.0-r2
+
+- Recover eligible STAR 2510 histories through a single confirmed `LatestMeshProxyRepresentation` link, including supported Chinese parameter references. Separate missing, excluded, unresolved and unpaired histories. Reopen previously excluded native records without overwriting them.
+- Inspect synchronized lift, drag, pitch and drag components by iteration. Verify report projections, residual factors, identities and samples independently of the surface viewer. See [STAR monitors](STAR-MONITORS.md).
+
+- Connect measured or explicitly reconstructed Y⁺ to the existing mesh worksheet. Screen by wall group, distinguish connected patches from isolated points and mark their boundary on the saved 3D wall.
+- Preserve the nominal height for a controlled comparison. Show height, count and rate constraints on local trials. Withhold unverified designs. Export a per-face CSV, JSON and a calculation report.
+- Reopen eligible previous desktop histories as separate verified supplements. Unavailable or ambiguous evidence stays missing.
+- Import a generic SI wall table from other solvers. See [wall feedback](WALL-FEEDBACK.md).
 
 ## Web and Desktop 0.3.0
 

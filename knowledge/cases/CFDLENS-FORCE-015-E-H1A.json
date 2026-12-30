@@ -1,0 +1,90 @@
+{
+  "case_id": "CFDLENS-FORCE-015-E-H1A",
+  "version": "1.0.0",
+  "title": "报告轴与受力方向不符 · 故障",
+  "category": "FORCE",
+  "domain": "气动力与报告定义",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-race-body",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "alpha": {
+      "value": 0,
+      "unit": "deg",
+      "from": "Reserved analytical specification H1"
+    }
+  },
+  "mesh_information": {
+    "id": "H1-race-body-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-FORCE-015-E-H1A.json",
+      "sha256": "a1db64140ffb066d81567b10dca71683346e261775cd21151cfe18ddaa6cafce",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立解析输入中有预先指定的特征。"
+  ],
+  "expected_behavior": "阻力轴不沿来流或升力不垂直",
+  "actual_behavior": "独立解析输入中有预先指定的特征。",
+  "possible_causes": [
+    "选面、物理分项或参考量不一致"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "坐标旋转后力轴和来流一起变换",
+    "附加力项、单位或采样时间不同"
+  ],
+  "corrective_actions": [
+    "检查报告对象与受力方向，同一时间重算各分量。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "axes.flow",
+    "axes.drag",
+    "axes.lift"
+  ],
+  "diagnostic_rules": [
+    "FORCE.DIRECTION"
+  ],
+  "expected_findings": [
+    "FORCE.DIRECTION"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "气动力与报告定义 · 报告轴与受力方向不符",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "a1db64140ffb066d81567b10dca71683346e261775cd21151cfe18ddaa6cafce",
+  "regression_test_id": "REG-FORCE-015-E-H1A",
+  "family": "reserve-race-body",
+  "group": "holdout-race-body",
+  "partition": "holdout",
+  "role": "fault",
+  "target": "FORCE.DIRECTION",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "solver": "Analytical input",
+    "version": null,
+    "kind": "synthetic",
+    "id": "lab-DATA-47-fault"
+  },
+  "geometry": {
+    "id": "illustration-data",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {},
+  "mesh": {
+    "id": "illustrative-data",
+    "dimension": 3
+  },
+  "boundaries": [],
+  "trace": [
+    "Constructed signal; no solver run."
+  ],
+  "review": {},
+  "history": {
+    "index": "iteration",
+    "iteration": [
+      1,
+      2,
+      3,
+      3,
+      4,
+      5
+    ],
+    "cl": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "cd": [
+      0.03,
+      0.03,
+      0.03,
+      0.03,
+      0.03,
+      0.03
+    ],
+    "cdp": [
+      0.021,
+      0.021,
+      0.021,
+      0.021,
+      0.021,
+      0.021
+    ],
+    "cdf": [
+      0.009,
+      0.009,
+      0.009,
+      0.009,
+      0.009,
+      0.009
+    ],
+    "equations": [
+      {
+        "name": "continuity",
+        "kind": "normalized",
+        "values": [
+          0.00030000000000000003,
+          0.00028333333333333335,
+          0.0002666666666666667,
+          0.00025,
+          0.00023333333333333336,
+          0.00021666666666666668
+        ]
+      }
+    ],
+    "segments": [
+      0
+    ]
+  }
+}

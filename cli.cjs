@@ -6,6 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const R=global.CFDReview=require('./review.js');
 require('./io.js');
 const D=require('./diagnostics.js');
+const W=require('./wall-feedback.js');
 const args=process.argv.slice(2);
 const lang=args.includes('--zh')?'zh':'en',T=(en,zh)=>lang==='zh'?zh:en;
 const files=args.filter(x=>!['--log','--zh','--batch'].includes(x));
@@ -36,11 +37,18 @@ async function processInput(file){
       data={family:'OpenFOAM',foamLog:await CFDInput.logInput(buf)};
     }else if(json){
       data=await CFDInput.report(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf)));
-    }else data={...R.parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(buf)),family:'CSV'};
+    }else{
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(buf);
+      data=W.isWallCSV(text)?W.readCSV(text,base,identity):{...R.parseCSV(text),family:'CSV'};
+    }
     const s=data.values?R.summarize(data):null;
     const diagnosis=D.diagnose(data,lang);
     const monitorStatus=s?([s.loads,s.res].includes('fail')?'fail':[s.loads,s.res].includes('missing')?'missing':'pass'):'not_applicable';
     let status=statusFor(s,diagnosis);
+    if(data.wallTable){
+      const w=diagnosis.wallFeedback,x=w?.selected;
+      status=!w||w.invalid||w.valid<w.flagged||x&&x.trial?.status!=='calculated'?'missing':'review';
+    }
     if(json&&status==='pass'&&(data.recordIncomplete||data.unverifiedChecks?.length||data.recordWarning))
       status=data.recordWarning?'review':'missing';
     return {schema:data.family==='CSV'?'CFDLens.Monitors/1':'CFDLens.Audit/1',input:base,sha256:identity,format:data.family,

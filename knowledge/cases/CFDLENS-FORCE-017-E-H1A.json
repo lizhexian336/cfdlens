@@ -1,0 +1,83 @@
+{
+  "case_id": "CFDLENS-FORCE-017-E-H1A",
+  "version": "1.0.0",
+  "title": "选面范围与半全模型口径不符 · 故障",
+  "category": "FORCE",
+  "domain": "气动力与报告定义",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-race-body",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "H1-race-body-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-FORCE-017-E-H1A.json",
+      "sha256": "7fc7eb77fd9026c09a8e2cfe46a1d6bf6c8c2100ad60bd9a9760de1378aca632",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立解析输入中有预先指定的特征。"
+  ],
+  "expected_behavior": "未补偿的半模载荷用了全模面积",
+  "actual_behavior": "独立解析输入中有预先指定的特征。",
+  "possible_causes": [
+    "选面、物理分项或参考量不一致"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "显式精确的面积或载荷补偿",
+    "附加力项、单位或采样时间不同"
+  ],
+  "corrective_actions": [
+    "检查报告对象与受力方向，同一时间重算各分量。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "geometry.extent",
+    "reference.basis"
+  ],
+  "diagnostic_rules": [
+    "FORCE.EXTENT"
+  ],
+  "expected_findings": [
+    "FORCE.EXTENT"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "气动力与报告定义 · 选面范围与半全模型口径不符",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "7fc7eb77fd9026c09a8e2cfe46a1d6bf6c8c2100ad60bd9a9760de1378aca632",
+  "regression_test_id": "REG-FORCE-017-E-H1A",
+  "family": "reserve-race-body",
+  "group": "holdout-race-body",
+  "partition": "holdout",
+  "role": "fault",
+  "target": "FORCE.EXTENT",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

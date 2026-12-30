@@ -1,0 +1,48 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "solver": "Analytical input",
+    "version": null,
+    "kind": "synthetic",
+    "id": "lab-THERMAL-43-boundary"
+  },
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {
+    "gauge": {
+      "value": -25,
+      "unit": "Pa",
+      "from": "specified fixture"
+    },
+    "datum": {
+      "value": 101.325,
+      "unit": "kPa",
+      "from": "specified fixture"
+    },
+    "pressure": {
+      "value": 101300,
+      "unit": "Pa",
+      "from": "specified fixture"
+    }
+  },
+  "mesh": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "boundaries": [],
+  "trace": [
+    "Constructed signal; no solver run."
+  ],
+  "review": {},
+  "reference": {
+    "pressureDatum": "static"
+  }
+}

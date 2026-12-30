@@ -1,0 +1,70 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "solver": "Analytical input",
+    "version": null,
+    "kind": "synthetic",
+    "id": "lab-MESH-27-control"
+  },
+  "geometry": {
+    "id": "illustration-mesh",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {},
+  "mesh": {
+    "id": "illustrative-mesh",
+    "dimension": 3
+  },
+  "boundaries": [],
+  "trace": [
+    "Constructed signal; no solver run."
+  ],
+  "review": {},
+  "gridStudy": {
+    "required": true,
+    "dimension": 3,
+    "observable": "CD",
+    "systematic": true,
+    "levels": [
+      {
+        "cells": 1000,
+        "id": "g-1000",
+        "geometry": "common",
+        "family": "global",
+        "global": true,
+        "value": 0.08,
+        "caseKey": "same",
+        "model": "A",
+        "converged": true
+      },
+      {
+        "cells": 8000,
+        "id": "g-8000",
+        "geometry": "common",
+        "family": "global",
+        "global": true,
+        "value": 0.05,
+        "caseKey": "same",
+        "model": "A",
+        "converged": true
+      },
+      {
+        "cells": 64000,
+        "id": "g-64000",
+        "geometry": "common",
+        "family": "global",
+        "global": true,
+        "value": 0.0425,
+        "caseKey": "same",
+        "model": "A",
+        "converged": true
+      }
+    ]
+  }
+}

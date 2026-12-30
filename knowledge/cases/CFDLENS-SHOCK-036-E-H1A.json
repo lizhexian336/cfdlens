@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-SHOCK-036-E-H1A",
+  "version": "1.0.0",
+  "title": "前缘驻点压升干扰 · 故障",
+  "category": "SHOCK",
+  "domain": "可压缩外流",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-swept-span",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "H1-swept-span-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-SHOCK-036-E-H1A.json",
+      "sha256": "44a963592f55383d59e7821409b9294057096732d27137cb480f713cb9419e0e",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立解析输入中有预先指定的特征。"
+  ],
+  "expected_behavior": "受前缘保护区限制的压升",
+  "actual_behavior": "独立解析输入中有预先指定的特征。",
+  "possible_causes": [
+    "局部可压缩效应或压力恢复"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "前缘以外的压力恢复另行核查",
+    "离散振荡、驻点、采样稀疏或其他非连续信号"
+  ],
+  "corrective_actions": [
+    "对照同站上下游状态、密度与速度，核对原始剖面。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "signals"
+  ],
+  "diagnostic_rules": [
+    "SHOCK.STAGNATION"
+  ],
+  "expected_findings": [
+    "SHOCK.STAGNATION"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "可压缩外流 · 前缘驻点压升干扰",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "44a963592f55383d59e7821409b9294057096732d27137cb480f713cb9419e0e",
+  "regression_test_id": "REG-SHOCK-036-E-H1A",
+  "family": "reserve-swept-span",
+  "group": "holdout-swept-span",
+  "partition": "holdout",
+  "role": "fault",
+  "target": "SHOCK.STAGNATION",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "pattern"
+}

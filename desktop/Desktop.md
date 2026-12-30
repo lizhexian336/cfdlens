@@ -1,8 +1,10 @@
-# CFDLens Desktop 0.3.0 · Windows x64
+# CFDLens Desktop 0.4.0 · Windows x64
 
 [中文说明](#中文说明) · [English](#english) · [Releases](https://github.com/lizhexian336/cfdlens/releases) · [Methods](https://github.com/lizhexian336/cfdlens/blob/main/MESH.md)
 
 ## 中文说明
+
+**已有曲线却显示零步时**，在历史列表中选中原案例，点击“重开记录”。对原先因表征等问题排除监视器且原件未变的记录，软件会建立单独的复核记录。若原件已移动，请通过“一键工程分析”重新选取 SIM。打开“自动诊断 → STAR 监视器历史”，逐步核对 CL、CD、Cm 和分项，展开“排除原因与恢复方法”。存档时间序列、收敛筛查和独立积分分开判断。
 
 1. 将 ZIP 完整解压到单独、可写的文件夹，或使用自解压版选择目标位置。双击 **CFDLens.exe**。默认中文，右上角可切换语言。电脑需要 Microsoft Edge WebView2 Runtime 和 .NET Framework 4.8，不必另装 Python、STAR-CCM+ 或模型客户端。这个便携包没有代码签名，下载后请核对发行页的 SHA-256。
 2. **网格设计** 支持无案例离线计算。第一次打开可查看 DLR-F6 验算例。点击“新建”后填已知量、目标 Y⁺ 与局部长度，复核首层中心距和完整厚度，再选 A–D 四个方案。需要恰好满足目标总厚度时，用“限 r · 最少层数”。“复制 STAR-CCM+ 建议参数”只复制填写清单，不会向原工程写入设置。
@@ -12,11 +14,19 @@
 6. 对可读取的体场选择 X、Y、Z 或斜切。位置用米，法向量用英文逗号分隔。也可选“随机位置”再点 **重新取面**。新截面另存记录，仍需原档及关联文件保持可读且未变。空平面、场缺失或内存不足时可先看既有记录。
 7. **导出目录** 指向程序旁的 LocalData/Exports。网页、场值 CSV 和网格计算单会带时间戳另存。完整报告 JSON 和 PDF 由系统对话框另选新文件。计算单 JSON 只恢复设计输入。重新核对三维场须打开完整报告。复核摘要 JSON 不能代替它。
 
+### Y⁺ 诊断联动
+
+检测到可核实壁面场后，点“查看反算”。默认目标 1、范围 0–1.2、中心占比 0.5、最大增长率 1.2 是可更改的试算值。核实模型和总厚度后，点“联动网格设计”。B 保留名义首层，C 做局部试算，D 仅对照单点。若相邻单元没有唯一对面，先检查铺层，不要直接按峰值修改全局。旧历史补读只在原档匹配时另存一条 Y⁺ 记录。窗口中的工程状态与调整后的设计假设分开。
+
 ### 复杂几何
 
 打开 **壁面分区设计**。可直接采用已选壁面组，也能用整机、车辆、内流道模板添加区域名称。只在有物理依据时填写局部发展长度或采用相同的 x。各区可以单独指定速度、剪应力、首层和总厚度。已核实的原始 Wall Y⁺ 可按面组返回云图定位。实际网格由原前处理软件的核心体网格与棱柱层控制生成，CFDLens 不要求手工绘制 O 型或 C 型拓扑。
 
 ## English
+
+**If saved curves previously showed zero paired steps**, select the old entry and click Reopen. Eligible excluded results are re-read from the original unchanged SIM into a separate entry. If the source moved, use Analyze CFD case to select the SIM. See Automatic diagnosis → STAR monitor history for individual values, mesh ownership and recovery steps. Pairing alone cannot prove convergence.
+
+Select **Inspect sizing** to review local Wall Y⁺. Verify the design band and the geometry. Use **Compare in Mesh design** for conditional near-wall settings. Reopening a compatible earlier record can add a separate Y⁺ copy if the source SIM still matches. The original record is retained.
 
 1. Extract all files into a new writable folder. Open **CFDLens.exe** and choose **English**. This unsigned, portable package needs Microsoft Edge WebView2 Runtime and .NET Framework 4.8. Verify the download against the release SHA-256 file. The Python runtime is included.
 2. Select **Mesh design** to work offline without a case. The DLR-F6 calculation is an editable example. Choose **New worksheet**, enter independent conditions, select the wall model and distinguish the centre distance from the full first height. Compare four plans, adjust the guides and export the input worksheet, complete layer CSV or HTML calculation. Copied STAR settings require manual verification.

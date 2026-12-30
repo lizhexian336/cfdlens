@@ -1,0 +1,83 @@
+{
+  "case_id": "CFDLENS-CONV-005-E-MISSING",
+  "version": "1.0.0",
+  "title": "残差在限值以上停滞 · 缺证",
+  "category": "CONV",
+  "domain": "外流载荷与方程",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-conv",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-conv",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 5",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-CONV-005-E-MISSING.json",
+      "sha256": "d5679646c0a0e7f925c397fcf5412911b4f492ced7e0dc4dc20b2cde4f279500",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "移除判断所需的证据，其他信息不得代替。"
+  ],
+  "expected_behavior": "保留证据缺口，禁止作肯定或否定判断",
+  "actual_behavior": "移除判断所需的证据，其他信息不得代替。",
+  "possible_causes": [
+    "迭代窗口尚有未衰减分量"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "限值内平台不触发停滞风险",
+    "采样间隔、起始段或残差尺度不同"
+  ],
+  "corrective_actions": [
+    "逐段核对监视器，分开比较载荷和方程。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.equations",
+    "review.residualLimit"
+  ],
+  "diagnostic_rules": [
+    "CONV.STALLED"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "CONV.STALLED"
+  ],
+  "applicable_scope": "外流载荷与方程 · 残差在限值以上停滞",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "d5679646c0a0e7f925c397fcf5412911b4f492ced7e0dc4dc20b2cde4f279500",
+  "regression_test_id": "REG-CONV-005-E-MISSING",
+  "family": "analytic-conv",
+  "group": "dev-CONV-constructed",
+  "partition": "development",
+  "role": "missing",
+  "target": "CONV.STALLED",
+  "label": "abstain",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

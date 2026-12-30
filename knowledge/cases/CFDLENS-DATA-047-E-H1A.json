@@ -1,0 +1,82 @@
+{
+  "case_id": "CFDLENS-DATA-047-E-H1A",
+  "version": "1.0.0",
+  "title": "重复保存步 · 故障",
+  "category": "DATA",
+  "domain": "数据治理",
+  "solver": "Manufactured profiles H1",
+  "solver_version": null,
+  "geometry": {
+    "id": "H1-replay",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "H1-replay-coarse",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/reserved.cjs · H1",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-DATA-047-E-H1A.json",
+      "sha256": "c28bbfde67971df06cfc06871763677f75692e5d579bb6703d4aa252aced908d",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "独立解析输入中有预先指定的特征。"
+  ],
+  "expected_behavior": "同一运行段内出现重复索引",
+  "actual_behavior": "独立解析输入中有预先指定的特征。",
+  "possible_causes": [
+    "不同采样段、存储键或单位混用"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "重启交叠需要单独归段",
+    "文件截断或上游格式变化"
+  ],
+  "corrective_actions": [
+    "核实原件摘要与字段定义，保留原始行号。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.iteration"
+  ],
+  "diagnostic_rules": [
+    "DATA.DUPLICATE"
+  ],
+  "expected_findings": [
+    "DATA.DUPLICATE"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "数据治理 · 重复保存步",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "c28bbfde67971df06cfc06871763677f75692e5d579bb6703d4aa252aced908d",
+  "regression_test_id": "REG-DATA-047-E-H1A",
+  "family": "reserve-replay",
+  "group": "holdout-replay",
+  "partition": "holdout",
+  "role": "fault",
+  "target": "DATA.DUPLICATE",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "integrity"
+}

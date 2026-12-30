@@ -1,0 +1,70 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "id": "H1-cascade-27-0",
+    "kind": "synthetic",
+    "solver": "Manufactured profiles H1",
+    "version": null
+  },
+  "geometry": {
+    "id": "H1-cascade",
+    "extent": "full",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "H1-model",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {},
+  "mesh": {
+    "id": "H1-cascade-coarse",
+    "dimension": 3
+  },
+  "review": {},
+  "boundaries": [],
+  "trace": [
+    "Analytical reserved group H1"
+  ],
+  "gridStudy": {
+    "required": true,
+    "dimension": 2,
+    "systematic": true,
+    "observable": "loss",
+    "levels": [
+      {
+        "id": "r0",
+        "geometry": "D",
+        "family": "structured",
+        "model": "X",
+        "caseKey": "K",
+        "converged": true,
+        "global": true,
+        "cells": 6400,
+        "value": 5
+      },
+      {
+        "id": "r1",
+        "geometry": "D",
+        "family": "structured",
+        "model": "X",
+        "caseKey": "K",
+        "converged": true,
+        "global": true,
+        "cells": 25600,
+        "value": 4
+      },
+      {
+        "id": "r2",
+        "geometry": "D",
+        "family": "structured",
+        "model": "X",
+        "caseKey": "K",
+        "converged": true,
+        "global": true,
+        "cells": 102400,
+        "value": 3.75
+      }
+    ]
+  }
+}

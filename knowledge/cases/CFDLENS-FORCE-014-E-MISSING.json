@@ -1,0 +1,84 @@
+{
+  "case_id": "CFDLENS-FORCE-014-E-MISSING",
+  "version": "1.0.0",
+  "title": "总阻力与阻力分项不闭合 · 缺证",
+  "category": "FORCE",
+  "domain": "气动力与报告定义",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-force",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {},
+  "mesh_information": {
+    "id": "illustrative-force",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 14",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-FORCE-014-E-MISSING.json",
+      "sha256": "ebbd136a900401679ebc8aa7ec590a6b286cf4248ffe019d3ef26707b3df9c99",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "移除判断所需的证据，其他信息不得代替。"
+  ],
+  "expected_behavior": "保留证据缺口，禁止作肯定或否定判断",
+  "actual_behavior": "移除判断所需的证据，其他信息不得代替。",
+  "possible_causes": [
+    "选面、物理分项或参考量不一致"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "有符号负分项可以完全闭合",
+    "附加力项、单位或采样时间不同"
+  ],
+  "corrective_actions": [
+    "检查报告对象与受力方向，同一时间重算各分量。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "history.cd",
+    "history.cdp",
+    "history.cdf"
+  ],
+  "diagnostic_rules": [
+    "FORCE.CLOSURE"
+  ],
+  "expected_findings": [],
+  "forbidden_findings": [
+    "FORCE.CLOSURE"
+  ],
+  "applicable_scope": "气动力与报告定义 · 总阻力与阻力分项不闭合",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "ebbd136a900401679ebc8aa7ec590a6b286cf4248ffe019d3ef26707b3df9c99",
+  "regression_test_id": "REG-FORCE-014-E-MISSING",
+  "family": "analytic-force",
+  "group": "dev-FORCE-constructed",
+  "partition": "development",
+  "role": "missing",
+  "target": "FORCE.CLOSURE",
+  "label": "abstain",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

@@ -1,0 +1,107 @@
+{
+  "case_id": "CFDLENS-THERMAL-042-E-FAULT",
+  "version": "1.0.0",
+  "title": "总温和静温混用 · 故障",
+  "category": "THERMAL",
+  "domain": "热力学与控制体",
+  "solver": "Analytical input",
+  "solver_version": null,
+  "geometry": {
+    "id": "illustration-thermal",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "physical_model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true,
+    "caloricallyPerfect": true
+  },
+  "boundary_conditions": [],
+  "operating_conditions": {
+    "temperature": {
+      "value": 300,
+      "unit": "K",
+      "from": "specified fixture"
+    },
+    "mach": {
+      "value": 1,
+      "unit": "1",
+      "from": "specified fixture"
+    },
+    "gamma": {
+      "value": 1.4,
+      "unit": "1",
+      "from": "specified fixture"
+    },
+    "totalTemperature": {
+      "value": 300,
+      "unit": "K",
+      "from": "specified fixture"
+    }
+  },
+  "mesh_information": {
+    "id": "illustrative-thermal",
+    "dimension": 3
+  },
+  "source_type": "E",
+  "source_reference": "verification/fixtures/development.cjs · 42",
+  "raw_evidence": [
+    {
+      "uri": "store://evidence/CFDLENS-THERMAL-042-E-FAULT.json",
+      "sha256": "316598bfcc68097a0a5f5922809363acf9faa1ed7ce77fbe21e4eb5797093290",
+      "kind": "materialized_input",
+      "locator": "$"
+    }
+  ],
+  "observed_symptoms": [
+    "定比热适用条件下不满足滞止关系"
+  ],
+  "expected_behavior": "定比热适用条件下不满足滞止关系",
+  "actual_behavior": "定比热适用条件下不满足滞止关系",
+  "possible_causes": [
+    "参考状态、边界通量或热源遗漏"
+  ],
+  "confirmed_root_cause": null,
+  "alternative_explanations": [
+    "存在额外热源或跨站比较时不能套用",
+    "存储项或能量模型改变"
+  ],
+  "corrective_actions": [
+    "核实单位和控制体，保留带符号通量并核对能量来源。"
+  ],
+  "before_after_comparison": null,
+  "required_fields": [
+    "quantities.temperature",
+    "quantities.totalTemperature",
+    "quantities.mach",
+    "quantities.gamma"
+  ],
+  "diagnostic_rules": [
+    "THERMAL.KIND"
+  ],
+  "expected_findings": [
+    "THERMAL.KIND"
+  ],
+  "forbidden_findings": [],
+  "applicable_scope": "热力学与控制体 · 总温和静温混用",
+  "limitations": [
+    "人工构造用于核对规则。未验证任何真实设计或求解器精度。"
+  ],
+  "validation_status": "REFERENCE",
+  "confidence_basis": "根据输入的解析构造和预登记的条件核对。",
+  "checksum": "316598bfcc68097a0a5f5922809363acf9faa1ed7ce77fbe21e4eb5797093290",
+  "regression_test_id": "REG-THERMAL-042-E-FAULT",
+  "family": "analytic-thermal",
+  "group": "dev-THERMAL-constructed",
+  "partition": "development",
+  "role": "fault",
+  "target": "THERMAL.KIND",
+  "label": "positive",
+  "evidence_grade": "构造可复算",
+  "cause_evidence": [],
+  "native_project": null,
+  "origin": "synthetic",
+  "injection": null,
+  "measurement": "fault"
+}

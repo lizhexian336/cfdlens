@@ -1,0 +1,52 @@
+{
+  "schema": "CFDLens.EngineeringData/1",
+  "source": {
+    "solver": "Analytical input",
+    "version": null,
+    "kind": "synthetic",
+    "id": "lab-MESH-25-fault"
+  },
+  "geometry": {
+    "id": "illustration-mesh",
+    "extent": "half",
+    "frame": "lab"
+  },
+  "model": {
+    "id": "manufactured",
+    "regime": "steady",
+    "compressible": true
+  },
+  "quantities": {},
+  "mesh": {
+    "id": "illustrative-mesh",
+    "dimension": 3,
+    "walls": [
+      {
+        "name": "body",
+        "min": 0,
+        "max": 1.2,
+        "mode": "solved",
+        "values": [
+          0.3,
+          0.55,
+          1
+        ]
+      },
+      {
+        "name": "duct",
+        "min": 30,
+        "max": 60,
+        "mode": "solved",
+        "values": [
+          45
+        ]
+      }
+    ],
+    "commonControl": true
+  },
+  "boundaries": [],
+  "trace": [
+    "Constructed signal; no solver run."
+  ],
+  "review": {}
+}
