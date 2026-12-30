@@ -168,12 +168,13 @@
    $('alert').hidden=false;
  }
  function translations(){
-   text('zipText',T('Windows setup','Windows 使用说明'));
-   text('appBenefits',T('Local preview. Use Desktop for direct SIM input or new cuts.','本地预览版。读取 SIM、重新取面请用桌面版。'));
+   text('zipText',T('Download ZIP · x64','下载桌面版 ZIP'));
+   text('appBenefits',T('Use Desktop for direct SIM input or new cuts.','读取 SIM、重新取面请用桌面版。'));
    text('helpTitle',T('Windows x64 · Offline packages','Windows 64 位 · 本地安装包'));
-   text('installNote',T('This version is local. Open CFDLens.exe in your supplied folder, or extract the separate ZIP into a writable directory. Use Analyze CFD case. Requires WebView2 and .NET Framework 4.8. Verify the supplied SHA-256. The build is unsigned.','本地版本未发布。直接打开交付文件夹中的 CFDLens.exe，或将配套 ZIP 解压到可写目录。点「一键工程分析」选择 SIM。需要 WebView2 和 .NET Framework 4.8。此构建未签名，请核对随附 SHA-256。'));
+   text('installNote',T('Extract the ZIP into a writable folder, then open CFDLens.exe. Use Analyze CFD case. Requires WebView2 and .NET Framework 4.8. Verify the supplied SHA-256. The build is unsigned.','下载 ZIP 并完整解压到可写目录，打开 CFDLens.exe。点「一键工程分析」选择 SIM。需要 WebView2 和 .NET Framework 4.8。此构建未签名，请核对随附 SHA-256。'));
    text('simLink',T('Opening SIM files on Windows','Windows 如何打开 SIM'));
-   for(const k of ['getZip','simLink'])$(k).onclick=()=>{$('openDialog').close();$('getHelp').open=true};
+   text('moreDesktop',T('Release notes','版本说明'));
+   $('simLink').onclick=()=>{$('openDialog').close();$('getHelp').open=true};
 
    document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.4.0 · Aero · Review CFD results','CFDLens Web 0.4.0 · Aero · 流场复核台');
    for(const [id,v] of Object.entries(strings))text(id,T(...v));

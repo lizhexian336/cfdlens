@@ -1,3 +1,13 @@
-# CFDLens Desktop 0.4.0 Aero · source preview
+# CFDLens Desktop 0.4.0 Aero
 
-Windows x64. Offline review, local simulation archives, three-dimensional post-processing, registered station comparisons, portable reports and project reopening. See [the guide](START-AERO.md) for operating limits.
+[中文入门](https://github.com/lizhexian336/cfdlens/blob/v0.4.0/desktop/START-AERO.md) · [Online demo](https://lizhexian336.github.io/cfdlens/?lang=zh) · [中文操作视频](https://github.com/lizhexian336/cfdlens/raw/v0.4.0/docs/CFDLens-Aero-tour-zh.mp4)
+
+Windows x64 用户请下载 **CFDLens-Desktop-0.4.0-win-x64.zip**，完整解压至可写目录后启动 CFDLens.exe。也可使用 Extract.exe 自解压。需要 WebView2 和 .NET Framework 4.8。文件未签名，请核对 SHA256SUMS.txt。
+
+新增航空后处理、截面比较、阻力分量回放与工程证据导出。公开验证库含 362 个构造测试和 1 个公开数值例题。读取 SIM、体场和进气道分析需兼容的本地数据，不提供私人 SIM 或风洞原件。
+
+## Windows x64
+
+Extract the full desktop ZIP into a writable folder and run CFDLens.exe. The alternative Extract.exe is self-extracting. Requires WebView2 and .NET Framework 4.8. Unsigned build. Check SHA256SUMS.txt before use.
+
+Inspect surfaces and sections, compare registered stations, replay signed drag components and export engineering reports. Volume and duct tools require compatible local evidence. The public test library contains 362 constructed inputs and one published numerical reference.

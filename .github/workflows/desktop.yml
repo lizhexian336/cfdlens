@@ -26,6 +26,8 @@ jobs:
           node-version: '24'
       - name: Test browser and build desktop
         run: |
+          node tests/flight.cjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/run.cjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -I -B -X utf8 tests/mesh_native.py
@@ -45,5 +47,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = (Get-Content desktop/VERSION -Raw).Trim()
-          if ($v -ne '0.3.0') { throw 'Unexpected version' }
-          gh release create "v$v" packages/CFDLens-Desktop-0.3.0-win-x64.zip packages/CFDLens-Desktop-0.3.0-win-x64-Extract.exe packages/SHA256SUMS.txt --title "CFDLens Desktop v$v for Windows x64" --target "$env:GITHUB_SHA" --notes-file desktop/Release.md --latest
+          if ($v -ne '0.4.0') { throw 'Unexpected version' }
+          gh release create "v$v" packages/CFDLens-Desktop-0.4.0-win-x64.zip packages/CFDLens-Desktop-0.4.0-win-x64-Extract.exe packages/SHA256SUMS.txt --title "CFDLens Desktop v$v for Windows x64" --target "$env:GITHUB_SHA" --notes-file desktop/Release.md --latest
