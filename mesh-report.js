@@ -31,7 +31,7 @@
    model:['Growth law','增长模式'],name:['Plan','方案']
  };
  const types={native:['Read from SIM','原生读取'],derived:['From stored properties','由原生参数推得'],archive:['Saved reference','存档参考量'],user:['User input','用户输入'],
-   preset:['Example input','示例给定'],default:['Default','默认值'],solved:['Solved wall field','求解后壁面场'],calculated:['Calculated','理论计算'],
+   preset:['Example input','示例给定'],default:['Default','默认值'],solved:['Solved wall field','求解后壁面场'],calculated:['Calculated','理论计算'],trial:['Y⁺ trial','Y⁺ 联动'],
    missing:['Missing','缺失'],imported:['Imported worksheet','计算单输入'],referenced:['Reference adopted','确认采用的参考量'],selected:['Selected surface count','选定壁面计数']};
  const names={geometric:['Geometric progression','几何级数'],tanh:['Hyperbolic tangent','双曲正切'],unknown:['Not identified','未识别'],stretch:['Stretch factor','拉伸系数'],wall:['Wall thickness','近壁层厚度'],
    ratio:['Thickness ratio','厚度比'],gas:['Ideal gas','理想气体'],fixed:['Constant density','定密度'],constant:['Constant μ','常动力黏度'],
@@ -105,6 +105,8 @@
    const {t}=text(d.language),m=d.inputs.archive;
    if(!m)return [t('No native controls or solved Wall Y⁺ attached.','未关联原生设置与求解后 Wall Y⁺ 分布。')];
    const tags=new Set(m.notes||[]),v=[];
+   if(m.state==='table')return [t('This table contains '+m.rowCount+' input rows. Its wall coverage and topology have not been verified. Set meshed face counts separately.',
+     '壁面 CSV 共 '+m.rowCount+' 行，未核实壁面覆盖范围或拓扑。铺层面数需另行输入。')];
    if(m.state==='legacy')v.push(t('This earlier archive contains no independent mesh settings.','旧版记录未保存可独立核对的网格设置。'));
    if(m.state==='unsupported'||m.state==='unverified')v.push(t('Mesh settings could not be verified. Review remaining evidence separately.','网格设置未核实，其他证据请分项查看。'));
    if(!m.operation)v.push(t('No unique supported automated mesh operation was identified.','未识别到唯一且受支持的自动网格操作。'));
@@ -133,7 +135,7 @@
        t('Bins and nearest-rank percentiles use face count. The mean uses face area. The local planning value is ','分箱和最近秩分位数按面数统计，均值按面积加权。当前方案的局部预计值为 ')+num(d.plans[d.active].yPlus)+
        t('. A pointwise error requires the same location and flow state.','。计算逐点误差还需相同的位置和流动状态。')+'</p></section>':'')+
      table([t('Property','参数'),t('Case','存档值'),t('Source','来源'),t('Record','定位'),t('Current design','当前设计'),t('Change','相对存档')],sourceRows(d))+
-     '<p class="md-hash">SIM SHA-256 · '+esc(m.source)+(m.digest?'<br>Mesh SHA-256 · '+esc(m.digest):'')+(w?.fieldDigest?'<br>Wall SHA-256 · '+esc(w.fieldDigest):'')+'</p>';
+     '<p class="md-hash">'+(m.state==='table'?'CSV':'SIM')+' SHA-256 · '+esc(m.source)+(m.digest?'<br>Mesh SHA-256 · '+esc(m.digest):'')+(w?.fieldDigest?'<br>Wall SHA-256 · '+esc(w.fieldDigest):'')+'</p>';
  }
  function layers(d,i,offset=0,n=200){
    const {t}=text(d.language),p=d.plans[i];
@@ -190,13 +192,44 @@
    const out=[];
    for(const [key,obj]of [['flow',{...d.flow.inputs,...d.inputs.flow,tolerance:d.flow.tolerance}],['wall',d.inputs.wall],['resources',d.inputs.resources],['policy',d.policy],...d.inputs.plans.map(p=>[p.name,p])]){
      for(const [k,x]of Object.entries(obj)){
-       if(x==null||x===''||k==='name')continue;
+       if(x==null||x===''||k==='name'||k==='calibration'||k==='unverifiedWall')continue;
        if(D.modes[obj.solve]&&['h1','H','r','N','rMax'].includes(k)&&(!D.modes[obj.solve].includes(k)||k==='h1'&&obj.link))continue;
        const fallback=(key==='policy'||key==='flow')&&!Object.hasOwn(d.inputs[key],k);
        out.push([key,label(k),typeof x==='number'?num(x,13):display(x),M.units[k]||'1',source(fallback?'default':origin(d.inputs,key,k))]);
      }
    }
    return out;
+ }
+ function feedbackBlock(d){
+   const s=d.inputs.feedback;
+   if(!s?.selected)return '';
+   const {t}=text(d.language),q=s.selected,p=q.patchLimit,m=q.solved.local,c=s.config;
+   const engine=node?require('./wall-feedback.js'):root.CFDWallFeedback;
+   const tips=engine.describe(q,c,d.language);
+   const unit=(v,u)=>Number.isFinite(v)?num(v,10)+' '+u:'—';
+   const h=(v)=>v>0?unit(v*1e6,'μm'):'—';
+   const detail=[];
+   detail.push([t('Surface group and stored face','面组与存档面号'),q.name+' / '+q.face],
+     [t('Original Y⁺ / target','原值 / 试算目标'),num(q.yplus)+' / '+num(c.target)],
+     [t('Trial band / fraction / cap','试算区间 / 中心占比 / 上限'),'['+c.lower+', '+c.upper+'] / '+c.fraction+' / '+c.rMax],
+     [t('Flagged / total','范围外 / 所选面数'),s.flagged+' / '+s.count],
+     [t('Selected group / connected patch','本组超限 / 所在连通片'),q.groupFlagged+' / '+(q.patchCount??'—')],
+     [t('Owner / stored wall distance','相邻单元 / 原档壁距'),(q.owner??'—')+' / '+unit(q.distance,'m')],
+     [t('Owner density / friction velocity / viscosity','相邻密度 / 摩擦速度 / 黏度'),unit(q.ownerRho,'kg/m³')+' / '+unit(q.ustar,'m/s')+' / '+unit(q.ownerMu,'Pa·s')],
+     [t('Shape / normal centroid projection','形状 / 形心法向投影'),(q.geometry?.shape||'—')+' / '+unit(q.geometry?.centroid_normal_m,'m')],
+     [t('Pointwise y / h₁','单点中心距 / 完整首层'),h(m.centre)+' / '+h(m.h1)],
+     [t('Height from wall shear','壁面剪切估算首层'),h(m.shearHeight)],
+     [t('Patch constraint · face / h₁','连通片约束 · 面号 / 首层'),(p?.face??'—')+' / '+h(p?.h1)],
+     [t('Local estimate at the limiting face','限制面剪切估算首层'),h(p?.shearHeight)]);
+   const formulas=m.basis==='owner'?'Y⁺ = ρowner · Ustar · WallDistance / μ':m.basis==='shear'?'ℓν = μ / √(ρ |τw|)':'ℓν = d / Y⁺';
+   return '<section><h2>'+t('Diagnosis to local mesh trial','自动诊断与局部网格联动')+'</h2>'+
+     '<p>'+t('Saved source','存档依据')+' · '+esc(s.method)+' · '+esc(m.basis)+' · '+t('step','步号')+' '+esc(s.step??'—')+'</p>'+
+     '<p class="md-note">'+esc(tips.action)+'</p>'+table([t('Evidence','证据'),t('Original or reconstructed value','原值或复算值')],detail)+
+     '<p>'+esc(formulas)+' · h₁ = Y⁺target × ℓν / f = '+num(c.target)+' × '+num(1/m.scale)+' / '+num(c.fraction)+' m</p>'+
+     '<p>'+t('Reference roles when linked. A stores the original controls, B keeps h₁, C is local and D is a point reference. Any subsequent edits must be checked separately.',
+       '初始联动时 A 为原案，B 保留首层，C 为局部试算，D 为单点反算对照。后续手动修改需另查。')+'</p>'+
+     '<ol>'+tips.tasks.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ol>'+
+     '<p class="md-hash">'+esc(s.source||'')+'<br>'+esc(s.field||'')+'</p></section>';
  }
  function csv(d){
    const {t,label}=text(d.language),lines=[];
@@ -216,9 +249,14 @@
      for(const i of s.issues)row('check',k,i.code,i.severity,i.message);
    }
    for(const i of d.issues)row('check','worksheet',i.code,i.severity,i.message);
+   if(d.inputs.feedback){
+     const s=d.inputs.feedback,x=s.selected;
+     row('feedback','method','step','source','surface','group','face','Y+','target','full_point_m','limiting_face','limit_h1_m','patch_faces','needs_check');
+     row('feedback',s.method,s.step,s.source,s.field,x.name,x.face,x.yplus,s.config.target,x.solved.local.h1,x.patchLimit?.face,x.patchLimit?.h1,x.patchCount,x.requireCheck);
+   }
    if(d.inputs.archive){
      const m=d.inputs.archive;
-     row('source','SIM SHA-256',m.source,'step',m.step,'run',m.run);
+     row('source',m.state==='table'?'CSV SHA-256':'SIM SHA-256',m.source,'step',m.step,'run',m.run);
      if(m.digest)row('source','settings SHA-256',m.digest);
      for(const e of sourceRows(d))row('case',...e);
      if(m.wall){
@@ -262,7 +300,7 @@
     warnings(d.issues,d.language)+'<h2>'+t('Design comparison','方案比较')+'</h2>'+compare(d)+
     '<p>'+t('Geometric relation for layer i','第 i 层的几何关系')+'　hᵢ = h₁rⁱ⁻¹ · Hᵢ = Σⱼ₌₁ⁱ hⱼ · yᵢ = Hᵢ₋₁ + f hᵢ · f = '+num(d.wall.values.fraction)+'</p>'+
     (d.ready?'<h3>'+t('STAR-CCM+ settings for review','STAR-CCM+ 建议参数')+'</h3><pre style="white-space:pre-wrap">'+esc(D.copyText(d))+'</pre>':'<p class="md-note">'+t('No transferable geometric setting for the selected plan.','当前方案尚无可复制的几何级数设置。')+'</p>')+
-    regionReport(d)+'<h2>'+t('Case evidence','案例依据')+'</h2>'+native(d)+'<h2>'+t('Inputs and adjustable guides','输入与可调提示线')+'</h2>'+
+    feedbackBlock(d)+regionReport(d)+'<h2>'+t('Case evidence','案例依据')+'</h2>'+native(d)+'<h2>'+t('Inputs and adjustable guides','输入与可调提示线')+'</h2>'+
     table([t('Section','类别'),t('Parameter','参数'),t('Value','输入值'),t('Unit','单位'),t('Source','来源')],entries(d))+
     '<h2>'+t('Computed curves','计算曲线')+'</h2><div class="charts">'+plots.print(d,{zh,log,key:'r'})+'</div>'+parts+
     '<h2>'+t('Applicability and checks still required','适用条件与待验证项')+'</h2><ul>'+d.applicability.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
@@ -296,6 +334,7 @@
    s.wall.useL=choice(a.wall.useL,[true,false]);
    for(const [i,p]of a.plans.entries()){
      const z=s.plans[i];fill(z.name,z,p,['h1','H','N','r','rMax']);
+     if(p.calibration||p.unverifiedWall)z.unverifiedWall=true;
      z.model=choice(p.model,['geometric','tanh','unknown']);z.solve=choice(p.solve,Object.keys(D.modes));z.link=choice(p.link,[true,false]);
    }
    if(a.zones!=null){

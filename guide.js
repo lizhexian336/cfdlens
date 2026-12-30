@@ -87,6 +87,7 @@ window.CFDGuide=function({T,esc,fieldName,selectEvidence,go,save}){
  function detail(issue,print=false){
    let target='';
    if(issue.target==='peak'&&hasMap('wall'))target=T('Locate Cp peak','定位 Cp 峰值');
+   else if(issue.target==='feedback')target=T('Review local sizing','查看局部反算');
    else if(issue.target==='field'&&hasMap(issue.map))target=T('Locate ','定位 ')+fieldName(issue.field);
    else if(['loads','eq'].includes(issue.target)&&record.values)target=issue.windowSize?T('View full history','查看全程曲线'):T('Inspect final window','查看末窗曲线');
    const order=issue.causes.length?`<section class="dx-reasons"><h3>${T('Hypotheses in inspection order','可能原因与排查顺序')}</h3>
@@ -139,15 +140,74 @@ window.CFDGuide=function({T,esc,fieldName,selectEvidence,go,save}){
    for(const b of l.querySelectorAll('[data-issue]'))b.onclick=()=>{selected=+b.dataset.issue;refresh(true)};
    for(const b of l.querySelectorAll('[data-severity]'))b.onclick=()=>{filter=b.dataset.severity;list();refresh()};
  }
+ function monitorPanel(print=false){
+   const m=report.monitorHistory;
+   if(!m)return '';
+   const status=k=>({
+     absent:T('No saved history','历史不存在'),excluded:T('Excluded','已有记录被排除'),
+     representation_unverified:T('Unverified representation','表征未核实'),unpaired:T('Not paired','历史未配对'),
+     component:T('Component','分部件保留'),paired:T('Paired','已配对'),observed:T('Other report','其他报告'),
+     projection:T('Projection only','只保留投影')
+   })[k]||'—';
+   const blocked=m.inventory.filter(x=>['excluded','representation_unverified','unpaired','absent','projection'].includes(x.status));
+   const mesh=m.mesh,fmt=x=>Number.isFinite(x)?(Math.abs(x)<1e-8&&x!==0||Math.abs(x)>=1e5?x.toExponential(8):x.toFixed(9)):'—';
+   const lines=rows=>rows.map(t=>`<tr><td><b>#${t.id} ${esc(t.name)}</b><br><small>${T('Report','报告')} #${t.report} · ${esc(t.reportName)}</small></td>
+      <td>${t.samples?esc(t.start+'–'+t.end)+'<br><small>'+esc(t.samples+' / '+t.total)+'</small>':'—'}</td>
+      <td>${esc(status(t.status))}${t.reason?'<br>'+esc(t.reason):''}${t.recovery?'<div class="mh-fix">'+esc(t.recovery)+'</div>':''}</td></tr>`).join('');
+   const table=rows=>`<div class="mh-scroll"><table><thead><tr><th>${T('Monitor / report','监视器与报告')}</th>
+     <th>${T('Steps · read / saved','步号 · 已读 / 已存')}</th><th>${T('Handling and recovery','处理依据与恢复方法')}</th></tr></thead><tbody>${lines(rows)}</tbody></table></div>`;
+   const coeff={cl:'CL',cd:'CD',cm:'Cm',cdp:'CD,p',cdf:'CD,f'};
+   const detail=(title,body,expand=false)=>print?`<h3>${title}</h3>${body}`:`<details${expand?' open':''}><summary>${title}</summary>${body}</details>`;
+   const verified=mesh?`<p class="mh-link">${esc(mesh.kind)} <strong>#${mesh.reference} ${esc(mesh.name)}</strong>
+      ${mesh.kind==='LatestMeshProxyRepresentation'?' → FvRepresentation <strong>#'+mesh.representation+' '+esc(mesh.target_name)+'</strong>':''}
+      · ${mesh.cells.toLocaleString('en-US')} ${T('cells','个单元')}</p>`:'';
+   const chain=mesh?`<p>${T('Representation manager','表征管理器')} #${mesh.manager} ${mesh.source?' · '+T('Mesh source','网格来源')+' #'+mesh.source:''}</p>
+     ${mesh.sides.map(x=>`<p>${esc(x.name)} #${x.boundary_id} → FvBoundary #${x.fv_boundary_id} · FvRegion #${x.fv_region_id} · ${x.face_count.toLocaleString('en-US')} ${T('faces','个面')}</p>`).join('')}
+     <p>${T('Report references','报告参考值')}　S = ${n(m.reference.area_m2)} m²　ρ = ${n(m.reference.density_kg_m3)} kg/m³　V = ${m.reference.velocity_m_s} m/s　P = ${n(m.reference.pressure_Pa)} Pa</p>
+     <p>${T('Axis check','方向核对')}　${m.axisCheck==='flow_cross_pitch'?T('flow × pitch axis = lift axis','来流方向 × 俯仰轴 = 升力轴'):T('XY positive normal','XY 平面内正升力方向')}　${m.series.slice(0,3).map(x=>esc(coeff[x.key]+' ['+x.axis.map(n).join(', ')+']')).join('　')}</p>
+     <p>${T('The current definitions and saved values were checked. Past definition changes and an independent surface integration require separate evidence.',
+     '已核对当前报告定义及存档值。历史期间的定义变更、独立壁面载荷积分仍需另行核实。')}</p>`:'';
+   const inspect=m.paired?`<div class="mh-values">${m.series.map(t=>`<div><small>${esc(coeff[t.key])}　#${t.id}</small><strong data-quantity="${t.key}">${fmt(t.last)}</strong></div>`).join('')}</div>
+     ${!print&&m.paired>1?`<div class="mh-range"><label for="mhStep">${T('Inspect step','逐步核对')}</label><input id="mhStep" type="range" min="${m.start}" max="${m.end}" value="${m.end}" step="1">
+      <input id="mhNumber" aria-label="${T('Iteration','迭代步号')}" type="number" step="1" min="${m.start}" max="${m.end}" value="${m.end}"></div>`:''}`:'';
+   return `<article id="dxMonitors" class="mh-panel panel">
+     <div class="mh-head"><h2>${T('STAR monitor history','STAR 监视器历史')}</h2>
+     <b class="${m.paired?'mh-ok':'mh-hold'}">${esc(status(m.state))}${m.paired?'　'+m.start+'–'+m.end+' · '+m.paired+T(' pairs',' 步'):''}</b></div>
+     <p>${m.time==='steady'?'Steady · '+T('Saved step ','保存步 ')+m.step+'　':''}${T('Report monitors','报告监视器')} ${m.count??'—'} · ${T('Coefficient histories read','已读系数历史')} ${m.available??'—'} · ${T('Paired CL / CD steps','升阻力配对步数')} <b>${m.paired}</b></p>
+     ${m.reason?`<p class="mh-hold">${esc(m.reason)}</p><p class="mh-fix">${esc(m.recovery)}</p>`:''}
+     ${inspect}${verified}
+     ${blocked.length?detail(T('Reasons and recovery','排除原因与恢复方法')+' · '+blocked.length,table(blocked),!m.paired):''}
+     ${mesh?detail(T('Mesh link, axes and references','网格关联、力轴与参考量'),chain):''}
+     ${m.inventory.length?detail(T('Report inventory','全部报告监视器')+' · '+m.inventory.length,table(m.inventory)):''}
+     </article>`;
+ }
+ function bindMonitor(){
+   const s=$('mhStep'),input=$('mhNumber'),m=report.monitorHistory;
+   if(!s||!input||!record.values)return;
+   const update=value=>{
+     if(!Number.isInteger(value)||value<m.start||value>m.end)return;
+     const i=value-m.start,r=record.values[i];
+     if(r?.[0]!==value)return;
+     s.value=input.value=value;
+     const at={cl:r[1],cd:r[2],cm:record.components?.CM?.[i],cdp:record.components?.CDp?.[i],cdf:record.components?.CDf?.[i]};
+     for(const cell of $('dxMonitors').querySelectorAll('[data-quantity]')){
+       const v=at[cell.dataset.quantity];
+       cell.textContent=Number.isFinite(v)?(Math.abs(v)<1e-8&&v!==0||Math.abs(v)>=1e5?v.toExponential(8):v.toFixed(9)):'—';
+     }
+   };
+   s.oninput=()=>update(s.valueAsNumber);
+   input.oninput=()=>update(input.valueAsNumber);
+   input.onchange=()=>{if(!input.validity.valid||!input.value)input.value=s.value};
+ }
  function render(){
    const host=$('diagnosis');
    host.innerHTML=`<div class="titleRow dx-title"><div><span class="overline">${T('Automatic diagnosis','自动诊断')}</span><h1>${esc(label)}</h1>
     <p>${esc(report.scope)}</p></div><button id="dxBack">${T('Return to case','返回工况')}</button></div>
     ${delta?'<div class="tip">'+notice()+'</div>':''}
-    ${facts()}<div class="dx-layout${report.issues.length?'':' dx-clear'}"><section class="panel" id="dxList"></section>
+    ${monitorPanel()}${facts()}<div class="dx-layout${report.issues.length?'':' dx-clear'}"><section class="panel" id="dxList"></section>
     <article id="dxSelected" class="panel" aria-live="polite"></article></div>
     ${partsTable()}${stamped()}`;
-   $('dxBack').onclick=()=>go('overview');list();refresh();
+   $('dxBack').onclick=()=>go('overview');bindMonitor();list();refresh();
  }
  function audit(a,language,name,difference){
    if(a!==record){selected=0;filter='all'}
@@ -161,7 +221,7 @@ window.CFDGuide=function({T,esc,fieldName,selectEvidence,go,save}){
    go('diagnosis');
  }
  function exportHtml(){
-   return `<h2>${T('Automatic diagnosis','自动诊断')}</h2><p>${esc(report.scope)}</p>${facts()}
+   return `<h2>${T('Automatic diagnosis','自动诊断')}</h2><p>${esc(report.scope)}</p>${monitorPanel(true)}${facts()}
      ${report.issues.length?report.issues.map(q=>'<section class="dx-export">'+detail(q,true)+'</section>').join(''):'<p>'+esc(first())+'</p>'}${partsTable()}${stamped()}`;
  }
  function saveEvidence(){
@@ -171,6 +231,8 @@ window.CFDGuide=function({T,esc,fieldName,selectEvidence,go,save}){
      return '"'+text.replaceAll('"','""')+'"';
    };
    const rows=[['rule','severity','finding','evidence','value','unit','criterion','position','source','version']];
+   for(const t of report.monitorHistory?.inventory||[])
+     rows.push(['MONITOR_INVENTORY',t.status,t.name,t.reason||t.reportName,t.samples,'samples',t.recovery,t.samples?t.start+'–'+t.end:'','#'+t.id+' / #'+t.report,report.version]);
    for(const issue of report.issues)for(const e of issue.evidence)rows.push([issue.code,issue.severity,issue.symptom,e.label,e.value,e.unit,e.limit,e.at,e.source,report.version]);
    save('\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n','CFDLens-diagnostic-evidence.csv','text/csv');
  }

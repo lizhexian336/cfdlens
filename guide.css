@@ -133,3 +133,27 @@
 #history .highlightEq td:first-child{box-shadow:inset 3px 0 #ce7620;padding-left:8px}
 body[data-route="diagnosis"] .desktopLink,body[data-route="diagnosis"] #getHelp,body[data-route="compare"] .desktopLink,body[data-route="compare"] #getHelp{display:none!important}
 @media(max-width:860px){.dx-index{max-height:237px}.dx-next{display:block}.dx-next strong{display:block;margin-bottom:4px}.dx-next span{font-size:14px}}
+
+/* Saved monitors remain available independently of the field renderer. */
+.mh-panel{margin:14px 0;padding:16px 20px;overflow-wrap:anywhere;font-size:14px;min-width:0}
+.mh-head,.mh-range{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.mh-head h2{font-size:19px;margin:0}.mh-panel p{margin:6px 0;color:#435e71}
+.mh-ok,.mh-hold{padding:5px 10px;border-radius:6px}
+.mh-ok{color:#006157;background:#e0f6f1}.mh-panel .mh-hold{color:#8f4208;background:#fff0da}
+.mh-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,162px),1fr));background:#f0f6f9;border-radius:8px;margin:12px 0;gap:0}
+.mh-values>div{padding:9px 14px;min-width:0}
+.mh-values strong{display:block;font:600 17px/1.6 Consolas,monospace;color:var(--navy)}
+.mh-values small,.mh-panel small{font-size:13px;color:#506b7d}
+.mh-range{margin:10px 0}.mh-range input[type=range]{min-width:78px;flex:1;width:auto;accent-color:#007d79;cursor:pointer}
+.mh-range input[type=number]{padding:5px 6px;max-width:100px;border:1px solid #b8ccd6;border-radius:6px}
+.mh-panel details{border-top:1px solid var(--line);padding:0}
+.mh-panel summary{padding:8px 0;color:#17596a;cursor:pointer;font-weight:600}
+.mh-panel details:first-of-type{margin-top:10px}
+.mh-panel .mh-fix{color:#12655c;margin-top:5px}
+.mh-scroll{overflow:auto;max-height:390px}
+.mh-panel .mh-scroll table{width:100%;min-width:580px;table-layout:fixed;border-collapse:collapse}
+.mh-panel .mh-scroll :is(th,td){white-space:normal;text-align:left;padding:9px;vertical-align:top;font-size:14px}
+.mh-panel .mh-scroll th{position:sticky;top:0;background:#f0f6f9;z-index:1}
+.mh-panel .mh-scroll th:first-child{width:33%}.mh-panel .mh-scroll th:nth-child(2){width:18%}
+@media(max-width:600px){.mh-panel{padding:13px}.mh-values{grid-template-columns:repeat(2,minmax(0,1fr))}.mh-values>div{padding:6px}.mh-values strong{font-size:14px}}
+@media print{.mh-scroll{overflow:visible;max-height:none}.mh-panel tr{break-inside:avoid}.mh-panel .mh-scroll table{min-width:0}}

@@ -4,6 +4,7 @@
 (function(root){
  const node=typeof module!=='undefined'&&module.exports;
  const M=node?require('./mesh.js'):root.CFDMesh;
+ const W=node?require('./wall-feedback.js'):root.CFDWallFeedback;
  const tr=lang=>lang==='en'?(en,zh)=>en:(en,zh)=>zh;
  const pos=x=>Number.isFinite(x)&&x>0,shown=M.fmt;
  const defaultPolicy=Object.freeze({growth:1.25,coverage:1,deviation:.2,transition:2,compressible:.3,sonicLow:.8,sonicHigh:1.2});
@@ -56,12 +57,12 @@
    ].map(p=>({...p,model:'geometric',link:false}));
    return s;
  }
- function fromCase(doc){
+ function fromCase(doc,provided=null){
    const m=doc.mesh,s=empty();
    if(!m)return s;
    const v=m.values;
    s.archive={...m,run:doc.run||null,name:String(doc.name||'').split(/[\\/]/).pop().slice(0,120),step:doc.step??null};
-   if(m.groups)s.zones=m.groups.map((g,i)=>({name:g.name||'#'+(i+1),group:i,faces:g.count,enabled:true}));
+   if(m.groups)s.zones=m.groups.map((g,i)=>m.state==='table'?{name:g.name||'#'+(i+1),enabled:true}:{name:g.name||'#'+(i+1),group:i,faces:g.count,enabled:true});
    function transfer(k,group='flow',dest=k){
      const entry=v[k];
      if(entry==null||m.notes.includes('conflicting_'+k))return;
@@ -85,7 +86,35 @@
    if(v.control?.value==='ratio'&&v.mode?.value==='geometric'&&v.N?.value>1&&pos(v.ratio?.value)){
      p.solve='h1';p.r=v.ratio.value**(1/(v.N.value-1));s.origins['A.r']='derived';
    }
+   const shot=provided?W?.checked(doc,provided):W?.summary(W.evaluate(doc));
+   if(provided&&!shot)throw Error('source');
+   if(shot?.selected?.solved?.local)attachFeedback(s,shot,!!provided);
    return s;
+ }
+ // A is the archived control. B holds the original h1 with the proposed
+ // cap. C is local to the selected patch. D preserves the point calculation.
+ function attachFeedback(s,shot,activate){
+   const x=shot.selected,c=shot.config,L=x.solved.local;
+   const basis={face:x.face,name:x.name,scale:L.scale,source:shot.source,target:c.target,fraction:c.fraction,
+     patchFace:x.patchLimit?.face,patchScale:x.patchLimit?.scale,method:L.basis,needsReview:!!x.requireCheck,
+     low:c.lower,high:c.upper,minScale:x.bounds?.minScale,maxScale:x.bounds?.maxScale,
+     originalMode:x.mode,independent:x.mode!=='geometric',directionConflict:x.directionConflict};
+   s.feedback=shot;
+   s.wall.fraction=c.fraction;s.origins['wall.fraction']='trial';
+   const fill=(i,v,role)=>{
+     if(!v||!pos(v.h1))return;
+     const p=s.plans[i];
+     p.link=false;p.model='geometric';p.solve='limit';
+     p.h1=v.h1;p.rMax=c.rMax;if(pos(v.H))p.H=v.H;
+     p.calibration={...basis,role};
+     for(const k of ['h1','H','rMax'])s.origins[p.name+'.'+k]='trial';
+   };
+   if(x.mode!=='geometric'&&!c.geometric||!x.bounds?.feasible)return;
+   fill(1,x.baseline,'baseline');
+   fill(2,x.trial,x.trial?.rule==='patch'?'patch':'trial');
+   if(x.patchCount>1||x.trial?.rule==='hold')fill(3,x.solved,'point');
+   if(x.mode==='geometric'&&s.plans[0].model==='geometric')s.plans[0].calibration={...basis,role:'archive'};
+   if(activate)s.active=x.checkGeometry&&s.plans[1].calibration?1:2;
  }
  function resources(state,lang){
    const t=tr(lang),r=state.resources||{},p={},issues=[];
@@ -99,7 +128,8 @@
    return {p,issues};
  }
  function plan(item,wall,resources,policy,lang,withRows){
-   const t=tr(lang),v=wall.values;
+   const t=tr(lang),cal=item.calibration;
+   const v=cal?{wallScale:cal.scale,fraction:cal.fraction,target:cal.target}:item.unverifiedWall?{fraction:wall.values.fraction}:wall.values;
    const args={model:item.model,solve:item.solve,fraction:v.fraction??.5};
    for(const k of modes[item.solve]||[])args[k]=k==='h1'&&item.link?(wall.ok?v.h1:undefined):item[k];
    const result=M.prism(args,lang,withRows);
@@ -107,15 +137,30 @@
    const p={name:String(item.name||'').slice(0,54),...result,...(result.ok&&result.rows.length||result.ok&&!withRows&&x.hn?x:{}),linked:!!item.link};
    const warn=(code,k,message)=>issues.push({code,fields:[k],severity:'warning',message});
    if(!x.hn||!result.ok)return p;
+   if(cal){
+     p.calibration=cal;
+     if(cal.needsReview)warn('LOCAL_RECHECK','h1',t('Check the wall law and layer continuity before using this local trial.','当前为局部试算，须先核实壁面处理和实际铺层连续性。'));
+     if(cal.role==='point')warn('POINT_ONLY','h1',t('Single-face inversion only. Do not apply it to an entire region.','单点反算仅作对照，禁止直接套到整个面组。'));
+   }else if(item.unverifiedWall)warn('UNLINKED','h1',t('Geometry restored without its original wall field. Reopen the source to recalculate Y⁺.','仅恢复了几何参数。请重开原档核对近壁证据并复算 Y⁺。'));
    function value(key,y,formula,sub,description,unit='1'){
      if(!pos(y)){warn('NUMERIC',key,t('A derived metric is outside the numerical range.','派生指标超出数值范围。'));return}
      steps.push({key,value:y,formula,substitution:sub,description,unit,ref:key==='yPlus'?'turb':'design'});
      p[key]=y;
    }
-   if(wall.ok&&v.wallScale){
+   if(wall.ok&&v.wallScale&&!cal?.stale){
      value('yPlus',x.h1*v.fraction*v.wallScale,'Y⁺ = h₁ f uτ/ν',[x.h1,v.fraction,v.wallScale].map(shown).join(' × '),
+       cal?t('Frozen saved scale on face '+cal.face+'. Verify after regenerating the mesh.','沿用存档面 '+cal.face+' 的近壁尺度，重新划分后须复验。'):
        t('Predicted with local wall scaling. f is the centre fraction.','采用局部近壁尺度估算，f 为中心距占比。'));
-     if(v.target&&Math.abs(p.yPlus/v.target-1)>policy.deviation)warn('HEIGHT','h1',t('Predicted Y⁺ deviates from the target. Review the full first height and wall model.','预计 Y⁺ 偏离目标，请复核首层完整厚度和近壁模型。'));
+     if(cal&&pos(cal.patchScale))value('limitY',x.h1*v.fraction*cal.patchScale,'Y⁺ = h₁ f / ℓν',
+       [x.h1,v.fraction,cal.patchScale].map(shown).join(' × '),
+       t('Estimate on the limiting face '+cal.patchFace+' in the original patch.','按原连通片限制面 '+cal.patchFace+' 的尺度预计。'));
+     if(cal){
+       const low=x.h1*v.fraction*cal.minScale,high=x.h1*v.fraction*cal.maxScale;
+       p.bandLow=low;p.bandHigh=high;
+       if(low<cal.low*(1-1e-10)||high>cal.high*(1+1e-10))warn('BOUND','h1',t(
+         'Part of the estimated range '+shown(low)+'–'+shown(high)+' is outside your trial band. Use this as a control only.',
+         '预计该片 Y⁺ 范围 '+shown(low)+'–'+shown(high)+'，仍有面超出试算区间。此档仅供对照。'));
+     }else if(v.target&&Math.abs(p.yPlus/v.target-1)>policy.deviation)warn('HEIGHT','h1',t('Predicted Y⁺ deviates from the target. Review the full first height and wall model.','预计 Y⁺ 偏离目标，请复核首层完整厚度和近壁模型。'));
    }
    if(wall.ok&&v.delta){
      value('coverage',x.H/v.delta,'H / δ₉₉',shown(x.H)+' / '+shown(v.delta),t('Coverage relative to the estimated plate thickness.','相对理论边界层厚度的覆盖比例。'));
@@ -234,10 +279,14 @@
    const plans=state.plans.map(x=>plan(x,wall,p,policy,lang,withRows));
    const active=Number.isInteger(state.active)&&plans[state.active]?state.active:0;
    const current=plans[active],invalid=issues.some(q=>q.severity==='error')||!flow.ok||!wall.ok;
-   const ready=!invalid&&current.ok&&current.complete&&current.N>=2&&pos(current.r);
+   const onlyReference=current.calibration?.directionConflict||current.calibration?.role==='point'||
+     (['patch','trial'].includes(current.calibration?.role)&&current.issues.some(z=>z.code==='BOUND'));
+   const ready=!invalid&&!onlyReference&&!state.plans[active].unverifiedWall&&current.ok&&current.complete&&current.N>=2&&pos(current.r)&&
+     !current.calibration?.stale&&current.calibration?.role!=='point';
    const regions=zones(state,flow,wall,policy,p,lang,issues);
-   return {schema:'CFDLens.MeshDesign/1',version:'0.3.0',language:lang,inputs:state,flow,wall,resources:p,policy,issues,plans,regions,
-     active,ready,solverStarted:false,simulationModified:false,applicability:limits(lang),references:refs,...curves(current,wall)};
+   return {schema:'CFDLens.MeshDesign/1',version:'0.4.0',language:lang,inputs:state,flow,wall,resources:p,policy,issues,plans,regions,
+     active,ready,solverStarted:false,simulationModified:false,applicability:limits(lang),references:refs,
+     ...curves(current,current.calibration||state.plans[active].unverifiedWall?null:wall)};
  }
  function copyText(d,zone=null){
    const local=zone!==null;
@@ -248,8 +297,17 @@
      'Thickness of Near Wall Prism Layer = '+shown(a.h1*1000)+' mm',
      'Prism Layer Total Thickness (Absolute) = '+shown(a.H*1000)+' mm',
      'Check only · implied adjacent ratio = '+shown(a.r)+' · y/h1 = '+shown(f)];
+   if(!local&&a.calibration){
+     const z=a.calibration;
+     lines.push('Local trial only · '+z.name+' · face '+z.face+' · target Y+ '+shown(z.target));
+     if(z.independent)lines.push(tr(d.language)('Independent geometric trial. Original law: ','独立几何级数试算，原始分布为 ')+z.originalMode+tr(d.language)('. Do not copy into a hyperbolic-tangent control.','，不可将此 r 直接填入双曲正切控制。'));
+     if(['archive','baseline'].includes(z.role))lines.push(tr(d.language)('Comparison only. This stack may not reach the local target.','仅作对照，此层组未必满足局部目标。'));
+     if(a.limitY)lines.push('Patch limiting face '+z.patchFace+' · predicted Y+ '+shown(a.limitY));
+     lines.push(tr(d.language)('Inspect local coverage and wall treatment before applying. Keep global controls unchanged.',
+        '仅供局部对照。先检查铺层覆盖和壁面处理，不改全局控制。'));
+   }
    if(pos(a.yPlus))lines.push('Estimated Y+ = '+shown(a.yPlus));
-   if(!pos(a.yPlus)||!pos(a.coverage)||!pos(local?a.target:d.wall.values.target))lines.push(tr(d.language)(
+   if(!a.calibration&&(!pos(a.yPlus)||!pos(a.coverage)||!pos(local?a.target:d.wall.values.target)))lines.push(tr(d.language)(
      'Geometry only. The Y+ target or boundary-layer coverage has not been checked.',
      '仅作几何参数换算，Y⁺ 目标或边界层覆盖率尚未核实。'));
    if(d.inputs.archive?.dirty)lines.push(tr(d.language)('The saved mesh operation needs updating. Generated dimensions are unverified.','存档网格操作待更新，实网格尺寸未核实。'));

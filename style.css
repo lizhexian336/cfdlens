@@ -131,3 +131,10 @@ body{font-size:16px}button,select,.seg button,.facts,.rule strong,.actions butto
 #checkItems>div{display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid #dbe5eb;padding:6px 0;font-size:14px}#checkItems .state{font-size:12px}
 @media(max-width:620px){.desktopLink{padding:11px 12px;margin-top:12px}.desktopActions{gap:9px;width:100%}.desktopActions .downloadButton{flex:1;padding:10px 7px;font-size:13px}#appBenefits{width:100%;font-size:13px}#getHelp{padding:0 6px}#desktopActions a{font-size:13px}#screenCard{padding:10px}#summaryCount{font-size:13px}}
 @media(min-width:360px) and (max-width:1120px){.nav .release{display:inline-block;font-size:12px;margin-left:6px;letter-spacing:0;padding-left:6px}}@media(max-width:850px){.nav .release{display:inline-block;font-size:12px;margin-left:6px;letter-spacing:0;padding-left:6px}}@media(max-width:476px){.nav .release{display:none}.brand:after{content:"0.3";margin-left:5px;font:12px Consolas;color:#b7d9e2}}
+
+.surface-origin{padding:7px 16px;color:#31596a;background:#eef6f9;font-size:13px;margin:0;line-height:1.5}
+#fields:focus-visible{outline:2px solid #047d77;outline-offset:3px}
+#navContours{color:#8ff1dd}
+@media(max-width:1260px){.nav nav{margin-left:0;gap:11px}.nav nav button{padding-inline:1px}}
+@media(max-width:600px){.nav nav{overflow-x:auto;gap:13px;flex-wrap:nowrap;scrollbar-width:thin}.nav nav button{white-space:nowrap;flex-shrink:0}}
+@media(max-width:420px){.nav nav{gap:8px}.nav nav button{font-size:12px}}

@@ -1,0 +1,43 @@
+/* Wall resolution: compact default summary and on-demand evidence. */
+#wallFeedback{padding:15px 19px;margin:17px 0 12px;background:#fff;border:1px solid #c5dedc;border-left:4px solid var(--teal);border-radius:10px;min-width:0;scroll-margin:15px}
+#wallFeedback strong{font-size:16px;color:var(--text)}
+#wallFeedback button,#wallFeedback select{font-size:14px}
+#wallFeedback button:disabled,#mdFeedback button:disabled{cursor:not-allowed}
+.yp-line,.yp-actions,.yp-picker label,.yp-check{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.yp-line{justify-content:space-between}.yp-line>div{min-width:0;overflow-wrap:anywhere}.yp-actions{gap:8px}
+.yp-tag{display:inline-block;border-radius:5px;padding:2px 8px;font-size:13px;font-weight:650;margin-right:9px;vertical-align:1px}
+.yp-review{background:#fff1da;color:#88460c}.yp-ok{background:#e1f8f1;color:#006754}
+.yp-range{margin-left:10px;color:#55707e;font-size:14px;white-space:nowrap}
+.yp-caption{color:#335a6d;font-size:14px;margin-top:3px}
+.yp-body{margin-top:13px;border-top:1px solid var(--line);padding-top:13px}
+.yp-meta,.yp-note,.yp-caption,#wallFeedback details,.yp-check{font-size:14px;color:#435f6f;line-height:1.55}
+.yp-note{margin:8px 0}
+.yp-inputs,.yp-kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:13px 0}
+.yp-inputs label{display:flex;flex-direction:column;justify-content:flex-end;font-weight:600;color:#284b5e;font-size:14px;gap:5px}
+.yp-inputs input{width:100%;min-width:0;padding:8px;border:1px solid #c0d1db;border-radius:6px;font:15px var(--mono);background:#fff}
+.yp-inputs input:focus-visible,#wallFeedback summary:focus-visible{outline:3px solid #27a99e;outline-offset:1px}
+.yp-check input{accent-color:var(--teal);width:17px;height:17px}
+#ypError{font-size:14px;color:#a13012;font-weight:600;line-height:1.6}
+.yp-picker{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.yp-picker label{font-size:14px;font-weight:600}.yp-picker select{max-width:min(380px,100%);min-width:110px;overflow:hidden;text-overflow:ellipsis}
+.yp-kpis{grid-template-columns:repeat(5,minmax(0,1fr));background:#12354a;border-radius:8px;padding:13px 6px;color:#fff}
+.yp-kpis>div{padding:0 14px;min-width:0;border-left:1px solid #386073;overflow-wrap:anywhere}
+.yp-kpis>div:first-child{border-left:none}.yp-kpis span{display:block;font-size:13px;color:#c3d9de}
+.yp-kpis b{font-size:19px;display:block;padding-top:4px}
+.yp-guidance,.yp-caution,#mdFeedback{border-radius:7px;background:#eaf6f4;padding:11px 16px;color:#174c50;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+#mdFeedback{margin:10px 0}
+.yp-guidance p{margin:2px 0}
+.yp-caution{background:#fff2e3;color:#883b0c;border-left:3px solid #ae5607}
+.yp-table{overflow:auto;margin:12px 0}
+#wallFeedback table{min-width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+.yp-table th,.yp-table td{text-align:right;border-bottom:1px solid #dce6e9;padding:9px 13px}
+.yp-table thead th{background:#f2f7f9;color:#3b5a69}
+.yp-table tr th:first-child{text-align:left;position:sticky;left:0;background:white;box-shadow:1px 0 0 var(--line)}
+.yp-proposed td,.yp-table .yp-proposed th:first-child{background:#dcf4ed;color:#005a53;font-weight:bold}
+.yp-compare td,.yp-table .yp-compare th:first-child{background:#edf3fa;color:#1e4e70}
+.yp-steps{padding-left:24px;margin:15px 0}.yp-steps li{margin:6px 0}
+#wallFeedback summary{cursor:pointer;font-weight:600;color:var(--teal)}#ypMath>div{padding:9px 15px;background:#f3f7fa;margin-top:9px;border-radius:6px;overflow-wrap:anywhere}
+#ypMath p{margin:6px 0}.yp-hash{font-family:var(--mono);font-size:13px}
+@media(max-width:1120px){.yp-inputs{grid-template-columns:repeat(4,minmax(0,1fr))}.yp-kpis b{font-size:17px}.yp-kpis>div{padding:0 10px}}
+@media(max-width:760px){#wallFeedback{padding:13px}#wallFeedback strong{font-size:15px}.yp-inputs,.yp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.yp-kpis>div{border-left:0}.yp-picker .yp-actions{width:100%}.yp-picker label{flex:1 1 170px}.yp-picker select{width:100%}.yp-table tr th:first-child{white-space:normal;max-width:130px;min-width:96px}.yp-range{display:inline-block;margin-left:5px}.yp-steps{font-size:15px}#wallFeedback .yp-actions{gap:6px}.yp-inputs label{font-size:13px}}
+@media print{#wallFeedback{display:none!important}}

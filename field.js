@@ -73,6 +73,7 @@
      this.scale=next;this.update();
    }
    use(a,wall,key,group=-1,reset=true){
+     this.patch=null;this.fitPatch=false;delete this.canvas.dataset.patchFaces;
      this.a=a;this.wall=wall;this.key=key;this.group=group;this.selected=null;this.touch=null;
      if(reset)this.camera();
      const g=wall&&group>=0?a.groups[group]:null;
@@ -80,6 +81,7 @@
      this.prepare();this.update();
    }
    clear(){
+     this.patch=null;this.fitPatch=false;delete this.canvas.dataset.patchFaces;
      this.a=null;this.raster=null;this.selected=null;this.touch=null;
      this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
    }
@@ -111,6 +113,17 @@
      this.select(i);
    }
    select(i){this.selected=i;this.listener(i);this.update()}
+   markPatch(indices,fit=false){
+     this.patch=null;this.fitPatch=false;delete this.canvas.dataset.patchFaces;
+     if(!this.wall||!this.a||!indices?.length)return;
+     const mask=new Uint8Array(this.a.p.length);
+     for(const i of indices){
+       if(!Number.isInteger(i)||i<this.lo||i>=this.hi||mask[i])return;
+       mask[i]=1;
+     }
+     this.patch={indices,mask};this.fitPatch=fit;
+     this.canvas.dataset.patchFaces=String(indices.length);
+   }
    // Use the geometry of the actual selected face. The original ID and
    // imported value never change when the view is rotated or fitted.
    focusSelected(){
@@ -156,9 +169,18 @@
      const v=a.v.map(project);
      const pts=this.wall&&this.group>=0?a.p.slice(this.lo,this.hi).flatMap(t=>t.map(j=>v[j])):v;
      const b=(!this.wall&&a.focus&&!this.world)?a.focus:bounds(pts);
-     const [cx,cy]=this.anchor?project(this.anchor):[mid(b[0],b[2]),mid(b[1],b[3])];
+     let [cx,cy]=this.anchor?project(this.anchor):[mid(b[0],b[2]),mid(b[1],b[3])];
      const unit=(this.wall ? .846 : .89)*Math.min(w/Math.max(1e-14,b[2]-b[0]),h/Math.max(1e-14,b[3]-b[1]));
-     if(this.autoScale&&this.selected!=null){
+     if(this.autoScale&&this.fitPatch&&this.patch){
+       let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+       for(const i of this.patch.indices)for(const index of a.p[i]){
+         const pt=v[index];left=Math.min(left,pt[0]);right=Math.max(right,pt[0]);top=Math.min(top,pt[1]);bottom=Math.max(bottom,pt[1]);
+       }
+       this.scale=clamp(.73*Math.min(w/Math.max(right-left,1e-14),h/Math.max(bottom-top,1e-14))/unit,.7,160);
+       this.dx=(cx-mid(left,right))*unit*this.scale/dpr;
+       this.dy=(mid(top,bottom)-cy)*unit*this.scale/dpr;
+       this.autoScale=false;this.fitPatch=false;
+     }else if(this.autoScale&&this.selected!=null){
        const t=bounds(a.p[this.selected].map(i=>v[i]));
        this.scale=clamp(.12*Math.min(w,h)/(Math.max(1e-14,t[2]-t[0],t[3]-t[1])*unit),1.2,160);
        this.autoScale=false;
@@ -203,7 +225,14 @@
      for(let i=this.lo;i<this.hi;i++){
        const p=a.p[i];
        if(!this.wall){fill(p,i);continue}
-       for(let j=2;j<p.length;j++)triangle(v[p[0]],v[p[j-1]],v[p[j]],i);
+       if(p.length<=3||!window.PostMath){
+         for(let j=2;j<p.length;j++)triangle(v[p[0]],v[p[j-1]],v[p[j]],i);
+       }else{
+         const tris=a.displayTriangles??=new Map();
+         if(!tris.has(i))tris.set(i,window.PostMath.triangles(a.v,p));
+         const ids=tris.get(i);
+         if(ids)for(let k=0;k<ids.length;k+=3)triangle(v[ids[k]],v[ids[k+1]],v[ids[k+2]],i);
+       }
      }
      for(let i=0;i<size;i++){
        const j=ids[i];if(j<0)continue;
@@ -212,6 +241,20 @@
        if((this.grid&&edge)||ids[i+1]===-1||ids[i+w]===-1){
          const k=i*4;
          im.data[k]*=.58;im.data[k+1]*=.65;im.data[k+2]*=.76;
+       }
+     }
+     // Boundary only, computed from the visible face IDs in the depth buffer.
+     // Masking does not change scalar colours, hit testing, or exported values.
+     if(this.patch){
+       const m=this.patch.mask,k=Math.max(1,Math.round(dpr*1.1));
+       for(let i=w*k;i<size-w*k;i++){
+         const j=ids[i],col=i%w;
+         if(col<k||col>=w-k)continue;
+         const inPatch=m[j]===1;
+         if((m[ids[i-k]]===1)===inPatch&&(m[ids[i+k]]===1)===inPatch&&
+            (m[ids[i-w*k]]===1)===inPatch&&(m[ids[i+w*k]]===1)===inPatch)continue;
+         const p=i*4;
+         im.data[p]=inPatch?255:58;im.data[p+1]=inPatch?255:19;im.data[p+2]=inPatch?255:87;im.data[p+3]=255;
        }
      }
      ctx.putImageData(im,0,0);
