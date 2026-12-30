@@ -4,6 +4,10 @@ Review CFD histories and field data locally. Check signed drag components, inspe
 
 [简体中文](README.zh-CN.md) · [Desktop guide](desktop/START-AERO.md) · [Methods](docs/ARCHITECTURE.md) · [Limitations](docs/VALIDATION_LIMITS.md)
 
+[Download the 61-second walkthrough](https://github.com/lizhexian336/cfdlens/raw/refs/heads/release/aero-0.4.0/docs/CFDLens-Aero-tour-zh.mp4) · Chinese captions, no audio. Inspect T17 surfaces and cuts, then review a synthetic drag case and export the report.
+
+[![T17 surface view](assets/aero-preview.png)](https://github.com/lizhexian336/cfdlens/raw/refs/heads/release/aero-0.4.0/docs/CFDLens-Aero-tour-zh.mp4)
+
 ## Try the review workflow
 
 Open index.html from this branch. Explore the bundled aircraft in 3D post, then select Verify → Library. Search for FORCE-013-E-FAULT and replay a pressure and friction cancellation example.

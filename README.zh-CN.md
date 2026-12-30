@@ -4,6 +4,10 @@
 
 [English](README.md) · [桌面入门](desktop/START-AERO.md) · [计算方法](docs/ARCHITECTURE.md) · [使用边界](docs/VALIDATION_LIMITS.md)
 
+[下载 61 秒中文操作视频](https://github.com/lizhexian336/cfdlens/raw/refs/heads/release/aero-0.4.0/docs/CFDLens-Aero-tour-zh.mp4) · 无旁白，含中文字幕。用 T17 查看三维壁面和二维截面，再用构造案例检查阻力分量并导出报告。
+
+[![T17 三维壁面操作预览](assets/aero-preview.png)](https://github.com/lizhexian336/cfdlens/raw/refs/heads/release/aero-0.4.0/docs/CFDLens-Aero-tour-zh.mp4)
+
 ## 快速体验
 
 直接打开本分支的 index.html 选择中文。试用「云图 · 后处理」旋转已保存的飞机，再打开「工程验证 → 案例库」，搜索 FORCE-013-E-FAULT，回放压差与摩擦阻力抵消案例。
