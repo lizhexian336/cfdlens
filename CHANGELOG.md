@@ -1,9 +1,15 @@
-## 0.4.0 Aero · local engineering build
+## 0.4.1 Aero
+
+- Six primary workspaces keep the case, force coefficients and field visible together. More opens comparisons, engine analysis, methods and the full layout.
+- Review raw observations and individual thresholds on demand. The same engineering rules and exports apply in both layouts.
+- Compact navigation wraps on phones. Gas constants remain editable in Mesh design.
+
+## 0.4.0 Aero
 
 - Added evidence-based monitor qualification for empty continua and identical duplicate projections, immutable local extensions and read-only large-field processing.
 - Added verified 3D fields, mesh queries and fluid trajectories, matched pressure stations and aerodynamic polars.
 - Added connected duct sections, isolated rotor review and offline Word, PDF, HTML and project export.
-- See [the methods](docs/ARCHITECTURE.md) and [limits](docs/VALIDATION_LIMITS.md). No release or deployment was performed.
+- See [the methods](docs/ARCHITECTURE.md) and [limits](docs/VALIDATION_LIMITS.md).
 
 ---
 

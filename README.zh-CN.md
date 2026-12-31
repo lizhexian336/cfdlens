@@ -1,6 +1,8 @@
-# CFDLens 0.4.0 Aero
+# CFDLens 0.4.1 Aero
 
-[在线演示](https://lizhexian336.github.io/cfdlens/?lang=zh) · [下载 Windows x64 桌面版](https://github.com/lizhexian336/cfdlens/releases/download/v0.4.0/CFDLens-Desktop-0.4.0-win-x64.zip) · [版本说明与校验文件](https://github.com/lizhexian336/cfdlens/releases/tag/v0.4.0)
+**精简界面**　首页集中显示工况、升阻力、诊断结论和云图。点「展开检查明细」查看各项数值。「更多功能」保留气动对比、发动机、工况对比和检查依据，也可切换回完整显示。
+
+[在线演示](https://lizhexian336.github.io/cfdlens/?lang=zh) · [下载 Windows x64 桌面版](https://github.com/lizhexian336/cfdlens/releases/download/v0.4.1/CFDLens-Desktop-0.4.1-win-x64.zip) · [版本说明与校验文件](https://github.com/lizhexian336/cfdlens/releases/tag/v0.4.1)
 
 在本机复核 CFD 结果，检查收敛性、阻力分量、近壁网格和流场。支持 Windows 桌面和离线浏览器。
 
@@ -42,18 +44,18 @@ Node.js 24 可运行公开回归。Windows 桌面构建需 Python 3.12、.NET Fr
 | --- | --- | --- |
 | 还在设计网格 | [网格设计与边界层计算](MESH.md) | 用已知工况估算壁面剪应力、首层和 δ₉₉，反算层数或几何增长率，同时比较四套方案 |
 | 还没有自己的算例 | [网页版演示](https://lizhexian336.github.io/cfdlens/?lang=zh) | 探索 11 个运输机工况与 1 个车辆算例，查看其中 3 个工况的二维截面和三维壁面 |
-| 监视器 CSV 或桌面版完整 JSON 报告 | [网页版 v0.4.0](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.4.0) | 复算载荷与残差窗口。兼容报告还可查看封存场和 20 项工程检查明细 |
-| STAR-CCM+ 2510 `.sim` | [下载 Windows x64 桌面版 v0.4.0](https://github.com/lizhexian336/cfdlens/releases/download/v0.4.0/CFDLens-Desktop-0.4.0-win-x64.zip) | 只读导入并自动初测。对适用的外流场，逐项检查载荷稳定性、方程残差和质量收支，并回查原始场值 |
+| 监视器 CSV 或桌面版完整 JSON 报告 | [网页版 v0.4.1](https://github.com/lizhexian336/cfdlens/releases/tag/web-v0.4.1) | 复算载荷与残差窗口。兼容报告还可查看封存场和 20 项工程检查明细 |
+| STAR-CCM+ 2510 `.sim` | [下载 Windows x64 桌面版 v0.4.1](https://github.com/lizhexian336/cfdlens/releases/download/v0.4.1/CFDLens-Desktop-0.4.1-win-x64.zip) | 只读导入并自动初测。对适用的外流场，逐项检查载荷稳定性、方程残差和质量收支，并回查原始场值 |
 | OpenFOAM 工程目录 | [桌面版导入指南](#openfoam) | 读取静态网格与已保存的体场，查看截面，结合已有日志和气动力记录复查计算 |
 | VTK / VTU 体网格 | [桌面版使用说明](desktop/Desktop.md) | 从兼容的单元数据中提取截面，点击查看原值 |
 
 两个版本都在本机处理输入文件，无需上传原始工程。未通过项和缺失证据分别列出。满足数值判据仍需结合实验和物理条件判断精度。
 
-[桌面使用说明](desktop/Desktop.md) · [下载离线网页](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.4.0/CFDLens-Web-0.4.0.html) · [检查依据](METHODS.md) · [示例来源](DATA.md) · [全部版本](https://github.com/lizhexian336/cfdlens/releases)
+[桌面使用说明](desktop/Desktop.md) · [下载离线网页](https://github.com/lizhexian336/cfdlens/releases/download/web-v0.4.1/CFDLens-Web-0.4.1.html) · [检查依据](METHODS.md) · [示例来源](DATA.md) · [全部版本](https://github.com/lizhexian336/cfdlens/releases)
 
 ![运输机 4 度工况，载荷窗口平稳，六个方程的归一化残差仍高于初筛线。](assets/review-zh.png)
 
-## v0.4.0 新增能力
+## v0.4.1 新增能力
 
 - **壁面分区**　直接复用已有面组，分别指定局部发展长度、目标 Y⁺ 或局部剪应力。可以从该区的实算 Wall Y⁺ 最大值回到云图核查。复杂几何可按自动体网格配合局部棱柱层的方式规划，无需手画 O 型或 C 型拓扑。实际划分在网格软件完成。
 
@@ -66,7 +68,7 @@ Node.js 24 可运行公开回归。Windows 桌面构建需 Python 3.12、.NET Fr
 
 ## 初次使用
 
-1. 打开[在线例子](https://lizhexian336.github.io/cfdlens/?lang=zh)，或在解压仓库后用新版 Edge 或 Chrome 打开 [index.html](index.html)，需要时在右上角切换语言。如果下载的是单文件版，双击 `CFDLens-Web-0.4.0.html` 即可。
+1. 打开[在线例子](https://lizhexian336.github.io/cfdlens/?lang=zh)，或在解压仓库后用新版 Edge 或 Chrome 打开 [index.html](index.html)，需要时在右上角切换语言。如果下载的是单文件版，双击 `CFDLens-Web-0.4.1.html` 即可。
 2. 首页展示 T17 简化运输机半模，来流 Ma 0.20、迎角 4°，共 403,945 个单元。注意末 50 步升阻力系数已平稳，六个方程仍未通过本项目设定的 0.001 残差筛查。
 3. 点 **壁面压力峰**。查看原面 421792 和邻接体单元 97938。两者编号口径不同。局部峰值是复核线索，成因需要继续查证。
 4. 点 **二维截面**。在机翼附近点击原格，查看马赫数。在三维视图拖动旋转，Shift 加拖动平移，滚轮缩放。点 **导出场值** 保留选中分组的原始数值。
@@ -96,7 +98,7 @@ Node.js 24 可运行公开回归。Windows 桌面构建需 Python 3.12、.NET Fr
 | [运输机 CSV](examples/a40m20.csv) 或 [车辆 CSV](examples/car.csv) 格式的监视器数据 | 步号连续性、载荷极差、半窗漂移、每个已提供方程的归一化残差峰值。上限 12 MiB。 |
 | OpenFOAM 求解日志或 checkMesh 文本 | 核对原始行、时间段、线性迭代及网格异常。支持 UTF-8 和 gzip，解压后上限 12 MiB。 |
 | 网格设计 JSON | 仅从工作表输入复算，需另开原始案例确认存档设置和求解后数据。 |
-| CFDLens Desktop 0.4.0 完整报告或兼容的 FoamLab 0.10.0 检测报告 JSON | 核对文件内的字段摘要、来源与保存步，回放已封存的二维切片和三维壁面，复算兼容的载荷与残差曲线。上限 96 MiB。 |
+| CFDLens Desktop 0.4.1 完整报告或兼容的 FoamLab 0.10.0 检测报告 JSON | 核对文件内的字段摘要、来源与保存步，回放已封存的二维切片和三维壁面，复算兼容的载荷与残差曲线。上限 96 MiB。 |
 | 随包工况 | 11 个运输机工况、1 个车辆工况。3 个工况附带选定字段。55 对运输机工况中，39 对可看趋势，16 对同时改变两项输入。 |
 
 CSV 必须含 iteration、CL、CD 三列，顺序可变。可另带有符号的 CLp、CLf、CDp、CDf、CM。用 `res:` 前缀声明已归一化的残差。仅看载荷时可以省略残差列，此时会显示缺证。

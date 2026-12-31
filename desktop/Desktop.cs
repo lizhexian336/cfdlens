@@ -16,7 +16,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("CFDLens Desktop")]
 [assembly:AssemblyProduct("CFDLens Desktop")]
-[assembly:AssemblyVersion("0.4.0.0")]
+[assembly:AssemblyVersion("0.4.1.0")]
 class Lens : Form {
  readonly WebView2 web=new WebView2();
  readonly string root=AppDomain.CurrentDomain.BaseDirectory;
@@ -43,7 +43,7 @@ class Lens : Form {
    public object audit,study;
  }
  public Lens(){
-   Text="CFDLens Desktop 0.4.0 · Aero";Width=1460;Height=940;MinimumSize=new Size(800,630);
+   Text="CFDLens Desktop 0.4.1 · Aero";Width=1460;Height=940;MinimumSize=new Size(800,630);
    StartPosition=FormStartPosition.CenterScreen;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
    storage=Path.Combine(root,"LocalData");history=Path.Combine(storage,"History");
    Directory.CreateDirectory(history);Directory.CreateDirectory(Path.Combine(storage,"Temp"));

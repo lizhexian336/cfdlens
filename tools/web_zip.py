@@ -12,9 +12,9 @@ with zipfile.ZipFile(sys.argv[1],'x',zipfile.ZIP_DEFLATED)as out:
     out.writestr('.nojekyll',b'')
 with zipfile.ZipFile(sys.argv[1]) as z:
     assert z.testzip() is None
-    assert b'CFDLens-Desktop-0.4.0-win-x64.zip' in z.read('index.html')
-    assert b'CFDLens-Desktop-0.4.0-win-x64-Extract.exe' in z.read('index.html')
+    assert b'CFDLens-Desktop-0.4.1-win-x64.zip' in z.read('index.html')
+    assert b'CFDLens-Desktop-0.4.1-win-x64-Extract.exe' in z.read('index.html')
     assert b'"private":true' not in z.read('knowledge-pack.js')
-    for url in ("https://github.com/lizhexian336/cfdlens/releases/download/v0.4.0/CFDLens-Desktop-0.4.0-win-x64.zip","https://github.com/lizhexian336/cfdlens/releases/download/v0.4.0/CFDLens-Desktop-0.4.0-win-x64-Extract.exe"):
+    for url in ("https://github.com/lizhexian336/cfdlens/releases/download/v0.4.1/CFDLens-Desktop-0.4.1-win-x64.zip","https://github.com/lizhexian336/cfdlens/releases/download/v0.4.1/CFDLens-Desktop-0.4.1-win-x64-Extract.exe"):
         assert ('href="'+url+'"').encode() in z.read('index.html')
     print('Verified local web package and both offline installer filenames')

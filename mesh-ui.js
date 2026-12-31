@@ -98,8 +98,9 @@ window.CFDMeshUI=function({esc,save,selectEvidence}){
    const first=select('flow','medium',t('Fluid','流体模型'),[['gas',t('Ideal gas','理想气体')],['fixed',t('Constant density','定密度')]])+
      select('flow','viscosity',t('Viscosity','黏度模型'),[['constant',t('Constant μ','常动力黏度')],['sutherland','Sutherland']]);
    return grid(first+(gas?f('Ma',{range:[0,3,.005]}):f('V',{range:[0,350,.1]}))+f('Re')+f('L')+f('T')+
-     (gas?f('P')+f('V'):'')+f('rho')+f('mu')+f('nu')+(gas?f('R')+f('gamma'):'')+
+     (gas?f('P')+f('V'):'')+f('rho')+f('mu')+f('nu')+
      (v.viscosity==='sutherland'?f('mu0')+f('T0')+f('S'):'') )+
+     (gas?details('mdGasConstants',t('Gas constants · R, γ','气体常数 R 与比热比 γ'),grid(f('R')+f('gamma')), !document.body.classList.contains('focusUI') || Number(v.R)!==287.05 || Number(v.gamma)!==1.4):'')+
      (gas?details('mdGas',t('Gauge pressure and total temperature','表压、参考压力与总温'),grid(f('Pg')+f('Pref')+f('Tt'))+
        hint(t('P is absolute static pressure. Enter Pg with Pref. Supply total temperature separately.','P 为绝对静压。填写静表压 Pg 时必须指定参考压力 Pref。总温与静温分列。')),v.Pg!=null||v.Tt!=null):'')+
      hint(t('Enter known values only. Calculated placeholders are not additional inputs. Clear a value to make it an unknown.','只填已知量。浅色结果为自动推算，清空输入即可改为未知量。'))+

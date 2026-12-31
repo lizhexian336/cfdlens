@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as temp:
  redone=json.loads(target.read_bytes())
  assert redone['curves']==legacy['curves']
  assert redone['aero_review']=={'items':[{'status':'PASS','observed':'ok'}],'pressure_screen':{'maximum':1.4}}
- audit=dict(schema='CFDLens.Diagnosis/1',level='L2',version='0.4.0',designApproval=False,changesApplied=False,solverStarted=False,issues=[])
+ audit=dict(schema='CFDLens.Diagnosis/1',level='L2',version='0.4.1',designApproval=False,changesApplied=False,solverStarted=False,issues=[])
  signature=hashlib.sha256(archive.read_bytes()).hexdigest()
  def send(obj):
   return subprocess.run([str(app/'runtime/python.exe'),'-I','-B','-X','utf8','worker.py',str(root)],input=json.dumps(obj).encode(),capture_output=True,cwd=app,timeout=40)

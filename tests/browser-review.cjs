@@ -45,10 +45,23 @@ const yes=(x,msg)=>{assert.ok(x,msg);log.checks.push(msg)};
    };
    try{
      await p.goto(pathToFileURL(entry).href+'?lang=zh');
+     await visible('#extraToggle');
+     yes(await css('.top nav [data-page]').count()===6,'six primary workspaces');
+     await click('#extraToggle');
+     yes(await css('#extraPages [data-page]').count()===4,'four specialist workspaces');
+     await p.keyboard.press('Escape');
+     yes(!await css('#extraPages').isVisible(),'Escape closes secondary navigation');
+     if(await css('#expandChecks').isVisible()){
+       await click('#expandChecks');await visible('#decision .rule small');
+       await click('#expandChecks');yes(!await css('#decision .rule small').first().isVisible(),'details collapse without hiding verdict');
+     }
      await click('#navEngineering');await visible('#evSeverity');await noError();await fit('desktop');
      await css('#evSeverity').selectOption('');
      yes(await css('#evList [data-rule]').count()===57,'all rule states');
      await css('#evCategory').selectOption('CONV');await has('#evFinding','OBSERVATION');
+     await click('#evFinding .ev-raw summary');await visible('#evFinding pre');
+     await click('#evFinding .ev-raw summary');
+     yes(!await css('#evFinding pre').isVisible(),'raw JSON available on demand');
      await click('#evRuleCases');await visible('#evSearch');
      await has('#evMatches','/ 363');
      await css('#evSearch').fill('');

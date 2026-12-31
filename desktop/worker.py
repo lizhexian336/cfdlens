@@ -11,7 +11,7 @@ import wall_geometry
 import post_fields
 import lean_slice
 
-RELEASE='0.4.0'
+RELEASE='0.4.1'
 LIMIT=128*1024**2
 
 _last_update=0
