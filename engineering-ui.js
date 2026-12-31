@@ -196,6 +196,14 @@ window.CFDEngineeringUI=function({T,esc,save,go,locate,jump}){
           ${code.startsWith('FORCE.')&&input.history?.cd?btn('evToDrag','联查阻力','Inspect drag'):''}
           ${code.startsWith('SHOCK.')?btn('evToRise','查看压升区间','Inspect rise'):''}
           ${btn('evRuleCases','查看案例与反例','View examples')}</div>`+R.diagnosis(check,zh()));
+       const values=$('evFinding').querySelector('article pre');
+       if(values){
+         const block=document.createElement('details'),summary=document.createElement('summary');
+         summary.textContent=L('查看原始数值','Inspect raw values');
+         block.open=!document.body.classList.contains('focusUI');
+         block.className='ev-raw';
+         values.replaceWith(block);block.append(summary,values);
+       }
        if(hasSeries)$('evToCurve').onclick=()=>jump({target:check.id.startsWith('CONV')?'eq':'loads',series:check.observation?.values?.equation});
        if(hasMap)$('evToMap').onclick=()=>{fieldChoice=candidate;select('map')};
        if(canDesign)$('evToWall').onclick=()=>jump({target:'feedback'});

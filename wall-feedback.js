@@ -11,7 +11,7 @@
  const nonneg=x=>x===0||pos(x);
  const close=(a,b,rtol=1e-6,atol=1e-13)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=atol+rtol*Math.max(Math.abs(a),Math.abs(b));
  const defaults=Object.freeze({target:1,lower:0,upper:1.2,fraction:.5,rMax:1.2,spread:2,H:null,geometric:false});
- const version='CFDLens.WallFeedback/1',revision='0.4.0';
+ const version='CFDLens.WallFeedback/1',revision='0.4.1';
  const label=n=>Number.isFinite(n)?Number(n.toPrecision(8)).toString():'—';
  const positiveKeys=['distance','localH1','localFraction','rho','mu','tau','ownerRho','ustar','ownerMu','H','nominal'];
  const tr=lang=>lang==='en'?(en,zh)=>en:(en,zh)=>zh;

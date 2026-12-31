@@ -50,7 +50,7 @@ window.CFDAeroReport=function({T,go,esc,save,ductUI,polarUI,rawFor}){
     const cfg=template(),a=doc.engineering,p=doc.polar,g=doc.post,q=g?.spatial?.quality?.payload,r=g?.references||{};
     const diagnostic=a?CFDEngineering.evaluate(a,{lang:T('en','zh')}):null;
     const duct=ductUI.attachment(doc)||doc.projectDuct,polar=polarUI.summary(doc);
-    const out={schema:'CFDLens.EngineeringReport/1',version:'0.4.0 Aero',lang:T('en','zh'),title:cfg.title||L('流场工程复核','Engineering review'),
+    const out={schema:'CFDLens.EngineeringReport/1',version:'0.4.1 Aero',lang:T('en','zh'),title:cfg.title||L('流场工程复核','Engineering review'),
        byline:[cfg.author,cfg.date,L('本地只读复核','Read-only review')].filter(Boolean).join('   ·   '),
        caseTitle:[doc.name||doc.family,L('保存步','Saved step')+' '+(doc.step??'—')].join('   ·   '),
        source:doc.identity||doc.fileDigest,step:doc.step,run:doc.run,

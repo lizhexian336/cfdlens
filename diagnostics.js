@@ -6,7 +6,7 @@
 (function(root){
  const node=typeof module!=='undefined'&&module.exports;
  const review=node?require('./review.js'):root.CFDReview;
- const L=review.limits,version='0.4.0',policy='steady-external/1';
+ const L=review.limits,version='0.4.1',policy='steady-external/1';
  const finite=Number.isFinite;
  const maxAbs=v=>Math.max(...v.map(Math.abs));
  const mean=v=>v[0]+v.reduce((s,x)=>s+(x-v[0]),0)/v.length;

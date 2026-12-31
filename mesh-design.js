@@ -284,7 +284,7 @@
    const ready=!invalid&&!onlyReference&&!state.plans[active].unverifiedWall&&current.ok&&current.complete&&current.N>=2&&pos(current.r)&&
      !current.calibration?.stale&&current.calibration?.role!=='point';
    const regions=zones(state,flow,wall,policy,p,lang,issues);
-   return {schema:'CFDLens.MeshDesign/1',version:'0.4.0',language:lang,inputs:state,flow,wall,resources:p,policy,issues,plans,regions,
+   return {schema:'CFDLens.MeshDesign/1',version:'0.4.1',language:lang,inputs:state,flow,wall,resources:p,policy,issues,plans,regions,
      active,ready,solverStarted:false,simulationModified:false,applicability:limits(lang),references:refs,
      ...curves(current,current.calibration||state.plans[active].unverifiedWall?null:wall)};
  }

@@ -168,15 +168,15 @@
    $('alert').hidden=false;
  }
  function translations(){
-   text('zipText',T('Download ZIP · x64','下载桌面版 ZIP'));
+   text('zipText',T('Windows ZIP · x64','下载桌面版 ZIP'));
    text('appBenefits',T('Use Desktop for direct SIM input or new cuts.','读取 SIM、重新取面请用桌面版。'));
-   text('helpTitle',T('Windows x64 · Offline packages','Windows 64 位 · 本地安装包'));
+   text('helpTitle',T('Installation','安装说明'));
    text('installNote',T('Extract the ZIP into a writable folder, then open CFDLens.exe. Use Analyze CFD case. Requires WebView2 and .NET Framework 4.8. Verify the supplied SHA-256. The build is unsigned.','下载 ZIP 并完整解压到可写目录，打开 CFDLens.exe。点「一键工程分析」选择 SIM。需要 WebView2 和 .NET Framework 4.8。此构建未签名，请核对随附 SHA-256。'));
    text('simLink',T('Opening SIM files on Windows','Windows 如何打开 SIM'));
    text('moreDesktop',T('Release notes','版本说明'));
    $('simLink').onclick=()=>{$('openDialog').close();$('getHelp').open=true};
 
-   document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.4.0 · Aero · Review CFD results','CFDLens Web 0.4.0 · Aero · 流场复核台');
+   document.documentElement.lang=zh?'zh-CN':'en';document.title=T('CFDLens Web 0.4.1 · Aero · Review CFD results','CFDLens Web 0.4.1 · Aero · 流场复核台');
    for(const [id,v] of Object.entries(strings))text(id,T(...v));
    text('navReports',T('Reports','工程报告'));
    text('navPolar',T('Polars','气动对比'));
@@ -215,7 +215,7 @@
    <p>${T('Choose a UTF-8 solver or checkMesh log. Gzip is supported up to 12 MiB after decompression. Drag log.* here if needed.','选择 UTF-8 求解日志或 checkMesh 日志，支持解压后不超过 12 MiB 的 gzip 日志。可直接拖入 log.*。')}</p>
    <h3>${T('Desktop report · up to 96 MiB','桌面分析报告 · 上限 96 MiB')}</h3>
    <p>${T('Open a CFDLens Desktop full JSON report or FoamLab export to inspect compatible saved fields and histories. For native SIM files use Desktop.','选择 CFDLens Desktop 或 FoamLab 导出的完整 JSON 报告，可查看兼容的封存场与曲线。原始 SIM 文件请用桌面版。')}</p>`);
-   text('scope',T('CFDLens 0.4.0   ·   Local analysis   ·   Engineering review required','CFDLens 0.4.0   ·   本地分析   ·   需工程师复核'));
+   text('scope',T('CFDLens 0.4.1   ·   Local analysis   ·   Engineering review required','CFDLens 0.4.1   ·   本地分析   ·   需工程师复核'));
  }
  function showQuality(){
    const names={source:['Source and step','来源和保存步'],gas:['Fluid properties','流体物性'],scale:['Reference values','参考量'],axes:['Force axes','力轴'],mesh:['Mesh identity','网格一致性'],walls:['Force surfaces','受力面'],mach:['Mach number','马赫数'],speed:['Speed','速度'],plane:['Section','截面'],cl_sum:['Lift components','升力分项'],cd_sum:['Drag components','阻力分项'],parts:['Components','部件'],fields:['Field coverage','场值覆盖'],cl_window:['Lift stability','升力稳定性'],cd_window:['Drag stability','阻力稳定性'],equations:['Equation residuals','方程残差'],mass:['Mass balance','质量收支'],yplus:['Wall y⁺ coverage','壁面 y⁺ 覆盖'],pressure:['Pressure peak','压力峰'],window:['History window','历史窗口'],reference:['Matched experiment','同条件实测']};
@@ -585,7 +585,7 @@
       T('The built-in sweep was checked on one grid with common geometry and model settings. Only pairs varying one control are compared. General CSV files have no matching proof. A stored difference requires exactly matching topology, original IDs, coordinates and section metadata for the 4° and 6° examples.','内置扫描使用同一网格，几何与物理设置已核对。只展示单个控制量改变的工况差异。普通 CSV 缺少配对证明。4° 与 6° 的封存场必须通过拓扑、原号、坐标及截面元数据逐项核对，才显示差值。'),
       T('This tool applies explicit arithmetic checks. No model or remote service decides whether a result is acceptable. Review the source archive and a matched experimental reference before relying on a design conclusion.','本工具按明确规则计算，不由大模型或远程服务决定结果是否可用。工程判断仍要核查原始归档和同条件实验依据。')]
    ];
-   html('method',`<div class="titleRow"><div><div class="overline">CFDLens  /  0.4.0</div><h1>${T('How to read the checks','怎样理解这些检查')}</h1></div></div>`+
+   html('method',`<div class="titleRow"><div><div class="overline">CFDLens  /  0.4.1</div><h1>${T('How to read the checks','怎样理解这些检查')}</h1></div></div>`+
     lines.map(([head,...ps])=>`<section class="panel methods"><h2>${head}</h2>${ps.map(p=>'<p>'+p+'</p>').join('')}</section>`).join(''));
  }
  function go(page,scroll=true,details={}){
@@ -639,7 +639,7 @@
    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
    <title>CFDLens · ${title}</title>
    <style>*{box-sizing:border-box}body{max-width:980px;margin:auto;color:#133246;font:15px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;padding:26px 5%}header{font-weight:650;color:#00685e;letter-spacing:1px}h1{font-size:28px}h2{font-size:20px}section{border-top:1px solid #ccdae2;padding:16px 0;break-inside:avoid}p{margin:8px 0;overflow-wrap:anywhere}.metrics,.row{display:flex;gap:18px;justify-content:space-between}.metrics{justify-content:start}.metric strong{display:block;font-size:22px}img,svg{display:block;width:100%;height:auto}img{background:#f0f6f7}.state{font-weight:bold;color:#915000}.state.pass,a{color:#007468}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid #dfebef}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}.tip{margin:8px 0;color:#975300}a{display:inline-block;margin-top:12px}@media print{body{padding:0}*{print-color-adjust:exact}a{display:none}}.dx-export{break-inside:auto}.dx-export .dx-proof,.dx-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:10px 0}.dx-cell,.dx-facts>div{padding:9px;background:#f1f6f8;overflow-wrap:anywhere}.dx-cell>*,.dx-facts b{display:block}.dx-tag,.dx-head code{padding-right:8px;font-weight:bold}.dx-tag{color:#8b4305}.dx-head{font-size:13px}.dx-origin code{overflow-wrap:anywhere}.dx-export section{border:0;padding:4px 0}.dx-export h2{font-size:18px}.dx-export h3{font-size:16px;margin:10px 0}.dx-export ol{margin:5px 0}.dx-retest{padding:10px;background:#e8f5ed}.dx-export p{margin:3px 0}.dx-export h2,.dx-export h3{break-after:avoid}.dx-cell,.dx-export li,.dx-retest{break-inside:avoid}#checkItems div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #d9e6e9;padding:4px}#checkItems{columns:2}.dx-export small{font-size:13px}.mh-values{display:flex;flex-wrap:wrap;gap:16px}.mh-values strong{display:block;font-family:monospace}.mh-scroll td,.mh-scroll th{overflow-wrap:anywhere;white-space:normal;vertical-align:top;text-align:left}.mh-scroll tr{break-inside:avoid}.mh-fix{color:#12655c}.mh-panel{overflow-wrap:anywhere}</style>
-   <header>CFDLens   /   ${title}   /   0.4.0</header><h1>${esc(sourceTitle)}</h1>
+   <header>CFDLens   /   ${title}   /   0.4.1</header><h1>${esc(sourceTitle)}</h1>
    <p>${esc([...$('overviewFacts').children].map(el=>el.textContent).join('   ·   '))}</p>
    ${compareDelta?`<p class="tip">${esc($('deltaBar').firstElementChild.textContent)}</p>`:''}
    ${$('screenCard').hidden?'':'<section>'+clone('screenCard')+'</section>'}<section>${clone('decision').split('<div class="next">')[0]}</section>
@@ -651,7 +651,7 @@
    save(page,'CFDLens-'+code+'-review.html','text/html');
  }
  function saveSummary(){
-   const d={schema:'CFDLens.Review/1',release:'0.4.0',selection:code,archived_checks:a.checks||null,monitor_scope:guide.report.scope,diagnosis:guide.report,input_sha256:a.fileDigest||null,record_id:a.run||null,source_label:code==='custom'?a.name:sampleName(a),field_extrema:a.extrema||[],
+   const d={schema:'CFDLens.Review/1',release:'0.4.1',selection:code,archived_checks:a.checks||null,monitor_scope:guide.report.scope,diagnosis:guide.report,input_sha256:a.fileDigest||null,record_id:a.run||null,source_label:code==='custom'?a.name:sampleName(a),field_extrema:a.extrema||[],
      experiment:'unverified',design_approval:false,alpha_deg:a.alpha??null,mach:a.mach??null,step:a.step??null,cells:a.cells??null,
      limits:R.limits,statistics:stats,pressure:a.pressure??null,boundary_imbalance:a.mass??null,
      claimed_source_sha256:a.identity??null,read_scope:code==='custom'?'user data':'bundled example',
@@ -718,6 +718,62 @@
    e.preventDefault();if(event==='drop'&&e.dataTransfer?.files?.length===1)open(e.dataTransfer.files[0]);
  });
  let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(mode==='overview')trends();if(mode==='compare')cmp()},160)});
+ // Compact review layout. Keep the original page handlers and numerical outputs.
+(function focusLayout(){
+ const bar=document.querySelector('.top nav'),header=bar.closest('header');
+ const extra=document.createElement('div'),more=document.createElement('button');
+ extra.id='extraPages';extra.className='wide';extra.hidden=true;
+ more.id='extraToggle';more.type='button';more.setAttribute('aria-controls',extra.id);
+ header.append(extra);
+ const advanced=['navPolar','navEngine','navCompare','navMethod'];
+ for(const id of advanced)extra.append($(id));
+ bar.append(more);
+ const install=$('getHelp');
+ if(install){const group=document.querySelector('.desktopLink');group.append(install);}
+ const detailed=document.createElement('button');detailed.type='button';detailed.id='layoutToggle';
+ extra.append(detailed);
+ let simple=true;
+ try{simple=localStorage.getItem('cfdlens.detailed')!=='yes'}catch{}
+ function sync(){
+  const active=extra.querySelector('[aria-current="page"]');
+  more.textContent=(active?active.textContent:T('More','更多功能'))+(extra.hidden?' ▾':' ▴');
+  more.classList.toggle('selected',!!active);
+  more.setAttribute('aria-expanded',String(!extra.hidden));
+  document.body.classList.toggle('focusUI',simple);
+  detailed.textContent=simple?T('Show all details','显示全部明细'):T('Simplify layout','精简界面');
+  if($('mdGasConstants')&&!simple)$('mdGasConstants').open=true;
+  const desc=$('ddesc');
+  if(desc&&desc.textContent)$('dselect').title=desc.textContent;
+ }
+ function close(){extra.hidden=true;sync()}
+ more.onclick=()=>{extra.hidden=!extra.hidden;sync();if(!extra.hidden)extra.querySelector('button').focus({preventScroll:true})};
+ detailed.onclick=()=>{simple=!simple;try{localStorage.setItem('cfdlens.detailed',simple?'no':'yes')}catch{}close();window.dispatchEvent(new Event('resize'))};
+ extra.addEventListener('click',e=>{if(e.target.closest('button')){close();more.focus({preventScroll:true})}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!extra.hidden){close();more.focus()}});
+ document.addEventListener('click',e=>{if(!extra.hidden&&e.target!==more&&!extra.contains(e.target))close()});
+ new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-route']});
+ if($('ddesc'))new MutationObserver(sync).observe($('ddesc'),{childList:true});
+ const toggle=document.createElement('button');
+ toggle.type='button';toggle.id='expandChecks';toggle.setAttribute('aria-controls','decision');
+
+ function checks(){
+  const has=!!$('decision').querySelector('.ruleList');
+  toggle.hidden=!has;
+  const open=$('decision').classList.contains('checksOpen');
+  toggle.textContent=open?T('Hide check details','收起检查明细'):T('Show check details','展开检查明细');
+  toggle.setAttribute('aria-expanded',String(open));
+ }
+ $('decision').append(toggle);
+ function mount(){
+  if(toggle.parentNode!==$('decision'))$('decision').append(toggle);
+  checks()
+ }
+ new MutationObserver(mount).observe($('decision'),{childList:true});
+ toggle.onclick=()=>{$('decision').classList.toggle('checksOpen');checks()};
+ sync();checks();
+})();
+
  translations();
  const initial=selected.get('case');
  choose(Object.hasOwn(samples,initial)?initial:'a40m20',false,selected.get('view')==='cut'?'cut':'wall');

@@ -15,7 +15,7 @@ window.CFDPostUI=function({T,esc,save,go,loadSample}){
  const native=!!window.chrome?.webview&&!!$('desktop');
  function layout(){
    host.innerHTML=`<div class="pp-top">
-     <div><div class="overline">${T('Post-processing','三维后处理')}　/　CFDLens 0.4.0</div><h1 id="ppName"></h1><p id="ppIdentity"></p></div>
+     <div><div class="overline">${T('Post-processing','三维后处理')}　/　CFDLens 0.4.1</div><h1 id="ppName"></h1><p id="ppIdentity"></p></div>
      <div class="pp-actions">${button('ppReview','Case','工况复核')}${button('ppSave','Save PNG','导出图片')}${button('ppCSV','Field CSV','导出原值','class="solid"')}</div>
    </div><div id="ppMsg" role="status" hidden></div>
    <div class="pp-empty panel" id="ppEmpty" hidden></div>

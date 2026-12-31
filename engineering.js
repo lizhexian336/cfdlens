@@ -206,7 +206,7 @@
    const issues=checks.filter(x=>x.alert).sort((a,b)=>+(b.status==='FAIL')-+(a.status==='FAIL')).map(x=>detail(x,options.lang));
    const missing=checks.filter(x=>[WAIT,MAYBE].includes(x.status));
    const supported=checks.filter(x=>x.status==='PASS'||x.alert).length;
-   const report={schema:'CFDLens.EngineeringReview/1',software:'0.4.0',ruleVersion:R.version,source:d.source,
+   const report={schema:'CFDLens.EngineeringReview/1',software:'0.4.1',ruleVersion:R.version,source:d.source,
      designApproval:false,physicalValidation:false,solverStarted:false,changesApplied:false,
      summary:{evaluated:supported,missing:missing.length,notApplicable:checks.length-supported-missing.length,
          fail:issues.filter(x=>x.status==='FAIL').length,warn:issues.filter(x=>x.status==='WARNING').length},
